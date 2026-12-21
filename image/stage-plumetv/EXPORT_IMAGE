@@ -1,0 +1,9 @@
+# Export the PlumeTV stage rootfs as the SD image. IMG_NAME already
+# carries the profile (plumetv-lite / plumetv-full), so no suffix.
+# image/build.sh touches stage2/SKIP_IMAGES so this is the only
+# exported stage; without it pi-gen would export stage2, which does
+# not contain PlumeTV.
+IMG_SUFFIX=""
+if [ "${USE_QEMU}" = "1" ]; then
+	export IMG_SUFFIX="${IMG_SUFFIX}-qemu"
+fi

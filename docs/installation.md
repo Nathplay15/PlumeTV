@@ -36,9 +36,21 @@ The script clones pi-gen if needed, applies the profile configuration
 (`image/stage-plumetv/`), which installs the interface, systemd
 services, fonts and catalog.
 
+Build modes (`PLUMETV_BUILD_MODE=auto|direct|docker`, default `auto`):
+
+- **direct**: pi-gen runs on the machine itself as root (via `sudo`),
+  with its host dependencies installed by apt in CI
+  (`qemu-user-static` + binfmt for armhf emulation, loop devices for
+  the image export). This is what GitHub Actions uses: the runner's
+  Docker network could not resolve Debian mirrors during the build,
+  while the host network works.
+- **docker**: pi-gen's `build-docker.sh`, kept for local machines.
+- **auto**: direct in CI or when already root, docker otherwise.
+
 GitHub Actions CI (`.github/workflows/build-images.yml`) builds both
-profiles and publishes images as artifacts; official releases will come
-after real-hardware validation.
+profiles in direct mode and publishes images as artifacts (and as
+release assets on version tags); official releases will come after
+real-hardware validation.
 
 ## Trying without a Pi
 

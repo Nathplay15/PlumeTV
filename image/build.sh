@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 # Build a PlumeTV SD image with pi-gen.
 # Usage: ./image/build.sh lite|full
+#
+# Build modes (PLUMETV_BUILD_MODE=auto|direct|docker, default auto):
+#   direct  pi-gen runs on this machine as root (via sudo when needed).
+#           This is what CI uses: the GitHub Actions runner has working
+#           host DNS, passwordless sudo, binfmt_misc and loop devices,
+#           while its Docker bridge network could not resolve
+#           deb.debian.org even with --network=host (run 50843093005),
+#           so Docker is out of the CI path entirely.
+#   docker  pi-gen's build-docker.sh; kept for local machines where
+#           installing pi-gen's host dependencies is not wanted.
+#   auto    direct in CI or when already root, docker otherwise.
 set -euo pipefail
 
 PROFILE="${1:-}"
@@ -13,14 +24,28 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${ROOT}/image/work-${PROFILE}"
 PIGEN="${ROOT}/image/pi-gen"
 
+MODE="${PLUMETV_BUILD_MODE:-auto}"
+if [ "$MODE" = "auto" ]; then
+  if [ "${CI:-}" = "true" ] || [ "$(id -u)" -eq 0 ]; then
+    MODE="direct"
+  else
+    MODE="docker"
+  fi
+fi
+case "$MODE" in
+  direct|docker) ;;
+  *) echo "Invalid PLUMETV_BUILD_MODE: $MODE (auto|direct|docker)" >&2; exit 2 ;;
+esac
+echo "Build mode: ${MODE} (profile: ${PROFILE})"
+
 if [ ! -d "$PIGEN" ]; then
   echo "Cloning pi-gen…"
   git clone --depth 1 https://github.com/RPi-Distro/pi-gen.git "$PIGEN"
 fi
 
-# PlumeTV stage: copy (not symlink) so it is inside pi-gen's Docker
-# build context; a symlink to an absolute host path is dangling in
-# the container. The stage script resolves the payload relative to
+# PlumeTV stage: copy (not symlink) so it is inside pi-gen's tree in
+# both modes; a symlink to an absolute host path would dangle in the
+# Docker container. The stage script resolves the payload relative to
 # the pi-gen root, so copy the payload there too (~2 MB).
 rm -rf "${PIGEN}/stage-plumetv"
 cp -a "${ROOT}/image/stage-plumetv" "${PIGEN}/stage-plumetv"
@@ -34,9 +59,56 @@ cp "${ROOT}/image/gamecontrollerdb.txt" "${PIGEN}/image/gamecontrollerdb.txt"
 cp "${ROOT}/image/stage-plumetv/00-plumetv/99-plumetv-input.rules" \
   "${PIGEN}/image/stage-plumetv/00-plumetv/99-plumetv-input.rules"
 
+# pi-gen only runs stage scripts that are executable, and snapshot
+# pushes strip executable bits: restore them on the copies.
+chmod +x "${PIGEN}/stage-plumetv/prerun.sh" \
+  "${PIGEN}/stage-plumetv/00-plumetv/01-run.sh"
+
+# pi-gen exports an image for every stage carrying EXPORT_IMAGE and no
+# SKIP_IMAGES. stage2 ships EXPORT_IMAGE upstream, so without this the
+# exported rootfs would be stage2's, without PlumeTV in it. The
+# PlumeTV stage carries its own EXPORT_IMAGE; silence stage2's.
+touch "${PIGEN}/stage2/SKIP_IMAGES"
+rm -f "${PIGEN}/stage-plumetv/SKIP_IMAGES"
+
+# Working DNS inside the build chroot, independent of how the host or
+# container network is set up: debootstrap copies the host
+# resolv.conf (often a systemd-resolved stub) into the rootfs, which
+# is exactly what failed in CI. Public resolvers + ForceIPv4 make
+# every apt run in the chroot deterministic. This only affects the
+# build: export-image installs its own resolv.conf, and the running
+# system gets DNS from DHCP/NetworkManager as usual.
+python3 - "${PIGEN}/stage0/00-configure-apt/00-run.sh" <<'PYEOF'
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+marker = "# PlumeTV patch: chroot DNS"
+if marker in text:
+    sys.exit(0)
+block = marker + """
+rm -f "${ROOTFS_DIR}/etc/resolv.conf"
+printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' \\
+  > "${ROOTFS_DIR}/etc/resolv.conf"
+printf 'Acquire::ForceIPv4 "true";\\n' \\
+  > "${ROOTFS_DIR}/etc/apt/apt.conf.d/99plumetv-force-ipv4"
+"""
+lines = text.splitlines(keepends=True)
+if not lines or not lines[0].startswith("#!"):
+    sys.exit("pi-gen stage0 apt script changed upstream; "
+             "cannot apply the chroot DNS patch")
+path.write_text(lines[0] + block + "".join(lines[1:]))
+print("Patched pi-gen stage0: public DNS + ForceIPv4 in build chroot")
+PYEOF
+
 cp "${ROOT}/image/config-${PROFILE}" "${PIGEN}/config"
-# The profile must reach the stage inside the Docker container, where
-# host environment variables are not forwarded; pi-gen sources config.
+# The profile must reach the stage even where host environment
+# variables are not forwarded (Docker); pi-gen sources config.
+# FIRST_USER_NAME keeps pi-gen's default "pi" with no password: the
+# first-boot rename/password wizard stays in charge, so no
+# FIRST_USER_PASS and no DISABLE_FIRST_BOOT_USER_RENAME are needed
+# (pi-gen only requires a password when the rename is disabled).
 printf '\nPLUMETV_PROFILE="%s"\nexport PLUMETV_PROFILE\n' "$PROFILE" \
   >> "${PIGEN}/config"
 export WORK_DIR="${WORK}/work"
@@ -45,29 +117,125 @@ export PLUMETV_PROFILE="$PROFILE"
 mkdir -p "$WORK_DIR" "$DEPLOY_DIR"
 
 echo "Building ${PROFILE} profile (may take 20 to 60 minutes)…"
+df -h "$ROOT" | tail -1 || true
 cd "$PIGEN"
-# pi-gen's build.sh needs root or Docker; CI uses Docker.
-if [ "$(id -u)" -eq 0 ]; then
-  ./build.sh
+
+if [ "$MODE" = "direct" ]; then
+  SUDO=""
+  if [ "$(id -u)" -ne 0 ]; then
+    if ! command -v sudo >/dev/null 2>&1; then
+      echo "Direct mode needs root or sudo (pi-gen requirement)." >&2
+      exit 1
+    fi
+    SUDO="sudo"
+  fi
+
+  # Host dependencies from pi-gen's README/depends, plus the extras
+  # its Dockerfile installs (fdisk, udev for udevadm, ca-certificates)
+  # and bmap-tools (optional .bmap output). qemu-user-static, not
+  # qemu-user-binfmt: on Ubuntu the qemu-user binaries are dynamically
+  # linked and would not run inside pi-gen's chroots; the static
+  # binary registered with binfmt-support's fix-binary flag does.
+  HOST_PACKAGES="coreutils quilt parted qemu-user-static binfmt-support
+    debootstrap zerofree zip dosfstools e2fsprogs libcap2-bin grep
+    rsync xz-utils file git curl bc gpg pigz xxd arch-test kmod
+    bmap-tools fdisk udev ca-certificates util-linux mount"
+  if [ "${CI:-}" = "true" ] || [ "${PLUMETV_INSTALL_HOST_DEPS:-}" = "1" ]; then
+    echo "Installing pi-gen host dependencies…"
+    # shellcheck disable=SC2086 # package list is intentionally split
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    # shellcheck disable=SC2086
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+      --no-install-recommends $HOST_PACKAGES
+  fi
+
+  # pi-gen's depends check hashes "qemu-arm"; qemu-user-static ships
+  # "qemu-arm-static". Bridge the name so the check sees the binary
+  # that actually serves the chroots.
+  if ! command -v qemu-arm >/dev/null 2>&1 \
+      && command -v qemu-arm-static >/dev/null 2>&1; then
+    $SUDO ln -sf "$(command -v qemu-arm-static)" /usr/local/bin/qemu-arm
+  fi
+
+  # debootstrap needs a script named after the release; older host
+  # debootstrap packages predate trixie. The sid script is generic.
+  if [ ! -e /usr/share/debootstrap/scripts/trixie ] \
+      && [ -e /usr/share/debootstrap/scripts/sid ]; then
+    echo "Adding debootstrap trixie script (symlink to sid)…"
+    $SUDO ln -s sid /usr/share/debootstrap/scripts/trixie
+  fi
+
+  # armhf emulation: binfmt_misc must be mounted and qemu-arm
+  # registered with the fix-binary (F) flag, or every chroot fails.
+  # Prove it the same way pi-gen does (arch-test in an empty chroot)
+  # before starting a build that would die minutes in.
+  case "$(uname -m)" in
+    aarch64|arm*) ;;
+    *)
+      $SUDO modprobe binfmt_misc 2>/dev/null || true
+      if ! grep -q '/proc/sys/fs/binfmt_misc' /proc/mounts; then
+        $SUDO mount -t binfmt_misc binfmt_misc \
+          /proc/sys/fs/binfmt_misc 2>/dev/null || true
+      fi
+      if command -v update-binfmts >/dev/null 2>&1; then
+        $SUDO update-binfmts --enable qemu-arm 2>/dev/null || true
+      fi
+      ARCH_TEST_DIR="$(mktemp -d)"
+      if ! $SUDO arch-test -c "$ARCH_TEST_DIR" armhf; then
+        echo "armhf emulation does not work in a chroot." >&2
+        echo "binfmt_misc registration:" >&2
+        cat /proc/sys/fs/binfmt_misc/qemu-arm >&2 2>/dev/null || \
+          echo "(no qemu-arm entry)" >&2
+        $SUDO rm -rf "$ARCH_TEST_DIR"
+        exit 1
+      fi
+      $SUDO rm -rf "$ARCH_TEST_DIR"
+      echo "armhf emulation OK (arch-test in empty chroot)."
+      ;;
+  esac
+
+  # Loop devices are needed by export-image (losetup --partscan).
+  if ! $SUDO losetup -f >/dev/null 2>&1; then
+    echo "No loop device available; export-image would fail." >&2
+    exit 1
+  fi
+
+  # sudo strips the environment: pass everything pi-gen needs
+  # explicitly. GIT_HASH avoids root's git refusing the user-owned
+  # pi-gen clone ("dubious ownership"). CLEAN=1: never reuse a stale
+  # rootfs from a previous profile or run.
+  GIT_HASH="$(git -C "$PIGEN" rev-parse HEAD)"
+  # shellcheck disable=SC2086 # $SUDO is empty or a single word
+  $SUDO env \
+    WORK_DIR="$WORK_DIR" \
+    DEPLOY_DIR="$DEPLOY_DIR" \
+    PLUMETV_PROFILE="$PROFILE" \
+    CLEAN=1 \
+    GIT_HASH="$GIT_HASH" \
+    ./build.sh
+
+  # Images are written as root; hand them back to the invoking user
+  # so CI artifact/release uploads and local use just work.
+  if [ -n "$SUDO" ]; then
+    $SUDO chown -R "$(id -u):$(id -g)" "$DEPLOY_DIR" || true
+  fi
 else
-  # On GitHub Actions the default Docker bridge network has no working
-  # DNS (apt in pi-gen's Dockerfile fails with "Temporary failure
-  # resolving 'deb.debian.org'"). Use host networking for both the
-  # image build and the build container, with a bounded retry on the
-  # image build. Local builds keep pi-gen's default networking.
-  if [ "${CI:-}" = "true" ] || [ "${PLUMETV_DOCKER_NETWORK_HOST:-}" = "1" ]; then
+  # Docker path (local machines). Host networking is opt-in for
+  # hosts whose Docker bridge DNS is broken; CI no longer uses
+  # Docker at all (see direct mode above).
+  if [ "${PLUMETV_DOCKER_NETWORK_HOST:-}" = "1" ]; then
     python3 - "${PIGEN}/build-docker.sh" <<'PYEOF'
 import pathlib
 import sys
 
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
-marker = "# PlumeTV CI patch: host networking"
+marker = "# PlumeTV patch: host networking"
 if marker in text:
     sys.exit(0)
 old = ('${DOCKER} build ${PLATFORM:+--platform "${PLATFORM}"} '
        '--build-arg BASE_IMAGE=${BASE_IMAGE} -t pi-gen "${DIR}"')
-new = marker + """ + bounded retry (DNS on CI runners)
+new = marker + """ + bounded retry
 for attempt in 1 2 3; do
   if ${DOCKER} build --network=host ${PLATFORM:+--platform "${PLATFORM}"} --build-arg BASE_IMAGE=${BASE_IMAGE} -t pi-gen "${DIR}"; then
     break
@@ -88,8 +256,8 @@ PYEOF
     export PIGEN_DOCKER_OPTS="--network=host ${PIGEN_DOCKER_OPTS:-}"
   fi
   ./build-docker.sh
-  # pi-gen's Docker path copies results to ./deploy in the pi-gen tree,
-  # ignoring DEPLOY_DIR; move them where callers (CI) expect them.
+  # pi-gen's Docker path copies results to ./deploy in the pi-gen
+  # tree, ignoring DEPLOY_DIR; move them where callers expect them.
   if [ -d "${PIGEN}/deploy" ]; then
     cp -a "${PIGEN}/deploy/." "${DEPLOY_DIR}/"
   fi
@@ -97,3 +265,9 @@ fi
 
 echo "Images produced in: ${DEPLOY_DIR}"
 ls -lh "$DEPLOY_DIR" || true
+# Fail loudly instead of letting CI upload nothing: an image build
+# that produced no image is a failed build.
+if ! ls "$DEPLOY_DIR"/*.img.xz >/dev/null 2>&1; then
+  echo "ERROR: no .img.xz produced in ${DEPLOY_DIR}" >&2
+  exit 1
+fi
