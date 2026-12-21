@@ -118,6 +118,50 @@ Effective isolation (restricted systemd units) is on the roadmap;
 permissions are mandatory in the manifest from now on so the catalog
 is ready.
 
+## Lightweight runtime for proprietary web apps
+
+Proprietary services (Netflix, Disney+, France TV, Spotify…) ship no
+Linux/Pi app, so PlumeTV runs their official websites. Done naively
+that means one heavy Electron shell per service and a remote that
+half-works. The PlumeTV strategy is the opposite:
+
+- **One shared web engine, never one Electron per app.** A single
+  kiosk browser process serves every web app: Chromium in kiosk mode
+  on the full profile (Pi 4/5), with **WPE WebKit** (the embedded
+  WebKit port built for TV boxes) as the lighter alternative under
+  evaluation. Installing a web app adds a ~50 KiB tile/manifest, not
+  a 100+ MB runtime; only one engine is ever resident, and it exits
+  when you go back to the launcher. This is also why web apps are
+  Pi 4/5 only: no browser at all on the light profile (Pi Zero/3).
+- **Separate profile per service.** Each web app gets its own browser
+  profile directory (cookies, local storage, Widevine CDM state), so
+  accounts stay logged in per service, one service cannot read
+  another's session, and uninstalling an app deletes its profile.
+- **Full remote mapping, injected.** The shell injects a small
+  navigation layer into web apps: D-pad arrows move a visible focus
+  between clickable elements (spatial navigation), OK clicks,
+  Back goes back/exits, Play/Pause and media keys (play, pause,
+  stop, fast-forward, rewind, next/previous) drive the page's
+  `<video>`/`<audio>` element, volume keys go through HDMI-CEC.
+  Honest limit: this is best-effort — some services' web UIs are
+  mouse-first and a few screens (login forms, PIN pads) may still
+  need the on-screen keyboard or the phone remote.
+- **Kodi + InputStream Adaptive as the native alternative, when it
+  exists.** For services with a maintained Kodi add-on, the Kodi
+  route is lighter and truly remote-native: Kodi's
+  InputStream Adaptive plays the DASH/HLS stream with the Widevine
+  CDM, hardware decoding, no browser. Honest limits: these add-ons
+  are **unofficial community projects** (there is no official
+  open-source Netflix app, and PlumeTV will never promise one),
+  they break whenever the service changes its API/login, and DRM
+  stays **Widevine L3 = SD** exactly like the browser. Where a
+  stable add-on exists the catalog can offer it as an alternative
+  tile; the official website in the shared kiosk engine remains the
+  supported default.
+- **No DRM or geo circumvention.** Widevine L3 SD and per-service
+  geo-restrictions are documented per manifest (see Countries
+  above); neither the kiosk engine nor the Kodi route changes them.
+
 ## Signing and trust
 
 Goal: signed packages, catalog reviewed before publishing. Until signing

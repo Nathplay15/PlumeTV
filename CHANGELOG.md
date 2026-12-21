@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Documented the lightweight runtime strategy for proprietary web
+  apps: one shared kiosk web engine (Chromium / WPE WebKit), never
+  one Electron per app, separate profile per service, injected
+  remote mapping (D-pad/OK/Back/play-pause/seek), and Kodi +
+  InputStream Adaptive/Widevine CDM as the native alternative where
+  a maintained add-on exists — unofficial, fragile, SD only; no
+  official open-source Netflix app is promised.
+
 - Catalog grows to **251 apps**: 179 new proprietary streaming/music
   web apps (Pi 4/5 only, Widevine L3 = SD stated per manifest) from
   151 countries — France TV/TF1+/M6+/Arte/Canal+/Molotov/Radio

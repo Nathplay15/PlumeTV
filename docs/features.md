@@ -39,6 +39,15 @@ image backends behind some settings are listed separately.
   excluded). Import is roadmap.
 - **First-boot wizard**: language first, then settings; full guided
   Wi-Fi/timezone/profile flow is roadmap.
+- **Proprietary web apps runtime**: one shared kiosk web engine
+  (Chromium, WPE WebKit under evaluation) for every service — never
+  one Electron per app — with a separate browser profile per
+  service and injected remote mapping (D-pad focus, OK, Back,
+  play/pause/seek). Kodi + InputStream Adaptive/Widevine CDM is the
+  lighter native alternative where a maintained add-on exists;
+  those add-ons are unofficial and fragile, SD only, and there is
+  no official open-source Netflix app. See
+  [store.md](store.md#lightweight-runtime-for-proprietary-web-apps).
 - **Catalog**: **251 apps** in 11 categories (media, music, games,
   web, utilities, home, photos, reading, communication, education,
   system), filterable by category (C key) and country (G key) in the
