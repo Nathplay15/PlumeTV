@@ -19,8 +19,13 @@ jobs:
         run: python3 tools/validate_i18n.py
       - name: Validator tests
         run: python3 tests/test_validate_catalog.py
-      - name: Interface JavaScript syntax
-        run: node --check shell/app.js
+      - name: Phone remote tests
+        run: python3 tests/test_remote_server.py
+      - name: Interface JavaScript syntax and logic tests
+        run: |
+          node --check shell/app.js
+          node --check shell/lib.js
+          node tests/test_shell_lib.js
       - name: ShellCheck
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck
