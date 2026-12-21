@@ -64,6 +64,43 @@ cp "${ROOT}/image/stage-plumetv/00-plumetv/99-plumetv-input.rules" \
 chmod +x "${PIGEN}/stage-plumetv/prerun.sh" \
   "${PIGEN}/stage-plumetv/00-plumetv/01-run.sh"
 
+# Preflight: every source stage-plumetv/00-plumetv/01-run.sh reads
+# must exist in the copied pi-gen tree, checked now, in seconds.
+# CI run 50851401437 built for 32 minutes before 01-run.sh died
+# copying from a payload path that did not exist; a missing or
+# mis-copied source must never cost a full stage build again.
+# Keep this list in sync with 01-run.sh (which re-checks at stage
+# time, resolving the same payload root relative to itself).
+echo "Preflight: checking stage payload sources in ${PIGEN}…"
+MISSING_SOURCES=""
+for comp in shell catalog apps system tools; do
+  [ -d "${PIGEN}/${comp}" ] || MISSING_SOURCES="${MISSING_SOURCES} ${comp}/"
+done
+for file in VERSION \
+    systemd/plumetv-shell.service \
+    systemd/plumetv-firstboot.service \
+    systemd/plumetv-ota-check.service \
+    systemd/plumetv-ota-check.timer \
+    systemd/plumetv-health.service \
+    systemd/plumetv-cast.service \
+    systemd/plumetv-airplay.service \
+    image/stage-plumetv/00-plumetv/99-plumetv-input.rules \
+    image/gamecontrollerdb.txt \
+    stage-plumetv/prerun.sh \
+    stage-plumetv/00-plumetv/01-run.sh \
+    stage-plumetv/00-plumetv/00-packages \
+    stage-plumetv/EXPORT_IMAGE; do
+  [ -f "${PIGEN}/${file}" ] || MISSING_SOURCES="${MISSING_SOURCES} ${file}"
+done
+if [ -n "$MISSING_SOURCES" ]; then
+  echo "ERROR: payload sources missing in copied tree:${MISSING_SOURCES}" >&2
+  echo "01-run.sh resolves its payload root as the pi-gen root" >&2
+  echo "(two levels above stage-plumetv/00-plumetv/); check the" >&2
+  echo "copy step above and the repository layout." >&2
+  exit 1
+fi
+echo "Preflight OK: all stage payload sources present."
+
 # pi-gen exports an image for every stage carrying EXPORT_IMAGE and no
 # SKIP_IMAGES. stage2 ships EXPORT_IMAGE upstream, so without this the
 # exported rootfs would be stage2's, without PlumeTV in it. The

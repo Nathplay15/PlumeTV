@@ -4,7 +4,43 @@
 # PLUMETV_PROFILE is "lite" or "full" (default: lite, the safest).
 
 PROFILE="${PLUMETV_PROFILE:-lite}"
-SRC="$(cd "$(dirname "$0")/../../.." && pwd)"
+# This script runs from the copy inside pi-gen:
+#   <pi-gen>/stage-plumetv/00-plumetv/01-run.sh
+# and image/build.sh copies the payload to the pi-gen root
+# (shell/ catalog/ apps/ system/ tools/ systemd/ VERSION, plus
+# image/gamecontrollerdb.txt and the udev rules under image/).
+# So the payload root is two levels up, not three: three levels
+# lands in the repository's image/ directory, where shell/ does
+# not exist (CI run 50851401437 failed on exactly that, 32
+# minutes into the build).
+SRC="$(cd "$(dirname "$0")/../.." && pwd)"
+
+# Fail in seconds, naming every missing source, instead of dying
+# on the first cp after pi-gen has built the earlier stages.
+# Keep this list in sync with the copies below and with the
+# preflight in image/build.sh.
+missing=""
+for comp in shell catalog apps system tools; do
+  [ -d "${SRC}/${comp}" ] || missing="${missing} ${comp}/"
+done
+for file in VERSION \
+    systemd/plumetv-shell.service \
+    systemd/plumetv-firstboot.service \
+    systemd/plumetv-ota-check.service \
+    systemd/plumetv-ota-check.timer \
+    systemd/plumetv-health.service \
+    systemd/plumetv-cast.service \
+    systemd/plumetv-airplay.service \
+    image/stage-plumetv/00-plumetv/99-plumetv-input.rules \
+    image/gamecontrollerdb.txt; do
+  [ -f "${SRC}/${file}" ] || missing="${missing} ${file}"
+done
+if [ -n "$missing" ]; then
+  echo "ERROR: payload sources missing under ${SRC}:${missing}" >&2
+  echo "image/build.sh copies the payload to the pi-gen root;" >&2
+  echo "check its copy step and this script's SRC resolution." >&2
+  exit 1
+fi
 
 # OTA bundle layout: shell/catalog/apps/system/tools + VERSION are
 # replaced atomically by system/ota.py with backup + rollback.
