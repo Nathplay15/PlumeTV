@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- **Optional cloud AI assistants** (catalog 261 → 262): local
+  assistant stays the default; ChatGPT, Claude, Gemini, Mistral,
+  Ollama/LM Studio (LAN) and custom OpenAI-compatible endpoints are
+  opt-in, bring-your-own-key through official APIs, keys stored
+  locally encrypted and never in settings/exports, minimal context
+  only with consent. Alexa, consumer Google Assistant and Muse are
+  documented as honestly unavailable (certification / no public
+  API). See `docs/ai-assistants.md`.
+- **First boot for complete beginners**: language → country →
+  Wi-Fi (virtual keyboard, dictation, phone QR) → optional profile
+  (just me / family / kids PIN / guest) → popular apps of the
+  country → skippable, replayable guided tour → home. One question
+  per screen, big text, Back and "Later" always visible, no
+  mandatory account. See `docs/first-boot.md`. Interface strings
+  extended to 147 keys in all 25 languages.
 
 - **Virtual keyboard** for remote-first text entry (search, Wi-Fi
   password, PINs, web apps) in all 25 interface languages:

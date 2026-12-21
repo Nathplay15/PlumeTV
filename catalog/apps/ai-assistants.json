@@ -1,0 +1,33 @@
+{
+  "id": "ai-assistants",
+  "name": "AI Assistants (optional cloud)",
+  "description": "Optional cloud/LAN AI providers beside the default 100% local assistant, strictly bring-your-own-key through official APIs: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google AI), Mistral, Ollama and LM Studio on your home network, or any OpenAI-compatible endpoint. Keys are stored locally encrypted, never in settings exports and never in this repository. The provider receives only your request plus a minimal launcher context, and only with your consent. Honest limits: Alexa and consumer Google Assistant offer no free equivalent integration (certification/partnership required) and Muse has no promised public API, so they are not offered.",
+  "icon": "🤖",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-ai-assistants"
+  },
+  "permissions": [
+    "network",
+    "microphone"
+  ],
+  "version": "0.1.0",
+  "size_kb": 500,
+  "category": "utilities",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

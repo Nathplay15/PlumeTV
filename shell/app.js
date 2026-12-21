@@ -709,7 +709,21 @@ function controlsFor(category) {
       { key: "guestSessionMin", label: t("guest_session"), type: "cycle",
         options: [30, 60, 120, 240, 480], unit: " min" },
       { key: "castReceiver", label: t("cast_receiver"), type: "toggle" },
+      { key: "aiProvider", label: t("ai_provider"), type: "cycle",
+        options: Object.keys(L.AI_PROVIDERS)
+          .filter((id) => L.AI_PROVIDERS[id].available) },
+      { key: "aiConsent", label: t("ai_consent"), type: "toggle" },
+      { key: "_aiKey", label: t("ai_api_key"), type: "action",
+        run: () => openTextEntry(t("ai_api_key"), "",
+          { password: true, onDone: (key) => {
+            // Separate local store, never in settings or exports.
+            // On the image: encrypted file (docs/ai-assistants.md).
+            localStorage.setItem("plumetv-ai-key", key);
+            show("settings"); renderSettings();
+          } }) },
       { key: "timeFormat", label: t("time_format"), type: "cycle", options: ["24h", "12h"] },
+      { key: "_tour", label: t("replay_tour"), type: "action",
+        run: () => startOnboarding("tour") },
       { key: "_backup", label: t("backup_settings"), type: "action", run: exportSettings },
       { key: "_storage", label: t("storage"), type: "info", value: t("storage_desc") },
       { key: "_apps", label: t("apps_permissions"), type: "info", value: t("apps_permissions_desc") },
@@ -1188,15 +1202,145 @@ function tickClock() {
     d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
 }
 
-/* First-boot wizard (guided): language -> country (auto-detected
-   from locale, changeable in Settings > Personalize) -> network ->
-   profile. Country only orders store recommendations.
-   Shown once; the full flow and Wi-Fi backend are in docs/features.md. */
+/* First-boot wizard, Fire Stick level for complete beginners:
+   language -> country -> Wi-Fi -> profile (optional) -> popular
+   apps of the country -> short skippable tour -> home.
+   Every screen: one question, big text, Back always possible,
+   "Later" always visible, no mandatory account, no terminal.
+   Profiles are optional (family, kids PIN, guest); the single
+   default profile means zero friction. Tour replayable from
+   Settings > System. See docs/first-boot.md. */
+let onboardingStep = "language";
+let onboardingTourCard = 0;
+let onboardingPicked = new Set();
+
+function onboardingButton(label, onClick) {
+  const b = document.createElement("button");
+  b.className = "control onboarding-btn";
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function renderOnboarding() {
+  const title = document.getElementById("onboardingTitle");
+  const hint = document.getElementById("onboardingHint");
+  const grid = document.getElementById("onboardingGrid");
+  const footer = document.getElementById("onboardingFooter");
+  grid.innerHTML = "";
+  footer.innerHTML = "";
+  hint.textContent = "";
+  const go = (action) => {
+    const next = L.onboardingNext(onboardingStep, action);
+    if (next === "home") {
+      store.set("firstBootDone", true);
+      render();
+      show("home");
+      return;
+    }
+    onboardingStep = next;
+    renderOnboarding();
+  };
+  // Back + Later on every screen (Later keeps the defaults).
+  if (onboardingStep !== "language") {
+    footer.appendChild(onboardingButton(`← ${t("back")}`, () => go("back")));
+  }
+  footer.appendChild(onboardingButton(t("later"), () => go("later")));
+
+  if (onboardingStep === "language") {
+    title.textContent = t("welcome");
+    hint.textContent = t("language");
+    languages.forEach((l) => grid.appendChild(tile(
+      { id: l.code, name: l.name, icon: "🌐" }, null,
+      async () => { await loadLanguage(l.code); render(); go("next"); })));
+  } else if (onboardingStep === "country") {
+    title.textContent = t("ob_country_q");
+    hint.textContent = t("store_country_hint");
+    const detected = userCountry();
+    const shortlist = [...new Set([detected, "FR", "BE", "CH", "CA",
+      "GB", "US", "DE", "ES", "IT", "PT", "NL", "PL"])];
+    shortlist.forEach((code) => grid.appendChild(tile(
+      { id: code, name: code, icon: "📍" },
+      code === detected ? "✓" : null,
+      () => { settings.country = code; saveSettings(); go("next"); })));
+  } else if (onboardingStep === "wifi") {
+    title.textContent = t("ob_wifi_q");
+    hint.textContent = t("ob_wifi_phone");
+    grid.appendChild(tile(
+      { id: "wifi-connect", name: t("wifi"), icon: "📶",
+        description: t("wifi_desc") }, null,
+      () => openTextEntry(t("wifi"), "", { onDone: (ssid) => {
+        if (!ssid) { show("onboarding"); renderOnboarding(); return; }
+        openTextEntry(t("wifi_password"), "", { password: true,
+          onDone: () => {
+            // Real association is the image's NetworkManager backend
+            // (docs/first-boot.md); the shell only collects input.
+            show("onboarding"); go("next");
+          } });
+      } })));
+  } else if (onboardingStep === "profile") {
+    title.textContent = t("ob_profile_q");
+    hint.textContent = t("profiles_hint");
+    grid.appendChild(tile(
+      { id: "just-me", name: t("ob_just_me"), icon: "🙂" }, null,
+      () => go("next"))); // single default profile, zero friction
+    grid.appendChild(tile(
+      { id: "family", name: t("ob_family"), icon: "👨‍👩‍👧" }, null,
+      () => go("next"))); // family + kids profiles already exist
+    grid.appendChild(tile(
+      { id: "kids", name: t("kids_profile"), icon: "🧒" }, null,
+      () => openTextEntry(t("enter_pin"), "", { password: true,
+        onDone: (pin) => {
+          if (/^\d{4}$/.test(pin)) {
+            profiles = profiles.map((p) => p.id === "kids"
+              ? L.makeProfile(p.name, { id: "kids", kids: true, pin }) : p);
+            store.set("profiles", profiles);
+          }
+          show("onboarding"); go("next");
+        } })));
+    grid.appendChild(tile(
+      { id: "guest", name: t("guest_mode"), icon: "👋" }, null,
+      () => go("next"))); // guest session from the profile screen
+  } else if (onboardingStep === "apps") {
+    title.textContent = t("ob_apps_q");
+    const popular = L.popularInCountry(compatibleApps(), userCountry())
+      .filter((a) => !installed.has(a.id)).slice(0, 12);
+    popular.forEach((app) => grid.appendChild(tile(app,
+      onboardingPicked.has(app.id) ? "✓" : null, () => {
+        if (onboardingPicked.has(app.id)) onboardingPicked.delete(app.id);
+        else onboardingPicked.add(app.id);
+        renderOnboarding();
+      })));
+    footer.appendChild(onboardingButton(t("ob_install_selected"), () => {
+      onboardingPicked.forEach((id) => installed.add(id));
+      store.set("installed", [...installed]);
+      onboardingPicked = new Set();
+      go("next");
+    }));
+  } else if (onboardingStep === "tour") {
+    title.textContent = t(L.TOUR_CARDS[onboardingTourCard]);
+    hint.textContent = `${onboardingTourCard + 1} / ${L.TOUR_CARDS.length}`;
+    footer.appendChild(onboardingButton(t("skip_tour"), () => go("later")));
+    footer.appendChild(onboardingButton(t("next"), () => {
+      onboardingTourCard += 1;
+      if (onboardingTourCard >= L.TOUR_CARDS.length) {
+        onboardingTourCard = 0;
+        go("next");
+      } else renderOnboarding();
+    }));
+  }
+  show("onboarding");
+}
+
+function startOnboarding(step = "language") {
+  onboardingStep = step;
+  onboardingTourCard = 0;
+  renderOnboarding();
+}
+
 function maybeFirstBoot() {
   if (store.get("firstBootDone", false)) return;
-  store.set("firstBootDone", true);
-  openSettingsCategory("language");
-  show("settings");
+  startOnboarding("language");
 }
 
 (async () => {

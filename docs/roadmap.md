@@ -4,7 +4,7 @@
 
 - [x] Remote/keyboard navigable TV interface (home rows, Live TV,
       search, store, settings, profiles)
-- [x] Multilingual interface: 25 languages, 125 keys, RTL, picker
+- [x] Multilingual interface: 25 languages, 147 keys, RTL, picker
 - [x] Virtual keyboard in all 25 languages (layouts, long-press
   accents, emoji, language switching, dictation key, phone typing)
 - [x] Gamepad/keyboard/mouse navigation (Xbox, PlayStation, Nintendo,
@@ -22,7 +22,7 @@
       matching), sound with 5-band equalizer, network, accessibility,
       system (ambient, night mode, sleep timer, backup export)
 - [x] Phone remote server with key allow-list
-- [x] App catalog: schema, 261 manifests in 11 categories, license +
+- [x] App catalog: schema, 262 manifests in 11 categories, license +
       official source + size + countries/languages per app, validation
       (web apps blocked on the light profile, Pi Zero size budget,
       Widevine note required on proprietary video web apps), generated

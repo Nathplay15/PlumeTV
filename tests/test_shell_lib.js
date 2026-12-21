@@ -317,4 +317,69 @@ check("virtual keyboard text editing state", () => {
   assert.deepEqual(L.applyTextKey(s, "clear"), { text: "", cursor: 0 });
 });
 
+check("AI providers: local default, BYOK cloud, honest unavailable", () => {
+  const s = L.mergeSettings(null);
+  assert.equal(s.aiProvider, "local");
+  assert.equal(s.aiConsent, false);
+  assert.ok(!("aiApiKey" in s), "key never in settings/exports");
+  for (const id of ["openai", "anthropic", "gemini", "mistral",
+                    "ollama", "lmstudio", "custom"]) {
+    assert.equal(L.AI_PROVIDERS[id].available, true, id);
+  }
+  for (const id of ["alexa", "google-assistant", "muse"]) {
+    assert.equal(L.AI_PROVIDERS[id].available, false, id);
+    assert.ok(L.AI_PROVIDERS[id].reason.length > 10, id);
+    assert.equal(L.validateAiConfig({ ...s, aiProvider: id }, "k").ok, false);
+  }
+  assert.equal(L.validateAiConfig({ ...s, aiProvider: "openai" }, "").ok, false);
+  assert.equal(L.validateAiConfig({ ...s, aiProvider: "openai" }, "k").ok, true);
+  assert.equal(L.validateAiConfig(
+    { ...s, aiProvider: "custom", aiEndpoint: "http://x" }, "k").ok, false);
+  assert.equal(L.validateAiConfig(
+    { ...s, aiProvider: "custom", aiEndpoint: "https://x" }, "k").ok, true);
+});
+
+check("AI requests use official APIs, minimal context only with consent", () => {
+  const s = L.mergeSettings(null);
+  assert.equal(L.aiMinimalContext(s, { installedApps: ["Jellyfin"] }), null);
+  const ctx = L.aiMinimalContext({ ...s, aiConsent: true },
+    { profileName: "Family", installedApps: ["Jellyfin"], language: "fr" });
+  assert.deepEqual(ctx.installedApps, ["Jellyfin"]);
+  const openai = L.buildAiRequest({ ...s, aiProvider: "openai" },
+    "secret", "hello", ctx);
+  assert.match(openai.url, /api\.openai\.com/);
+  assert.equal(openai.headers.authorization, "Bearer secret");
+  assert.match(JSON.stringify(openai.body), /Jellyfin/);
+  const noCtx = L.buildAiRequest({ ...s, aiProvider: "openai" },
+    "secret", "hello", null);
+  assert.doesNotMatch(JSON.stringify(noCtx.body), /Jellyfin/);
+  const claude = L.buildAiRequest({ ...s, aiProvider: "anthropic" },
+    "secret", "hello", null);
+  assert.equal(claude.headers["x-api-key"], "secret");
+  const gemini = L.buildAiRequest({ ...s, aiProvider: "gemini" },
+    "secret", "hello", null);
+  assert.match(gemini.url, /generativelanguage\.googleapis\.com/);
+  assert.equal(gemini.headers["x-goog-api-key"], "secret");
+  const ollama = L.buildAiRequest({ ...s, aiProvider: "ollama" },
+    "", "hello", null);
+  assert.ok(!ollama.headers.authorization, "LAN provider needs no key");
+  const redacted = L.redactAiRequest(openai);
+  assert.doesNotMatch(JSON.stringify(redacted), /secret/);
+});
+
+check("onboarding flow: order, Later skips, Back always possible", () => {
+  assert.deepEqual(L.ONBOARDING_STEPS,
+    ["language", "country", "wifi", "profile", "apps", "tour"]);
+  let step = "language";
+  const seen = [step];
+  while (step !== "home") {
+    step = L.onboardingNext(step, "later"); // Later everywhere works
+    seen.push(step);
+  }
+  assert.deepEqual(seen, [...L.ONBOARDING_STEPS, "home"]);
+  assert.equal(L.onboardingNext("wifi", "back"), "country");
+  assert.equal(L.onboardingNext("language", "back"), "language");
+  assert.equal(L.TOUR_CARDS.length, 5);
+});
+
 console.log(`\n${passed} shell-lib tests passed.`);

@@ -5325,6 +5325,29 @@
    ]
   },
   {
+   "id": "ai-assistants",
+   "name": "AI Assistants (optional cloud)",
+   "icon": "🤖",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 500,
+   "license": "MIT",
+   "description": "Optional cloud/LAN AI providers beside the default 100% local assistant, strictly bring-your-own-key through official APIs: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google AI), Mistral, Ollama and LM Studio on your home network, or any OpenAI-compatible endpoint. Keys are stored locally encrypted, never in settings exports and never in this repository. The provider receives only your request plus a minimal launcher context, and only with your consent. Honest limits: Alexa and consumer Google Assistant offer no free equivalent integration (certification/partnership required) and Muse has no promised public API, so they are not offered.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "chromium",
    "name": "Chromium",
    "icon": "🌐",

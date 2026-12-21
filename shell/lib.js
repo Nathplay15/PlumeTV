@@ -36,6 +36,10 @@ const DEFAULT_SETTINGS = {
   buttonLayout: "standard", // standard | swap-ab (Nintendo-style)
   // Optional extras (downloadable apps, docs/downloadable-apps.md)
   phoneNotifications: true, notificationsDnd: "off", // off | night | always
+  // Optional AI assistants: local by default, cloud is opt-in BYOK.
+  // The API key itself is NEVER in settings (never exported): it
+  // lives in a separate encrypted local store (docs/ai-assistants.md).
+  aiProvider: "local", aiModel: "", aiEndpoint: "", aiConsent: false,
   offlineQuotaGb: 8, guestSessionMin: 120,
   // Launcher personalization
   theme: "midnight", wallpaper: "gradient", wallpaperUrl: "", tileSize: "medium",
@@ -829,6 +833,149 @@ function applyTextKey(state, key) {
   return { text, cursor };
 }
 
+/* ---- Optional AI assistants: local by default, cloud BYOK ----
+   The local assistant (docs/voice-assistant.md) is the default and
+   needs no account. Cloud/LAN providers are strictly opt-in,
+   "bring your own key" through official APIs, keys stored locally
+   encrypted and never in settings/exports or this repository.
+   The provider receives only the request plus a minimal launcher
+   context, and only with explicit consent. Honest limits: Alexa
+   and consumer Google Assistant/Gemini offer no free equivalent
+   integration (certification/partnership), and Muse has no
+   promised public API — they are listed as unavailable, not faked. */
+const AI_PROVIDERS = {
+  local:     { name: "PlumeTV local assistant", kind: "local",
+               api: "local", needsKey: false, available: true },
+  openai:    { name: "ChatGPT (OpenAI API)", kind: "cloud",
+               api: "openai", needsKey: true, available: true,
+               endpoint: "https://api.openai.com/v1/chat/completions",
+               defaultModel: "gpt-4o-mini" },
+  anthropic: { name: "Claude (Anthropic API)", kind: "cloud",
+               api: "anthropic", needsKey: true, available: true,
+               endpoint: "https://api.anthropic.com/v1/messages",
+               defaultModel: "claude-sonnet-4-5" },
+  gemini:    { name: "Gemini (Google AI API)", kind: "cloud",
+               api: "gemini", needsKey: true, available: true,
+               endpoint: "https://generativelanguage.googleapis.com/v1beta/models",
+               defaultModel: "gemini-2.5-flash" },
+  mistral:   { name: "Mistral AI API", kind: "cloud",
+               api: "openai", needsKey: true, available: true,
+               endpoint: "https://api.mistral.ai/v1/chat/completions",
+               defaultModel: "mistral-small-latest" },
+  ollama:    { name: "Ollama (home network)", kind: "lan",
+               api: "openai", needsKey: false, available: true,
+               endpoint: "http://localhost:11434/v1/chat/completions",
+               defaultModel: "llama3.2" },
+  lmstudio:  { name: "LM Studio (home network)", kind: "lan",
+               api: "openai", needsKey: false, available: true,
+               endpoint: "http://localhost:1234/v1/chat/completions",
+               defaultModel: "local-model" },
+  custom:    { name: "Custom OpenAI-compatible endpoint", kind: "cloud",
+               api: "openai", needsKey: true, available: true,
+               endpoint: "", defaultModel: "" },
+  alexa:     { name: "Alexa", kind: "cloud", api: "none",
+               needsKey: false, available: false,
+               reason: "No free integration: Alexa on third-party TVs requires Amazon certification/partnership." },
+  "google-assistant": { name: "Google Assistant", kind: "cloud",
+               api: "none", needsKey: false, available: false,
+               reason: "No free equivalent integration for third-party TV systems; the Gemini API above is the supported path." },
+  muse:      { name: "Muse", kind: "cloud", api: "none",
+               needsKey: false, available: false,
+               reason: "No public API promised; cannot be integrated today." },
+};
+
+/* Minimal launcher context sent to a cloud provider — only with
+   consent, and only names/labels, never history, files or keys. */
+function aiMinimalContext(settings, { profileName, installedApps,
+                                       language } = {}) {
+  if (!settings.aiConsent) return null;
+  return {
+    device: "PlumeTV (Raspberry Pi TV)",
+    language: language || "en",
+    profile: profileName || null,
+    installedApps: (installedApps || []).slice(0, 50),
+  };
+}
+
+function validateAiConfig(settings, apiKey) {
+  const provider = AI_PROVIDERS[settings.aiProvider];
+  if (!provider) return { ok: false, error: "unknown provider" };
+  if (!provider.available) return { ok: false, error: provider.reason };
+  if (provider.needsKey && !apiKey) {
+    return { ok: false, error: "API key required (bring your own key)" };
+  }
+  if (settings.aiProvider === "custom" &&
+      !/^https:\/\//.test(settings.aiEndpoint || "")) {
+    return { ok: false, error: "custom endpoint must be https" };
+  }
+  return { ok: true };
+}
+
+/* Build the official-API request for a provider. The returned
+   headers contain the user's key: callers must never log them;
+   redactAiRequest() exists for display/debug. */
+function buildAiRequest(settings, apiKey, prompt, context) {
+  const provider = AI_PROVIDERS[settings.aiProvider];
+  const model = settings.aiModel || provider.defaultModel || "";
+  const system = "You are the assistant of a PlumeTV television. " +
+    "Answer briefly. You can suggest opening installed apps." +
+    (context ? ` Context: ${JSON.stringify(context)}` : "");
+  if (provider.api === "anthropic") {
+    return { url: provider.endpoint,
+      headers: { "content-type": "application/json",
+        "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: { model, max_tokens: 512, system,
+        messages: [{ role: "user", content: prompt }] } };
+  }
+  if (provider.api === "gemini") {
+    return { url: `${provider.endpoint}/${model}:generateContent`,
+      headers: { "content-type": "application/json",
+        "x-goog-api-key": apiKey },
+      body: { systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: prompt }] }] } };
+  }
+  // OpenAI-compatible: OpenAI, Mistral, Ollama, LM Studio, custom.
+  const url = settings.aiProvider === "custom" || settings.aiEndpoint
+    ? (settings.aiEndpoint || provider.endpoint) : provider.endpoint;
+  const headers = { "content-type": "application/json" };
+  if (apiKey) headers.authorization = `Bearer ${apiKey}`;
+  return { url, headers,
+    body: { model, messages: [
+      { role: "system", content: system },
+      { role: "user", content: prompt }] } };
+}
+
+function redactAiRequest(request) {
+  const headers = { ...request.headers };
+  for (const k of Object.keys(headers)) {
+    if (/key|authorization/i.test(k)) headers[k] = "•••";
+  }
+  return { ...request, headers };
+}
+
+/* ---- First-boot onboarding (Fire Stick level, complete beginners) ----
+   One question per screen, big text, Back always possible, "Later"
+   always visible, no mandatory account, no technical step imposed.
+   language -> country -> Wi-Fi -> profile (optional) -> popular
+   apps of the country -> short skippable tour -> home. The tour is
+   replayable from Settings. A single default profile means zero
+   friction for people who never touch profiles. */
+const ONBOARDING_STEPS = ["language", "country", "wifi", "profile",
+  "apps", "tour"];
+const TOUR_CARDS = ["tour_home", "tour_search", "tour_store",
+  "tour_settings", "tour_remote"];
+
+/* action: "next" | "later" (skip this step) | "back".
+   Returns the next step id, "home" when finished, or the same
+   step when backing out of the first screen. */
+function onboardingNext(step, action) {
+  const i = ONBOARDING_STEPS.indexOf(step);
+  if (i < 0) return "language";
+  if (action === "back") return ONBOARDING_STEPS[Math.max(0, i - 1)];
+  // "next" and "later" both advance; later just keeps defaults.
+  return ONBOARDING_STEPS[i + 1] || "home";
+}
+
 const PlumeLib = {
   EQ_BANDS, EQ_PRESETS, DEFAULT_SETTINGS, mergeSettings, clamp,
   normalizeEq, applyEqPreset, eqBackendConfig,
@@ -847,6 +994,9 @@ const PlumeLib = {
   parseShareUrl, parseVoiceCommand, otaBootDecision, castSupport,
   KEYBOARD_LAYOUTS, keyboardLayoutFor, keyboardRows, longPressVariants,
   pinyinCandidates, nextKeyboardLang, applyTextKey,
+  AI_PROVIDERS, aiMinimalContext, validateAiConfig,
+  buildAiRequest, redactAiRequest,
+  ONBOARDING_STEPS, TOUR_CARDS, onboardingNext,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;

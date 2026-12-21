@@ -76,3 +76,9 @@ body.no-pointer, body.no-pointer * { cursor: none !important; }
 .kb-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; max-width: 1100px; }
 .key.wide { min-width: 7rem; }
 .key.candidate { min-width: 4.5rem; font-size: 1.3rem; }
+
+/* First-boot onboarding: one question, big text. */
+.onboarding-title { font-size: 3rem; margin-bottom: .5rem; }
+.onboarding-hint { font-size: 1.4rem; }
+.onboarding-footer { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+.onboarding-btn { font-size: 1.3rem; padding: .8rem 1.6rem; }
