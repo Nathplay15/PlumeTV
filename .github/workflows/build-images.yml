@@ -26,3 +26,18 @@ jobs:
           name: plumetv-${{ matrix.profile }}
           path: image/work-${{ matrix.profile }}/deploy/*.img.xz
           if-no-files-found: warn
+      - name: Upload image to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: image/work-${{ matrix.profile }}/deploy/*.img.xz
+      - name: Build OTA bundle
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
+        run: python3 tools/make_ota_bundle.py
+      - name: Upload OTA bundle to release
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/plumetv-bundle-*.tar.gz
+            dist/SHA256SUMS
