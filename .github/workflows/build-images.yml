@@ -1,0 +1,28 @@
+name: Build SD images
+
+# Manual builds or version tags. Produced images are test artifacts
+# until validated on real hardware (Pi Zero first).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [lite, full]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (${{ matrix.profile }})
+        env:
+          PLUMETV_PROFILE: ${{ matrix.profile }}
+        run: bash image/build.sh "${{ matrix.profile }}"
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plumetv-${{ matrix.profile }}
+          path: image/work-${{ matrix.profile }}/deploy/*.img.xz
+          if-no-files-found: warn
