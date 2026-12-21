@@ -19,5 +19,11 @@
   "size_kb": 120000,
   "category": "media",
   "license": "GPL-3.0",
-  "source": "https://github.com/jellyfin/jellyfin-media-player"
+  "source": "https://github.com/jellyfin/jellyfin-media-player",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

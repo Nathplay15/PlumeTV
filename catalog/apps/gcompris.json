@@ -21,5 +21,11 @@
   "size_kb": 150000,
   "category": "education",
   "license": "AGPL-3.0",
-  "source": "https://gcompris.net"
+  "source": "https://gcompris.net",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

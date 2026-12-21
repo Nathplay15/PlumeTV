@@ -22,5 +22,11 @@
   "size_kb": 60000,
   "category": "education",
   "license": "GPL-2.0-or-later",
-  "source": "https://tuxpaint.org"
+  "source": "https://tuxpaint.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

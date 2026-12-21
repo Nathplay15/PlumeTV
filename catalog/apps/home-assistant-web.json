@@ -19,5 +19,11 @@
   "size_kb": 50,
   "category": "home",
   "license": "Apache-2.0",
-  "source": "https://www.home-assistant.io"
+  "source": "https://www.home-assistant.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

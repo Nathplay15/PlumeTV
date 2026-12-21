@@ -21,5 +21,11 @@
   "size_kb": 60000,
   "category": "photos",
   "license": "LGPL-2.1-or-later",
-  "source": "https://wiki.gnome.org/Apps/Shotwell"
+  "source": "https://wiki.gnome.org/Apps/Shotwell",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

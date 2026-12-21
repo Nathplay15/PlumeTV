@@ -8,6 +8,12 @@ Checks, with no external dependency:
   (no browser on the light profile);
 - install method coherent with the type;
 - known permissions;
+- countries/languages (optional, retrocompatible): ISO 3166-1 alpha-2
+  country codes, or ["*"] alone for worldwide; ISO 639 language codes.
+  Countries only drive store recommendations ("Popular in your
+  country") — PlumeTV never geo-blocks a download; a service may
+  geo-restrict its own playback by IP/account, which is documented in
+  each proprietary web manifest (Widevine L3 = SD must be stated);
 - lean-launcher size budget: every app declares its estimated
   installed size (size_kb), and a native app targeting Pi Zero must
   stay within MAX_ZERO_NATIVE_KB — optional features ship as small
@@ -81,6 +87,29 @@ def validate(path: Path) -> list[str]:
         errors.append(f"{path.name}: license (SPDX id) is required")
     if not str(m["source"]).startswith("https://"):
         errors.append(f"{path.name}: source must be the official https project page")
+    countries = m.get("countries", ["*"])
+    if (not isinstance(countries, list) or not countries
+            or len(set(countries)) != len(countries)
+            or any(not isinstance(c, str) or
+                   (c != "*" and not re.fullmatch(r"[A-Z]{2}", c))
+                   for c in countries)
+            or ("*" in countries and len(countries) > 1)):
+        errors.append(
+            f"{path.name}: countries must be unique ISO alpha-2 codes, "
+            'or ["*"] alone for worldwide')
+    languages = m.get("languages", [])
+    if (not isinstance(languages, list)
+            or len(set(languages)) != len(languages)
+            or any(not isinstance(l, str) or
+                   not re.fullmatch(r"[a-z]{2,3}", l) for l in languages)):
+        errors.append(
+            f"{path.name}: languages must be unique ISO 639 codes")
+    if (m["type"] == "web" and m["license"] == "Proprietary"
+            and m["category"] in ("media", "web")
+            and "Widevine" not in m["description"]):
+        errors.append(
+            f"{path.name}: proprietary video web app must state its "
+            "Widevine/SD limit honestly in the description")
     size = m["size_kb"]
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         errors.append(f"{path.name}: size_kb must be a positive integer")

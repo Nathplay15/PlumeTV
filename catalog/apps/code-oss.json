@@ -20,5 +20,11 @@
   "size_kb": 350000,
   "category": "utilities",
   "license": "MIT",
-  "source": "https://github.com/microsoft/vscode"
+  "source": "https://github.com/microsoft/vscode",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

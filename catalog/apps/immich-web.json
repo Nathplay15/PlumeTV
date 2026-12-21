@@ -19,5 +19,11 @@
   "size_kb": 50,
   "category": "photos",
   "license": "AGPL-3.0",
-  "source": "https://immich.app"
+  "source": "https://immich.app",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

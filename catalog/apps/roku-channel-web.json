@@ -1,0 +1,33 @@
+{
+  "id": "roku-channel-web",
+  "name": "The Roku Channel (web)",
+  "description": "The Roku Channel official web app, full screen in the kiosk browser (US/CA/GB/MX). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "🟣",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://therokuchannel.roku.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://therokuchannel.roku.com",
+  "countries": [
+    "US",
+    "CA",
+    "GB",
+    "MX"
+  ],
+  "languages": [
+    "en",
+    "es"
+  ]
+}

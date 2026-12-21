@@ -19,5 +19,11 @@
   "size_kb": 80000,
   "category": "games",
   "license": "GPL-2.0-or-later",
-  "source": "https://dolphin-emu.org"
+  "source": "https://dolphin-emu.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

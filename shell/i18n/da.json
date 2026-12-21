@@ -92,5 +92,9 @@
   "storage": "Lager",
   "storage_desc": "SD-kort, USB, optagelser",
   "apps_permissions": "Apps og tilladelser",
-  "apps_permissions_desc": "Tilladelser og cache pr. app"
+  "apps_permissions_desc": "Tilladelser og cache pr. app",
+  "popular_in_country": "Populært i dit land ({country})",
+  "all_countries": "Alle lande",
+  "country": "Land",
+  "store_country_hint": "Tryk på G for at skifte landefilter. Alle apps kan downloades fra alle lande; nogle tjenester begrænser selv afspilning efter land."
 }

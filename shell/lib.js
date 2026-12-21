@@ -34,6 +34,9 @@ const DEFAULT_SETTINGS = {
   theme: "midnight", wallpaper: "gradient", wallpaperUrl: "", tileSize: "medium",
   showClock: true, showWeather: true,
   rows: ["favorites", "continue", "recent", "apps"],
+  // Store country: "auto" = detected from locale, else ISO alpha-2.
+  // Recommendation only — never a download restriction.
+  country: "auto",
   pinned: ["iptv", "jellyfin", "youtube-lite"],
   appOrder: [],
 };
@@ -50,6 +53,9 @@ function mergeSettings(saved) {
   out.audioDelayMs = clamp(out.audioDelayMs, -500, 500);
   out.volume = clamp(out.volume, 0, 100);
   out.uiZoom = clamp(out.uiZoom, 80, 150);
+  if (out.country !== "auto" && !/^[A-Z]{2}$/.test(out.country)) {
+    out.country = "auto";
+  }
   return out;
 }
 
@@ -228,7 +234,10 @@ function globalSearch(query, sources) {
   const results = [];
   for (const [source, items] of Object.entries(sources || {})) {
     for (const item of items || []) {
-      const hay = normalizeText(`${item.title || item.name || ""} ${item.group || ""}`);
+      const hay = normalizeText(
+        `${item.title || item.name || ""} ${item.group || ""} ` +
+        `${item.description || ""} ${item.category || ""} ` +
+        `${(item.countries || []).join(" ")} ${(item.languages || []).join(" ")}`);
       if (hay.includes(q)) results.push({ source, ...item });
     }
   }
@@ -301,6 +310,103 @@ const VRR_SUPPORT = {
   zero: false, zero2: false, pi3: false, pi4: false, pi5: false,
 };
 
+/* ---- Store countries: recommendations, never geo-blocking ----
+   Manifests declare `countries` (ISO alpha-2 list, or ["*"] for
+   worldwide; absent = worldwide, retrocompatible) and `languages`.
+   The store highlights "Popular in your country" and can filter by
+   country, but every app stays downloadable from every country:
+   PlumeTV applies no geographic restriction of its own. A service
+   may still geo-restrict its own playback by IP/account country —
+   that is the service's rule, documented per manifest, and the
+   store does not circumvent it. */
+const COUNTRIES = ["FR","BE","CH","LU","MC","GB","IE","DE","AT","ES","PT",
+  "IT","NL","PL","SE","NO","DK","FI","CZ","SK","HU","RO","HR","SI","BG",
+  "GR","US","CA","MX","BR","AR","CL","CO","PE","JP","KR","CN","TW","HK",
+  "IN","ID","MY","SG","TH","VN","PH","AU","NZ","TR","IL","AE","SA","EG",
+  "ZA","NG","KE","RU","UA","KZ"];
+
+function appCountries(app) {
+  return Array.isArray(app.countries) && app.countries.length
+    ? app.countries : ["*"];
+}
+
+function isWorldwide(app) {
+  return appCountries(app).includes("*");
+}
+
+/* Offered in `country` (or worldwide). Purely informational: used for
+   recommendations/filtering, never to block a download. */
+function offeredIn(app, country) {
+  return isWorldwide(app) || appCountries(app).includes(country);
+}
+
+/* "Popular in your country": country-specific apps first, then
+   worldwide ones. Foreign-only apps are not hidden from the store —
+   they stay in the "All countries" section. */
+function popularInCountry(apps, country, limit = 24) {
+  const local = apps.filter((a) => !isWorldwide(a) &&
+    appCountries(a).includes(country));
+  const global = apps.filter((a) => isWorldwide(a));
+  return [...local, ...global].slice(0, limit);
+}
+
+/* Store filter: "popular" (recommendations), "all" (every app,
+   whatever the country — always available), or an ISO country code
+   (apps offered there plus worldwide apps). */
+function filterStoreApps(apps, { category = "all", countryFilter = "all",
+                                 country = "FR" } = {}) {
+  let list = apps.filter((a) => category === "all" || a.category === category);
+  if (countryFilter === "popular") return popularInCountry(list, country, 1000);
+  if (countryFilter === "all") return list;
+  return list.filter((a) => offeredIn(a, countryFilter));
+}
+
+function catalogCountries(apps) {
+  const set = new Set();
+  apps.forEach((a) => appCountries(a).forEach((c) => {
+    if (c !== "*") set.add(c);
+  }));
+  return [...set].sort();
+}
+
+/* Detect the user's country from a locale ("fr-FR" -> "FR"), falling
+   back to a few common timezones, then "FR" is NOT assumed: unknown
+   stays "US" only as a neutral default the user can change in
+   Settings. Detection only orders recommendations. */
+const TZ_COUNTRY = {
+  "Europe/Paris": "FR", "Europe/Brussels": "BE", "Europe/Zurich": "CH",
+  "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Berlin": "DE",
+  "Europe/Vienna": "AT", "Europe/Madrid": "ES", "Europe/Lisbon": "PT",
+  "Europe/Rome": "IT", "Europe/Amsterdam": "NL", "Europe/Warsaw": "PL",
+  "Europe/Stockholm": "SE", "Europe/Oslo": "NO", "Europe/Copenhagen": "DK",
+  "Europe/Helsinki": "FI", "Europe/Prague": "CZ", "Europe/Budapest": "HU",
+  "Europe/Bucharest": "RO", "Europe/Athens": "GR", "Europe/Istanbul": "TR",
+  "Europe/Moscow": "RU", "Europe/Kyiv": "UA", "Asia/Tokyo": "JP",
+  "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Taipei": "TW",
+  "Asia/Hong_Kong": "HK", "Asia/Kolkata": "IN", "Asia/Jakarta": "ID",
+  "Asia/Kuala_Lumpur": "MY", "Asia/Singapore": "SG", "Asia/Bangkok": "TH",
+  "Asia/Ho_Chi_Minh": "VN", "Asia/Manila": "PH", "Asia/Dubai": "AE",
+  "Asia/Riyadh": "SA", "Asia/Jerusalem": "IL", "Africa/Cairo": "EG",
+  "Africa/Johannesburg": "ZA", "Africa/Lagos": "NG", "Africa/Nairobi": "KE",
+  "Australia/Sydney": "AU", "Pacific/Auckland": "NZ",
+  "America/Toronto": "CA", "America/Vancouver": "CA",
+  "America/Mexico_City": "MX", "America/Sao_Paulo": "BR",
+  "America/Argentina/Buenos_Aires": "AR", "America/Santiago": "CL",
+  "America/Bogota": "CO", "America/Lima": "PE",
+};
+
+function detectCountry(locale, timezone) {
+  const m = String(locale || "").match(/[-_]([A-Za-z]{2})(?:$|[-_])/);
+  if (m) return m[1].toUpperCase();
+  if (timezone && TZ_COUNTRY[timezone]) return TZ_COUNTRY[timezone];
+  return "US";
+}
+
+function resolveCountry(settings, locale, timezone) {
+  return settings && settings.country && settings.country !== "auto"
+    ? settings.country : detectCountry(locale, timezone);
+}
+
 const PlumeLib = {
   EQ_BANDS, EQ_PRESETS, DEFAULT_SETTINGS, mergeSettings, clamp,
   normalizeEq, applyEqPreset, eqBackendConfig,
@@ -309,6 +415,8 @@ const PlumeLib = {
   toggleFavorite, pushRecent, upsertContinue, resumeLabel,
   normalizeText, globalSearch, orderApps, moveApp,
   DEMO_MODES, parseMode, matchFrameRate, VRR_SUPPORT,
+  COUNTRIES, appCountries, isWorldwide, offeredIn, popularInCountry,
+  filterStoreApps, catalogCountries, detectCountry, resolveCountry,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;

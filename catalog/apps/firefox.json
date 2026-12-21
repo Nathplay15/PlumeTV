@@ -20,5 +20,11 @@
   "size_kb": 200000,
   "category": "utilities",
   "license": "MPL-2.0",
-  "source": "https://www.mozilla.org/firefox/"
+  "source": "https://www.mozilla.org/firefox/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

@@ -23,5 +23,11 @@
   "size_kb": 25000,
   "category": "media",
   "license": "GPL-2.0-or-later",
-  "source": "https://mpv.io"
+  "source": "https://mpv.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

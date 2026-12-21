@@ -92,5 +92,9 @@
   "storage": "Speicher",
   "storage_desc": "SD-Karte, USB, Aufnahmen",
   "apps_permissions": "Apps & Berechtigungen",
-  "apps_permissions_desc": "Berechtigungen und Cache pro App"
+  "apps_permissions_desc": "Berechtigungen und Cache pro App",
+  "popular_in_country": "Beliebt in deinem Land ({country})",
+  "all_countries": "Alle Länder",
+  "country": "Land",
+  "store_country_hint": "G drücken, um den Länderfilter zu wechseln. Jede App bleibt aus jedem Land herunterladbar; manche Dienste beschränken die Wiedergabe selbst nach Land."
 }

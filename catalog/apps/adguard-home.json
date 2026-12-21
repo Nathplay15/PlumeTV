@@ -22,5 +22,11 @@
   "size_kb": 40000,
   "category": "system",
   "license": "GPL-3.0",
-  "source": "https://adguard.com/adguard-home.html"
+  "source": "https://adguard.com/adguard-home.html",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

@@ -23,5 +23,11 @@
   "size_kb": 20000,
   "category": "music",
   "license": "GPL-3.0",
-  "source": "https://gpodder.github.io"
+  "source": "https://gpodder.github.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

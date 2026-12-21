@@ -92,5 +92,9 @@
   "storage": "存储",
   "storage_desc": "SD 卡、USB、录制",
   "apps_permissions": "应用与权限",
-  "apps_permissions_desc": "每个应用的权限和缓存"
+  "apps_permissions_desc": "每个应用的权限和缓存",
+  "popular_in_country": "在你的国家很受欢迎 ({country})",
+  "all_countries": "所有国家",
+  "country": "国家",
+  "store_country_hint": "按 G 键切换国家筛选。所有应用都可从任何国家下载；某些服务会自行按国家限制播放。"
 }

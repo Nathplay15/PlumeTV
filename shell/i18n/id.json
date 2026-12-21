@@ -92,5 +92,9 @@
   "storage": "Penyimpanan",
   "storage_desc": "Kartu SD, USB, rekaman",
   "apps_permissions": "Aplikasi & izin",
-  "apps_permissions_desc": "Izin dan cache per aplikasi"
+  "apps_permissions_desc": "Izin dan cache per aplikasi",
+  "popular_in_country": "Populer di negara Anda ({country})",
+  "all_countries": "Semua negara",
+  "country": "Negara",
+  "store_country_hint": "Tekan G untuk mengubah filter negara. Setiap aplikasi dapat diunduh dari negara mana pun; beberapa layanan membatasi pemutaran menurut negara."
 }

@@ -92,5 +92,9 @@
   "storage": "Úložiště",
   "storage_desc": "SD karta, USB, nahrávky",
   "apps_permissions": "Aplikace a oprávnění",
-  "apps_permissions_desc": "Oprávnění a mezipaměť aplikací"
+  "apps_permissions_desc": "Oprávnění a mezipaměť aplikací",
+  "popular_in_country": "Oblíbené ve vaší zemi ({country})",
+  "all_countries": "Všechny země",
+  "country": "Země",
+  "store_country_hint": "Stiskněte G pro změnu filtru země. Každou aplikaci lze stáhnout z každé země; některé služby samy omezují přehrávání podle země."
 }

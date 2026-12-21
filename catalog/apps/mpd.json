@@ -23,5 +23,11 @@
   "size_kb": 10000,
   "category": "music",
   "license": "GPL-2.0-or-later",
-  "source": "https://www.musicpd.org"
+  "source": "https://www.musicpd.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

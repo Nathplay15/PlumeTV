@@ -21,5 +21,11 @@
   "size_kb": 30000,
   "category": "utilities",
   "license": "GPL-2.0-or-later",
-  "source": "https://lzone.de/liferea/"
+  "source": "https://lzone.de/liferea/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

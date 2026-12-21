@@ -1,0 +1,29 @@
+{
+  "id": "ctv-web",
+  "name": "CTV (web)",
+  "description": "CTV official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "📺",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.ctv.ca"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://www.ctv.ca",
+  "countries": [
+    "CA"
+  ],
+  "languages": [
+    "en"
+  ]
+}

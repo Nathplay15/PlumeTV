@@ -20,5 +20,11 @@
   "size_kb": 250000,
   "category": "utilities",
   "license": "BSD-3-Clause",
-  "source": "https://www.chromium.org"
+  "source": "https://www.chromium.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

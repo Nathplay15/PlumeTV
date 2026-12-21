@@ -1,0 +1,29 @@
+{
+  "id": "srf-play-web",
+  "name": "SRF Play (web)",
+  "description": "SRF Play official web app, full screen in the kiosk browser (CH). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "🇨🇭",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.srf.ch/play/tv"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://www.srf.ch/play/tv",
+  "countries": [
+    "CH"
+  ],
+  "languages": [
+    "de"
+  ]
+}

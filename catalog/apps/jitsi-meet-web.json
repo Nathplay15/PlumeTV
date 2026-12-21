@@ -20,5 +20,11 @@
   "size_kb": 50,
   "category": "communication",
   "license": "Apache-2.0",
-  "source": "https://jitsi.org"
+  "source": "https://jitsi.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

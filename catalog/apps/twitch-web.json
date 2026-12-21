@@ -1,7 +1,7 @@
 {
   "id": "twitch-web",
   "name": "Twitch (web)",
-  "description": "Twitch streams in a kiosk browser, chat included. Pi 4/5 only.",
+  "description": "Twitch streams in a kiosk browser, chat included (worldwide). Pi 4/5 only. Live streams play without Widevine DRM.",
   "icon": "🟣",
   "type": "web",
   "models": [
@@ -19,5 +19,14 @@
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",
-  "source": "https://www.twitch.tv"
+  "source": "https://www.twitch.tv",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
 }

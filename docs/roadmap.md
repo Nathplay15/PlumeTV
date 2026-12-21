@@ -4,7 +4,7 @@
 
 - [x] Remote/keyboard navigable TV interface (home rows, Live TV,
       search, store, settings, profiles)
-- [x] Multilingual interface: 25 languages, 94 keys, RTL, picker
+- [x] Multilingual interface: 25 languages, 98 keys, RTL, picker
 - [x] Live TV logic: M3U/XMLTV parsing, EPG now/next, favorites,
       catch-up URLs, recording scheduling
 - [x] Profiles, PIN, parental control (kids profile, allow-list)
@@ -15,10 +15,12 @@
       matching), sound with 5-band equalizer, network, accessibility,
       system (ambient, night mode, sleep timer, backup export)
 - [x] Phone remote server with key allow-list
-- [x] App catalog: schema, 72 manifests in 11 categories, license +
-      official source + size per app, validation (web apps blocked
-      on the light profile, Pi Zero size budget), generated index
-      loaded by the store with category filter
+- [x] App catalog: schema, 251 manifests in 11 categories, license +
+      official source + size + countries/languages per app, validation
+      (web apps blocked on the light profile, Pi Zero size budget,
+      Widevine note required on proprietary video web apps), generated
+      index loaded by the store with category + country filters,
+      "Popular in your country" recommendations, no geo-blocking
 - [x] Downloadable-app prototypes: karaoke, family games, whiteboard,
       home cameras, photo frame (outside the shell)
 - [x] pi-gen image build skeleton (light/full profiles)

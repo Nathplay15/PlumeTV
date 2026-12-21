@@ -92,5 +92,9 @@
   "storage": "Lagring",
   "storage_desc": "SD-kort, USB, inspelningar",
   "apps_permissions": "Appar och behörigheter",
-  "apps_permissions_desc": "Behörigheter och cache per app"
+  "apps_permissions_desc": "Behörigheter och cache per app",
+  "popular_in_country": "Populärt i ditt land ({country})",
+  "all_countries": "Alla länder",
+  "country": "Land",
+  "store_country_hint": "Tryck på G för att byta landfilter. Alla appar kan laddas ner från alla länder; vissa tjänster begränsar själva uppspelningen per land."
 }

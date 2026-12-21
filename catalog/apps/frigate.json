@@ -20,5 +20,11 @@
   "size_kb": 400000,
   "category": "home",
   "license": "MIT",
-  "source": "https://frigate.video"
+  "source": "https://frigate.video",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

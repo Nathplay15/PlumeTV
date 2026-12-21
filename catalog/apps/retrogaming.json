@@ -23,5 +23,11 @@
   "size_kb": 800,
   "category": "games",
   "license": "MIT",
-  "source": "https://github.com/Nathplay15/PlumeTV"
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

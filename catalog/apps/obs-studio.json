@@ -21,5 +21,11 @@
   "size_kb": 300000,
   "category": "media",
   "license": "GPL-2.0-or-later",
-  "source": "https://obsproject.com"
+  "source": "https://obsproject.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

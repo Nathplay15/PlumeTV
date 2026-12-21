@@ -20,5 +20,11 @@
   "size_kb": 30000,
   "category": "games",
   "license": "AGPL-3.0",
-  "source": "https://git.sr.ht/~thestr4ng3r/chiaki"
+  "source": "https://git.sr.ht/~thestr4ng3r/chiaki",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

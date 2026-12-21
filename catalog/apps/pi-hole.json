@@ -22,5 +22,11 @@
   "size_kb": 60000,
   "category": "system",
   "license": "EUPL-1.2",
-  "source": "https://pi-hole.net"
+  "source": "https://pi-hole.net",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

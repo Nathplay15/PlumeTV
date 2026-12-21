@@ -1,0 +1,49 @@
+{
+  "id": "viu-web",
+  "name": "Viu (web)",
+  "description": "Viu official web app, full screen in the kiosk browser (SG/MY/ID/PH/TH/MM/HK/ZA/AE/SA/EG/JO/KW/OM/QA/BH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "📺",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.viu.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://www.viu.com",
+  "countries": [
+    "SG",
+    "MY",
+    "ID",
+    "PH",
+    "TH",
+    "MM",
+    "HK",
+    "ZA",
+    "AE",
+    "SA",
+    "EG",
+    "JO",
+    "KW",
+    "OM",
+    "QA",
+    "BH"
+  ],
+  "languages": [
+    "en",
+    "id",
+    "ms",
+    "th",
+    "zh",
+    "ar"
+  ]
+}

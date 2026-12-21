@@ -92,5 +92,9 @@
   "storage": "स्टोरेज",
   "storage_desc": "SD कार्ड, USB, रिकॉर्डिंग",
   "apps_permissions": "ऐप और अनुमतियाँ",
-  "apps_permissions_desc": "प्रति ऐप अनुमतियाँ और कैश"
+  "apps_permissions_desc": "प्रति ऐप अनुमतियाँ और कैश",
+  "popular_in_country": "आपके देश में लोकप्रिय ({country})",
+  "all_countries": "सभी देश",
+  "country": "देश",
+  "store_country_hint": "देश फ़िल्टर बदलने के लिए G दबाएँ। हर ऐप हर देश से डाउनलोड किया जा सकता है; कुछ सेवाएँ प्लेबैक को देश के अनुसार स्वयं सीमित करती हैं।"
 }

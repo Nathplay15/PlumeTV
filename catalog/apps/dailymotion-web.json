@@ -1,0 +1,30 @@
+{
+  "id": "dailymotion-web",
+  "name": "Dailymotion (web)",
+  "description": "Dailymotion official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "▶️",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.dailymotion.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://www.dailymotion.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "fr",
+    "en"
+  ]
+}

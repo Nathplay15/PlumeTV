@@ -39,10 +39,16 @@ image backends behind some settings are listed separately.
   excluded). Import is roadmap.
 - **First-boot wizard**: language first, then settings; full guided
   Wi-Fi/timezone/profile flow is roadmap.
-- **Catalog**: **72 apps** in 11 categories (media, music, games,
+- **Catalog**: **251 apps** in 11 categories (media, music, games,
   web, utilities, home, photos, reading, communication, education,
-  system), filterable by category in the store (C key), each with
-  license, official source, permissions and estimated size. PlumeTV's
+  system), filterable by category (C key) and country (G key) in the
+  store, each with license, official source, permissions, estimated
+  size, countries and languages. 185 are proprietary streaming/music
+  web apps (Pi 4/5 only, Widevine L3 = SD stated per manifest) from
+  151 countries; "Popular in your country" recommends local apps
+  first, "All countries" always lists everything — PlumeTV never
+  geo-blocks downloads, services may geo-restrict their own
+  playback by IP/account (documented, never circumvented). PlumeTV's
   own apps (IPTV, Jellyfin/Plex clients, YouTube lite, radio, music,
   USB files, photos, weather, Retro, karaoke, family games,
   whiteboard, home cameras, photo frame) sit next to well-known

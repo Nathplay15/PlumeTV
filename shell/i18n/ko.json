@@ -92,5 +92,9 @@
   "storage": "저장공간",
   "storage_desc": "SD 카드, USB, 녹화",
   "apps_permissions": "앱 및 권한",
-  "apps_permissions_desc": "앱별 권한과 캐시"
+  "apps_permissions_desc": "앱별 권한과 캐시",
+  "popular_in_country": "내 국가에서 인기 ({country})",
+  "all_countries": "모든 국가",
+  "country": "국가",
+  "store_country_hint": "G 키를 눌러 국가 필터를 바꾸세요. 모든 앱은 어느 국가에서든 다운로드할 수 있습니다. 일부 서비스는 재생을 국가별로 제한합니다."
 }

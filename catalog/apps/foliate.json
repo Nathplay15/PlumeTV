@@ -20,5 +20,11 @@
   "size_kb": 40000,
   "category": "reading",
   "license": "GPL-3.0-or-later",
-  "source": "https://johnfactotum.github.io/foliate/"
+  "source": "https://johnfactotum.github.io/foliate/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

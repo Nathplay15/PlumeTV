@@ -92,5 +92,9 @@
   "storage": "אחסון",
   "storage_desc": "כרטיס SD, USB, הקלטות",
   "apps_permissions": "אפליקציות והרשאות",
-  "apps_permissions_desc": "הרשאות ומטמון לכל אפליקציה"
+  "apps_permissions_desc": "הרשאות ומטמון לכל אפליקציה",
+  "popular_in_country": "פופולרי במדינה שלך ({country})",
+  "all_countries": "כל המדינות",
+  "country": "מדינה",
+  "store_country_hint": "לחצו G כדי לשנות את מסנן המדינה. כל אפליקציה ניתנת להורדה מכל מדינה; חלק מהשירותים מגבילים בעצמם את ההפעלה לפי מדינה."
 }

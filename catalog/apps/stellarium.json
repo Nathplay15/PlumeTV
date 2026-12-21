@@ -19,5 +19,11 @@
   "size_kb": 200000,
   "category": "education",
   "license": "GPL-2.0-or-later",
-  "source": "https://stellarium.org"
+  "source": "https://stellarium.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

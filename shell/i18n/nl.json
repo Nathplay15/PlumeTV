@@ -92,5 +92,9 @@
   "storage": "Opslag",
   "storage_desc": "SD-kaart, USB, opnames",
   "apps_permissions": "Apps en machtigingen",
-  "apps_permissions_desc": "Machtigingen en cache per app"
+  "apps_permissions_desc": "Machtigingen en cache per app",
+  "popular_in_country": "Populair in jouw land ({country})",
+  "all_countries": "Alle landen",
+  "country": "Land",
+  "store_country_hint": "Druk op G om het landfilter te wijzigen. Elke app blijft uit elk land downloadbaar; sommige diensten beperken zelf het afspelen per land."
 }

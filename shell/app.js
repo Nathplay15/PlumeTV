@@ -133,6 +133,13 @@ function compatibleApps() {
 }
 
 let storeCategory = "all";
+/* Store country filter: "popular" (default recommendations for the
+   user's country), "all" (every app, always available — PlumeTV
+   never geo-blocks downloads), or an ISO country code. G key cycles. */
+let storeCountryFilter = "popular";
+const userCountry = () => L.resolveCountry(
+  settings, navigator.language,
+  Intl.DateTimeFormat().resolvedOptions().timeZone);
 async function loadCatalog() {
   try {
     const r = await fetch("../catalog/index.json");
@@ -300,16 +307,49 @@ function renderSearch() {
     r.source, () => openApp(CATALOG.find((a) => a.id === r.id) || r))));
 }
 
+function storeTile(a) {
+  const countries = L.appCountries(a);
+  const where = L.isWorldwide(a) ? "🌍" : countries.slice(0, 3).join(" ");
+  return tile(a,
+    installed.has(a.id) ? t("installed")
+      : `${t("install")}${a.size_kb ? ` · ${Math.max(1, Math.round(a.size_kb / 1024))} MB` : ""} · ${where}`);
+}
+
 function renderStore() {
-  const grid = document.getElementById("storeGrid");
-  grid.innerHTML = "";
-  compatibleApps()
-    .filter((a) => storeCategory === "all" || a.category === storeCategory)
-    .forEach((a) => grid.appendChild(tile(a,
-      installed.has(a.id) ? t("installed")
-        : `${t("install")}${a.size_kb ? ` · ${Math.max(1, Math.round(a.size_kb / 1024))} MB` : ""}`)));
+  const host = document.getElementById("storeGrid");
+  host.innerHTML = "";
+  const country = userCountry();
+  const apps = compatibleApps();
+  const section = (title, list) => {
+    if (!list.length) return;
+    const h = document.createElement("h2");
+    h.textContent = title;
+    const grid = document.createElement("div");
+    grid.className = `grid tiles-${settings.tileSize}`;
+    list.forEach((a) => grid.appendChild(storeTile(a)));
+    host.append(h, grid);
+  };
+  if (storeCountryFilter === "popular") {
+    // Recommendations first, then literally everything: foreign apps
+    // are never hidden or blocked, only ordered after local ones.
+    section(t("popular_in_country", { country }),
+      L.filterStoreApps(apps, { category: storeCategory,
+        countryFilter: "popular", country }).slice(0, 24));
+    section(t("all_countries"),
+      L.filterStoreApps(apps, { category: storeCategory,
+        countryFilter: "all", country }));
+  } else if (storeCountryFilter === "all") {
+    section(t("all_countries"),
+      L.filterStoreApps(apps, { category: storeCategory,
+        countryFilter: "all", country }));
+  } else {
+    section(`${t("country")}: ${storeCountryFilter}`,
+      L.filterStoreApps(apps, { category: storeCategory,
+        countryFilter: storeCountryFilter, country }));
+  }
   document.getElementById("storeHint").textContent =
-    `${t("store_hint", { model: MODELS[model].label, profile })} [${storeCategory}]`;
+    `${t("store_hint", { model: MODELS[model].label, profile })} ` +
+    `[${storeCategory} · ${storeCountryFilter}] ${t("store_country_hint")}`;
 }
 
 function renderProfiles() {
@@ -438,6 +478,8 @@ function controlsFor(category) {
       { key: "tileSize", label: t("tile_size"), type: "cycle", options: ["small", "medium", "large"] },
       { key: "showClock", label: t("show_clock"), type: "toggle" },
       { key: "showWeather", label: t("show_weather"), type: "toggle" },
+      { key: "country", label: t("country"), type: "cycle",
+        options: ["auto", ...L.COUNTRIES] },
       { key: "_reorder", label: t("reorder_apps"), type: "action",
         run: () => { reorderMode = true; settings.appOrder = L.orderApps(
           compatibleApps().filter((a) => installed.has(a.id)), settings).map((a) => a.id);
@@ -706,6 +748,14 @@ document.addEventListener("keydown", (e) => {
     document.querySelector("#view-store .tile")?.focus();
     return;
   }
+  if (e.key.toLowerCase() === "g" && currentView === "store") {
+    const filters = ["popular", "all", ...L.catalogCountries(compatibleApps())];
+    storeCountryFilter =
+      filters[(filters.indexOf(storeCountryFilter) + 1) % filters.length];
+    renderStore();
+    document.querySelector("#view-store .tile")?.focus();
+    return;
+  }
   if (e.key.toLowerCase() === "r" && currentView === "live") {
     const c = channels.find((ch) => ch.id === document.activeElement?.dataset?.id);
     if (c) scheduleRecording(c);
@@ -740,7 +790,9 @@ function tickClock() {
     d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
 }
 
-/* First-boot wizard (guided): language -> network -> profile.
+/* First-boot wizard (guided): language -> country (auto-detected
+   from locale, changeable in Settings > Personalize) -> network ->
+   profile. Country only orders store recommendations.
    Shown once; the full flow and Wi-Fi backend are in docs/features.md. */
 function maybeFirstBoot() {
   if (store.get("firstBootDone", false)) return;

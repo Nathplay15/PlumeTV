@@ -92,5 +92,9 @@
   "storage": "التخزين",
   "storage_desc": "بطاقة SD، USB، التسجيلات",
   "apps_permissions": "التطبيقات والأذونات",
-  "apps_permissions_desc": "الأذونات وذاكرة التخزين لكل تطبيق"
+  "apps_permissions_desc": "الأذونات وذاكرة التخزين لكل تطبيق",
+  "popular_in_country": "شائع في بلدك ({country})",
+  "all_countries": "كل البلدان",
+  "country": "البلد",
+  "store_country_hint": "اضغط G لتغيير مرشح البلد. كل التطبيقات قابلة للتنزيل من أي بلد؛ بعض الخدمات تقيد التشغيل حسب البلد بنفسها."
 }

@@ -11,6 +11,8 @@ The store built into the interface:
 
 1. reads the catalog (local, or updated online);
 2. **filters by Pi model** — a Pi Zero never sees a Pi 4/5 web app;
+   recommends by country ("Popular in your country") without ever
+   geo-blocking a download (see below);
 3. installs in one click, no terminal;
 4. applies the permissions declared in the manifest.
 
@@ -38,13 +40,18 @@ The store built into the interface:
   "size_kb": 450,
   "category": "media",
   "license": "MIT",
-  "source": "https://github.com/Nathplay15/PlumeTV"
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": ["*"],
+  "languages": ["en", "fr"]
 }
 ```
 
 Required fields: `id`, `name`, `description`, `type`, `models`,
 `install`, `permissions`, `version`, `size_kb`, `category`,
-`license`, `source`. The full schema lives in
+`license`, `source`. Optional (retrocompatible): `countries` — ISO
+3166-1 alpha-2 codes where the service is offered, or `["*"]` alone
+for worldwide (absent = worldwide) — and `languages` (ISO 639
+codes). The full schema lives in
 `catalog/schema/app-manifest.schema.json`, and
 `tools/validate_catalog.py` checks every manifest (CI included) —
 including the rule that a `web` app can never target the light profile.
@@ -60,16 +67,40 @@ Declared in the manifest, shown before installation:
 
 ## Categories, licenses, sizes
 
-The catalog holds **72 apps** across 11 categories (`media`, `music`,
+The catalog holds **251 apps** across 11 categories (`media`, `music`,
 `games`, `web`, `utilities`, `home`, `photos`, `reading`,
-`communication`, `education`, `system`); the store filters by model
-and category (C key cycles categories) and shows the estimated size
+`communication`, `education`, `system`); the store filters by model,
+category (C key cycles categories) and country (G key cycles
+Popular / All countries / each country) and shows the estimated size
 before installation. Every manifest carries the app's SPDX `license`
 and official `source` page: PlumeTV's own apps are MIT, integrated
 open-source projects keep their upstream license (Kodi/RetroArch/
-Moonlight GPL, Home Assistant Apache-2.0, Firefox MPL-2.0…), and the
-few proprietary web services are labeled `Proprietary` honestly
-(Netflix/Prime Video web = SD only, Widevine L3).
+Moonlight GPL, Home Assistant Apache-2.0, Firefox MPL-2.0…), and
+**185 proprietary streaming/music services** are labeled
+`Proprietary` honestly as Pi 4/5-only web apps (DRM video = SD only,
+Widevine L3, stated in every such manifest and enforced by the
+validator).
+
+## Countries: recommendations, never geo-blocking
+
+Manifests declare `countries`/`languages`. The user's country is
+auto-detected from the locale at first boot and can be changed in
+Settings → Personalize → Country. The store opens on **"Popular in
+your country"** (local services first, then worldwide ones), followed
+by **"All countries"**; the G key cycles Popular / All countries /
+each specific country. **PlumeTV applies no geographic restriction
+of its own: every app is downloadable from every country**, including
+foreign ones — a user in France can install BBC iPlayer, Abema or
+Globoplay tiles, and vice versa.
+
+Honest limit: many services geo-restrict their own playback by IP
+address and/or account country (rights are sold per territory). That
+restriction is the service's, it applies in any browser, and the
+store does not circumvent it (no VPN/proxy trickery bundled; the
+user's own network settings remain theirs). Each proprietary
+manifest says so. Coverage today: 151 countries, e.g. France 14
+local services, US 19, Canada 15, UK 14, Germany 13, Spain 12,
+Japan 11, Australia 11, India 9, plus 94 worldwide apps.
 
 **Lean-launcher rule**: optional features are downloadable catalog
 apps, never built into the launcher. `size_kb` is mandatory and the

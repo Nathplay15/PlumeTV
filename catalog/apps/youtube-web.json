@@ -1,7 +1,7 @@
 {
   "id": "youtube-web",
   "name": "YouTube (web)",
-  "description": "Full YouTube website in a kiosk browser. Pi 4/5 only; on Pi Zero use YouTube Lite.",
+  "description": "Full YouTube website in a kiosk browser (worldwide). Pi 4/5 only; on Pi Zero use YouTube Lite. Standard videos play without Widevine DRM; movie rentals use Widevine and may be standard definition only (Widevine L3).",
   "icon": "📺",
   "type": "web",
   "models": [
@@ -19,5 +19,14 @@
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",
-  "source": "https://www.youtube.com"
+  "source": "https://www.youtube.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
 }

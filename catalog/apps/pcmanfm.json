@@ -23,5 +23,11 @@
   "size_kb": 15000,
   "category": "utilities",
   "license": "GPL-2.0-or-later",
-  "source": "https://github.com/lxde/pcmanfm"
+  "source": "https://github.com/lxde/pcmanfm",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

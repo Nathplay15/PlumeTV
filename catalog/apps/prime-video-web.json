@@ -19,5 +19,14 @@
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",
-  "source": "https://www.primevideo.com"
+  "source": "https://www.primevideo.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
 }

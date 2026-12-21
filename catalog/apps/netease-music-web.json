@@ -1,0 +1,29 @@
+{
+  "id": "netease-music-web",
+  "name": "NetEase Cloud Music (web)",
+  "description": "NetEase Cloud Music official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "☁️",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://music.163.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "music",
+  "license": "Proprietary",
+  "source": "https://music.163.com",
+  "countries": [
+    "CN"
+  ],
+  "languages": [
+    "zh"
+  ]
+}

@@ -65,13 +65,21 @@ The full matrix, model by model and service by service, is in
 - **System**: ambient/screensaver mode, night mode, sleep timer,
   phone remote (local web page), cast receiver toggle, settings
   backup, accessibility (subtitles, zoom, contrast).
-- **Catalog**: **72 apps** — PlumeTV's own (IPTV, Jellyfin/Plex,
+- **Catalog**: **251 apps** — PlumeTV's own (IPTV, Jellyfin/Plex,
   YouTube lite, karaoke, family games, whiteboard, home cameras,
-  photo frame, retro gaming…) plus well-known open-source projects
+  photo frame, retro gaming…), well-known open-source projects
   (Kodi, mpv, VLC, RetroArch, Moonlight, Chiaki, Navidrome, Home
-  Assistant, Firefox, Syncthing, AdGuard Home, Immich, Kavita…),
-  each with license, official source and size. Optional features
-  are downloadable apps; the launcher stays lean.
+  Assistant, Firefox, Syncthing, AdGuard Home, Immich, Kavita…) and
+  **185 proprietary streaming/music services as web apps** (Pi 4/5
+  only, Widevine L3 = SD stated per app) from **151 countries**:
+  France TV/TF1+/M6+/Arte/Canal+/Molotov/ADN, BBC iPlayer, ZDF/ARD,
+  RTVE, RaiPlay, SVT/NRK/Yle/DR, Abema/TVer/U-NEXT, Wavve/TVING,
+  iQIYI/Youku/Tencent, JioHotstar/SonyLIV/ZEE5, Globoplay, Crave,
+  ABC iview/Stan, Netflix/Disney+/Max/Spotify and many more. The
+  store recommends "Popular in your country" but **never geo-blocks
+  downloads** — every app is downloadable from every country (some
+  services geo-restrict their own playback). Optional features are
+  downloadable apps; the launcher stays lean.
 
 Full matrix of what works today vs what is roadmap (cast, Bluetooth,
 OTA, recording backend): [docs/features.md](docs/features.md).

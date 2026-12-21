@@ -22,5 +22,11 @@
   "size_kb": 90000,
   "category": "media",
   "license": "GPL-2.0-or-later",
-  "source": "https://www.videolan.org/vlc/"
+  "source": "https://www.videolan.org/vlc/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

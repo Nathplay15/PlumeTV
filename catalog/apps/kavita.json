@@ -22,5 +22,11 @@
   "size_kb": 120000,
   "category": "reading",
   "license": "GPL-3.0",
-  "source": "https://www.kavitareader.com"
+  "source": "https://www.kavitareader.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

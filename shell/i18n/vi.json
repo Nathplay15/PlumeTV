@@ -92,5 +92,9 @@
   "storage": "Lưu trữ",
   "storage_desc": "Thẻ SD, USB, bản ghi",
   "apps_permissions": "Ứng dụng & quyền",
-  "apps_permissions_desc": "Quyền và bộ đệm theo ứng dụng"
+  "apps_permissions_desc": "Quyền và bộ đệm theo ứng dụng",
+  "popular_in_country": "Phổ biến ở quốc gia của bạn ({country})",
+  "all_countries": "Tất cả quốc gia",
+  "country": "Quốc gia",
+  "store_country_hint": "Nhấn G để đổi bộ lọc quốc gia. Mọi ứng dụng đều tải được từ mọi quốc gia; một số dịch vụ tự giới hạn phát theo quốc gia."
 }

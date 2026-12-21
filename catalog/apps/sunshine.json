@@ -19,5 +19,11 @@
   "size_kb": 60000,
   "category": "games",
   "license": "GPL-3.0",
-  "source": "https://github.com/LizardByte/Sunshine"
+  "source": "https://github.com/LizardByte/Sunshine",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

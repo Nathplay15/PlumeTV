@@ -21,5 +21,11 @@
   "size_kb": 30000,
   "category": "music",
   "license": "GPL-3.0",
-  "source": "https://github.com/dweymouth/supersonic"
+  "source": "https://github.com/dweymouth/supersonic",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

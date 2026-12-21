@@ -21,5 +21,11 @@
   "size_kb": 180000,
   "category": "media",
   "license": "GPL-2.0",
-  "source": "https://kodi.tv"
+  "source": "https://kodi.tv",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

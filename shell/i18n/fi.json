@@ -92,5 +92,9 @@
   "storage": "Tallennustila",
   "storage_desc": "SD-kortti, USB, tallenteet",
   "apps_permissions": "Sovellukset ja käyttöoikeudet",
-  "apps_permissions_desc": "Käyttöoikeudet ja välimuisti sovelluksittain"
+  "apps_permissions_desc": "Käyttöoikeudet ja välimuisti sovelluksittain",
+  "popular_in_country": "Suosittua maassasi ({country})",
+  "all_countries": "Kaikki maat",
+  "country": "Maa",
+  "store_country_hint": "Paina G vaihtaaksesi maasuodatinta. Jokaisen sovelluksen voi ladata mistä tahansa maasta; jotkut palvelut rajoittavat toistoa itse maan mukaan."
 }

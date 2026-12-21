@@ -92,5 +92,9 @@
   "storage": "พื้นที่เก็บข้อมูล",
   "storage_desc": "การ์ด SD USB การบันทึก",
   "apps_permissions": "แอปและสิทธิ์",
-  "apps_permissions_desc": "สิทธิ์และแคชต่อแอป"
+  "apps_permissions_desc": "สิทธิ์และแคชต่อแอป",
+  "popular_in_country": "ยอดนิยมในประเทศของคุณ ({country})",
+  "all_countries": "ทุกประเทศ",
+  "country": "ประเทศ",
+  "store_country_hint": "กด G เพื่อเปลี่ยนตัวกรองประเทศ ทุกแอปดาวน์โหลดได้จากทุกประเทศ บางบริการจำกัดการเล่นตามประเทศเอง"
 }

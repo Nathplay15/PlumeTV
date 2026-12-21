@@ -1,0 +1,45 @@
+{
+  "id": "megogo-web",
+  "name": "Megogo (web)",
+  "description": "Megogo official web app, full screen in the kiosk browser (UA/PL/KZ/UZ/GE/MD/LV/LT/EE/AZ/AM/KG/TJ/TM). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "icon": "📺",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://megogo.net"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "media",
+  "license": "Proprietary",
+  "source": "https://megogo.net",
+  "countries": [
+    "UA",
+    "PL",
+    "KZ",
+    "UZ",
+    "GE",
+    "MD",
+    "LV",
+    "LT",
+    "EE",
+    "AZ",
+    "AM",
+    "KG",
+    "TJ",
+    "TM"
+  ],
+  "languages": [
+    "uk",
+    "pl",
+    "ru",
+    "en"
+  ]
+}

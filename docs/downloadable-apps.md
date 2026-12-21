@@ -33,7 +33,7 @@ Honest model notes:
 - No content is bundled: no songs, no ROMs, no camera credentials —
   users bring their own, stored locally.
 
-The same rule scales to the whole catalog: **72 apps** today
+The same rule scales to the whole catalog: **251 apps** today
 (PlumeTV's own plus integrated open-source projects such as Kodi,
 RetroArch, Moonlight, Chiaki, Navidrome, Home Assistant, Firefox,
 Syncthing, AdGuard Home, Immich and Kavita), each a manifest with

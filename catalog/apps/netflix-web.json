@@ -19,5 +19,14 @@
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",
-  "source": "https://www.netflix.com"
+  "source": "https://www.netflix.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
 }

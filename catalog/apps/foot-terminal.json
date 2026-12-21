@@ -22,5 +22,11 @@
   "size_kb": 5000,
   "category": "utilities",
   "license": "MIT",
-  "source": "https://codeberg.org/dnkl/foot"
+  "source": "https://codeberg.org/dnkl/foot",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

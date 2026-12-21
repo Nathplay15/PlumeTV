@@ -23,5 +23,11 @@
   "size_kb": 40000,
   "category": "music",
   "license": "GPL-3.0",
-  "source": "https://www.navidrome.org"
+  "source": "https://www.navidrome.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

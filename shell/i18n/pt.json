@@ -92,5 +92,9 @@
   "storage": "Armazenamento",
   "storage_desc": "Cartão SD, USB, gravações",
   "apps_permissions": "Apps e permissões",
-  "apps_permissions_desc": "Permissões e cache por app"
+  "apps_permissions_desc": "Permissões e cache por app",
+  "popular_in_country": "Popular no seu país ({country})",
+  "all_countries": "Todos os países",
+  "country": "País",
+  "store_country_hint": "Prima G para mudar o filtro de país. Todas as apps podem ser descarregadas de qualquer país; alguns serviços restringem a reprodução por país."
 }

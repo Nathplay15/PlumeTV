@@ -20,5 +20,11 @@
   "size_kb": 40000,
   "category": "games",
   "license": "GPL-2.0-or-later",
-  "source": "https://www.ppsspp.org"
+  "source": "https://www.ppsspp.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

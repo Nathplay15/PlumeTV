@@ -12,7 +12,13 @@
    "category": "communication",
    "size_kb": 50,
    "license": "AGPL-3.0",
-   "description": "Matrix chat client: messages and rooms on the TV. Pi 4/5 only."
+   "description": "Matrix chat client: messages and rooms on the TV. Pi 4/5 only.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "jitsi-meet-web",
@@ -26,7 +32,13 @@
    "category": "communication",
    "size_kb": 50,
    "license": "Apache-2.0",
-   "description": "Open-source video calls in the browser with a USB webcam. Pi 4/5 only."
+   "description": "Open-source video calls in the browser with a USB webcam. Pi 4/5 only.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "gcompris",
@@ -42,7 +54,13 @@
    "category": "education",
    "size_kb": 150000,
    "license": "AGPL-3.0",
-   "description": "Educational activity suite for children 2–10: reading, maths, logic, in many languages."
+   "description": "Educational activity suite for children 2–10: reading, maths, logic, in many languages.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "stellarium",
@@ -56,7 +74,13 @@
    "category": "education",
    "size_kb": 200000,
    "license": "GPL-2.0-or-later",
-   "description": "Planetarium: tonight's sky, planets and constellations on the big screen. Pi 4/5 for smooth rendering."
+   "description": "Planetarium: tonight's sky, planets and constellations on the big screen. Pi 4/5 for smooth rendering.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "tux-paint",
@@ -73,7 +97,13 @@
    "category": "education",
    "size_kb": 60000,
    "license": "GPL-2.0-or-later",
-   "description": "Drawing program for kids with stamps and sounds. Works with mouse or touchscreen."
+   "description": "Drawing program for kids with stamps and sounds. Works with mouse or touchscreen.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "chiaki",
@@ -87,7 +117,13 @@
    "category": "games",
    "size_kb": 30000,
    "license": "AGPL-3.0",
-   "description": "Open-source PlayStation Remote Play client (PS4/PS5 streaming to the TV). Pi 4/5 for 1080p."
+   "description": "Open-source PlayStation Remote Play client (PS4/PS5 streaming to the TV). Pi 4/5 for 1080p.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "dolphin",
@@ -100,7 +136,13 @@
    "category": "games",
    "size_kb": 80000,
    "license": "GPL-2.0-or-later",
-   "description": "GameCube/Wii emulator. Pi 5 only, and only lighter titles run full speed — honest expectations. No games included."
+   "description": "GameCube/Wii emulator. Pi 5 only, and only lighter titles run full speed — honest expectations. No games included.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "dosbox",
@@ -117,7 +159,13 @@
    "category": "games",
    "size_kb": 15000,
    "license": "GPL-2.0-or-later",
-   "description": "DOS PC emulator for retro computer games you own. Light models handle early-90s titles."
+   "description": "DOS PC emulator for retro computer games you own. Light models handle early-90s titles.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "family-games",
@@ -134,7 +182,13 @@
    "category": "games",
    "size_kb": 350,
    "license": "MIT",
-   "description": "Quiz and board-style party games played with the TV remote: trivia rounds, memory, dice and score keeping for the whole family. No phone or account needed."
+   "description": "Quiz and board-style party games played with the TV remote: trivia rounds, memory, dice and score keeping for the whole family. No phone or account needed.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "moonlight",
@@ -151,7 +205,13 @@
    "category": "games",
    "size_kb": 40000,
    "license": "GPL-3.0",
-   "description": "Stream games from your PC (Sunshine/GeForce) to the TV with low latency. Hardware decoding keeps even Pi Zero viable at 1080p."
+   "description": "Stream games from your PC (Sunshine/GeForce) to the TV with low latency. Hardware decoding keeps even Pi Zero viable at 1080p.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "pegasus",
@@ -167,7 +227,13 @@
    "category": "games",
    "size_kb": 50000,
    "license": "GPL-3.0",
-   "description": "Customizable retro-game frontend with themes. Alternative library view for your own ROM collection."
+   "description": "Customizable retro-game frontend with themes. Alternative library view for your own ROM collection.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "ppsspp",
@@ -181,7 +247,13 @@
    "category": "games",
    "size_kb": 40000,
    "license": "GPL-2.0-or-later",
-   "description": "PSP emulator. Pi 4/5 for full speed in most games; no games included."
+   "description": "PSP emulator. Pi 4/5 for full speed in most games; no games included.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "retrogaming",
@@ -198,7 +270,13 @@
    "category": "games",
    "size_kb": 800,
    "license": "MIT",
-   "description": "Lightweight retro gaming, simpler than RetroArch: ROM library from USB/folders, box art, Bluetooth/USB gamepads, save states. Emulator cores adapt to your Pi model. No ROMs or BIOS included — bring your own legally obtained games."
+   "description": "Lightweight retro gaming, simpler than RetroArch: ROM library from USB/folders, box art, Bluetooth/USB gamepads, save states. Emulator cores adapt to your Pi model. No ROMs or BIOS included — bring your own legally obtained games.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "retroarch",
@@ -215,7 +293,13 @@
    "category": "games",
    "size_kb": 60000,
    "license": "GPL-3.0",
-   "description": "The reference emulation frontend with hundreds of cores. Powerful but complex — PlumeTV's Retro app is the simple option. No ROMs or BIOS included."
+   "description": "The reference emulation frontend with hundreds of cores. Powerful but complex — PlumeTV's Retro app is the simple option. No ROMs or BIOS included.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "scummvm",
@@ -232,7 +316,13 @@
    "category": "games",
    "size_kb": 50000,
    "license": "GPL-3.0-or-later",
-   "description": "Classic point-and-click adventure games (bring your own legally obtained game files). Runs on every Pi, Zero included."
+   "description": "Classic point-and-click adventure games (bring your own legally obtained game files). Runs on every Pi, Zero included.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "sunshine",
@@ -246,7 +336,13 @@
    "category": "games",
    "size_kb": 60000,
    "license": "GPL-3.0",
-   "description": "Self-hosted game-stream host (Moonlight protocol): stream this Pi's screen to your other devices."
+   "description": "Self-hosted game-stream host (Moonlight protocol): stream this Pi's screen to your other devices.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "frigate",
@@ -260,7 +356,13 @@
    "category": "home",
    "size_kb": 400000,
    "license": "MIT",
-   "description": "AI-powered camera recorder with object detection. Pi 4/5 and a Coral accelerator recommended; detection on CPU alone is limited."
+   "description": "AI-powered camera recorder with object detection. Pi 4/5 and a Coral accelerator recommended; detection on CPU alone is limited.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "home-assistant-web",
@@ -274,7 +376,13 @@
    "category": "home",
    "size_kb": 50,
    "license": "Apache-2.0",
-   "description": "Your Home Assistant dashboard full-screen: lights, sensors, scenes. Point it at your own instance."
+   "description": "Your Home Assistant dashboard full-screen: lights, sensors, scenes. Point it at your own instance.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "home-cameras",
@@ -291,7 +399,13 @@
    "category": "home",
    "size_kb": 500,
    "license": "MIT",
-   "description": "Your home cameras (RTSP/ONVIF) as tiles on the TV, hardware-decoded. One stream at a time on Pi Zero, multi-camera grid on Pi 4/5. Credentials stay on the device."
+   "description": "Your home cameras (RTSP/ONVIF) as tiles on the TV, hardware-decoded. One stream at a time on Pi Zero, multi-camera grid on Pi 4/5. Credentials stay on the device.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "mosquitto",
@@ -308,7 +422,13 @@
    "category": "home",
    "size_kb": 3000,
    "license": "EPL-2.0",
-   "description": "Lightweight MQTT broker for home automation. Runs happily on Pi Zero."
+   "description": "Lightweight MQTT broker for home automation. Runs happily on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "motioneye",
@@ -324,7 +444,13 @@
    "category": "home",
    "size_kb": 50000,
    "license": "GPL-3.0",
-   "description": "Simple camera surveillance frontend: multiple cameras, motion alerts, recordings."
+   "description": "Simple camera surveillance frontend: multiple cameras, motion alerts, recordings.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "zigbee2mqtt",
@@ -341,7 +467,1215 @@
    "category": "home",
    "size_kb": 80000,
    "license": "GPL-3.0",
-   "description": "Bridge your Zigbee devices to MQTT/Home Assistant with a USB coordinator."
+   "description": "Bridge your Zigbee devices to MQTT/Home Assistant with a USB coordinator.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "mais-sbt-web",
+   "name": "+SBT (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "+SBT official web app, full screen in the kiosk browser (BR). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BR"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "10play-web",
+   "name": "10 Play (web)",
+   "icon": "🔟",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "10 Play official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "13tv-web",
+   "name": "13tv (Reshet) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "13tv (Reshet) official web app, full screen in the kiosk browser (IL). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IL"
+   ],
+   "languages": [
+    "he"
+   ]
+  },
+  {
+   "id": "7plus-web",
+   "name": "7plus (web)",
+   "icon": "7️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "7plus official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "9now-web",
+   "name": "9Now (web)",
+   "icon": "9️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "9Now official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "abc-iview-web",
+   "name": "ABC iview (web)",
+   "icon": "🇦🇺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ABC iview official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "abema-web",
+   "name": "ABEMA (web)",
+   "icon": "🇯🇵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ABEMA official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "adn-web",
+   "name": "ADN (Animation Digital Network) (web)",
+   "icon": "🍥",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ADN (Animation Digital Network) official web app, full screen in the kiosk browser (FR/BE/CH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR",
+    "BE",
+    "CH"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "aha-web",
+   "name": "aha (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "aha official web app, full screen in the kiosk browser (IN/US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN",
+    "US"
+   ],
+   "languages": [
+    "te",
+    "ta",
+    "en"
+   ]
+  },
+  {
+   "id": "amc-plus-web",
+   "name": "AMC+ (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "AMC+ official web app, full screen in the kiosk browser (US/CA/AU/NZ/ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "AU",
+    "NZ",
+    "ES"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "ant1-plus-web",
+   "name": "ANT1+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ANT1+ official web app, full screen in the kiosk browser (GR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GR"
+   ],
+   "languages": [
+    "el"
+   ]
+  },
+  {
+   "id": "apple-tv-plus-web",
+   "name": "Apple TV+ (web)",
+   "icon": "🍎",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Apple TV+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
+  },
+  {
+   "id": "ard-mediathek-web",
+   "name": "ARD Mediathek (web)",
+   "icon": "🇩🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ARD Mediathek official web app, full screen in the kiosk browser (DE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "arte-web",
+   "name": "Arte (web)",
+   "icon": "🎭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Arte official web app, full screen in the kiosk browser (FR/DE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR",
+    "DE"
+   ],
+   "languages": [
+    "fr",
+    "de"
+   ]
+  },
+  {
+   "id": "astro-go-web",
+   "name": "Astro GO (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Astro GO official web app, full screen in the kiosk browser (MY). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "MY"
+   ],
+   "languages": [
+    "ms",
+    "en",
+    "zh",
+    "ta"
+   ]
+  },
+  {
+   "id": "atresplayer-web",
+   "name": "Atresplayer (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Atresplayer official web app, full screen in the kiosk browser (ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES"
+   ],
+   "languages": [
+    "es"
+   ]
+  },
+  {
+   "id": "bbc-iplayer-web",
+   "name": "BBC iPlayer (web)",
+   "icon": "🇬🇧",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "BBC iPlayer official web app, full screen in the kiosk browser (GB). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "bilibili-cn-web",
+   "name": "Bilibili (China) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Bilibili (China) official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
+  },
+  {
+   "id": "binge-web",
+   "name": "Binge (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Binge official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "blutv-web",
+   "name": "BluTV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "BluTV official web app, full screen in the kiosk browser (TR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "TR"
+   ],
+   "languages": [
+    "tr"
+   ]
+  },
+  {
+   "id": "britbox-web",
+   "name": "BritBox (web)",
+   "icon": "🇬🇧",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "BritBox official web app, full screen in the kiosk browser (US/CA/GB/AU/NZ/ZA/SE/NO/DK/FI). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "AU",
+    "NZ",
+    "ZA",
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "canal-plus-web",
+   "name": "Canal+ (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Canal+ official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "cbc-gem-web",
+   "name": "CBC Gem (web)",
+   "icon": "🇨🇦",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "CBC Gem official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CA"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "channel4-web",
+   "name": "Channel 4 (web)",
+   "icon": "4️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Channel 4 official web app, full screen in the kiosk browser (GB/IE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB",
+    "IE"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "claro-video-web",
+   "name": "Claro video (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Claro video official web app, full screen in the kiosk browser (MX/CO/AR/BR/CL/PE/EC/GT/DO/PA/CR/NI/HN/SV/PY/UY). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "MX",
+    "CO",
+    "AR",
+    "BR",
+    "CL",
+    "PE",
+    "EC",
+    "GT",
+    "DO",
+    "PA",
+    "CR",
+    "NI",
+    "HN",
+    "SV",
+    "PY",
+    "UY"
+   ],
+   "languages": [
+    "es",
+    "pt"
+   ]
+  },
+  {
+   "id": "coupang-play-web",
+   "name": "Coupang Play (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Coupang Play official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
+  },
+  {
+   "id": "crave-web",
+   "name": "Crave (web)",
+   "icon": "🇨🇦",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Crave official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CA"
+   ],
+   "languages": [
+    "en",
+    "fr"
+   ]
+  },
+  {
+   "id": "criterion-channel-web",
+   "name": "Criterion Channel (web)",
+   "icon": "🎞️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Criterion Channel official web app, full screen in the kiosk browser (US/CA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "ctv-web",
+   "name": "CTV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "CTV official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CA"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "curiosity-stream-web",
+   "name": "Curiosity Stream (web)",
+   "icon": "🔭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Curiosity Stream official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "d-anime-web",
+   "name": "d Anime Store (web)",
+   "icon": "🍥",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "d Anime Store official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "dailymotion-web",
+   "name": "Dailymotion (web)",
+   "icon": "▶️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Dailymotion official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "fr",
+    "en"
+   ]
+  },
+  {
+   "id": "dazn-web",
+   "name": "DAZN (web)",
+   "icon": "🥊",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "DAZN official web app, full screen in the kiosk browser (DE/ES/IT/JP/BR/CA/GB/US/FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE",
+    "ES",
+    "IT",
+    "JP",
+    "BR",
+    "CA",
+    "GB",
+    "US",
+    "FR"
+   ],
+   "languages": [
+    "de",
+    "es",
+    "it",
+    "ja",
+    "pt",
+    "en"
+   ]
+  },
+  {
+   "id": "discovery-plus-web",
+   "name": "Discovery+ (web)",
+   "icon": "🌍",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Discovery+ official web app, full screen in the kiosk browser (US/GB/DE/IT/BR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "GB",
+    "DE",
+    "IT",
+    "BR"
+   ],
+   "languages": [
+    "en",
+    "de",
+    "it",
+    "pt"
+   ]
+  },
+  {
+   "id": "disney-plus-web",
+   "name": "Disney+ (web)",
+   "icon": "🏰",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Disney+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
+  },
+  {
+   "id": "dr-tv-web",
+   "name": "DR TV (web)",
+   "icon": "🇩🇰",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "DR TV official web app, full screen in the kiosk browser (DK). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DK"
+   ],
+   "languages": [
+    "da"
+   ]
+  },
+  {
+   "id": "dropout-web",
+   "name": "Dropout (web)",
+   "icon": "🎲",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Dropout official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "dstv-stream-web",
+   "name": "DStv Stream (web)",
+   "icon": "📡",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "DStv Stream official web app, full screen in the kiosk browser (ZA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ZA"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "ertflix-web",
+   "name": "ERTFLIX (web)",
+   "icon": "🇬🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ERTFLIX official web app, full screen in the kiosk browser (GR). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GR"
+   ],
+   "languages": [
+    "el"
+   ]
+  },
+  {
+   "id": "espn-web",
+   "name": "ESPN (web)",
+   "icon": "🏆",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ESPN official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "exxen-web",
+   "name": "Exxen (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Exxen official web app, full screen in the kiosk browser (TR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "TR"
+   ],
+   "languages": [
+    "tr"
+   ]
+  },
+  {
+   "id": "filmin-web",
+   "name": "Filmin (web)",
+   "icon": "🎞️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Filmin official web app, full screen in the kiosk browser (ES/PT/MX). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES",
+    "PT",
+    "MX"
+   ],
+   "languages": [
+    "es",
+    "pt"
+   ]
+  },
+  {
+   "id": "fod-web",
+   "name": "FOD (Fuji TV) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "FOD (Fuji TV) official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "fpt-play-web",
+   "name": "FPT Play (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "FPT Play official web app, full screen in the kiosk browser (VN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "VN"
+   ],
+   "languages": [
+    "vi"
+   ]
+  },
+  {
+   "id": "france24-web",
+   "name": "France 24 (web)",
+   "icon": "📰",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "France 24 official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "fr",
+    "en",
+    "ar",
+    "es"
+   ]
+  },
+  {
+   "id": "france-tv-web",
+   "name": "France TV (web)",
+   "icon": "🇫🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "France TV official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "fubo-web",
+   "name": "Fubo (web)",
+   "icon": "⚽",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Fubo official web app, full screen in the kiosk browser (US/CA/ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "ES"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "gain-web",
+   "name": "Gain (web)",
+   "icon": "🇹🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Gain official web app, full screen in the kiosk browser (TR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "TR"
+   ],
+   "languages": [
+    "tr"
+   ]
+  },
+  {
+   "id": "global-tv-web",
+   "name": "Global TV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Global TV official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CA"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "globoplay-web",
+   "name": "Globoplay (web)",
+   "icon": "🇧🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Globoplay official web app, full screen in the kiosk browser (BR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BR"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "goplay-web",
+   "name": "GoPlay (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "GoPlay official web app, full screen in the kiosk browser (BE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BE"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "hoichoi-web",
+   "name": "Hoichoi (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Hoichoi official web app, full screen in the kiosk browser (IN/BD). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN",
+    "BD"
+   ],
+   "languages": [
+    "bn",
+    "en"
+   ]
+  },
+  {
+   "id": "hulu-web",
+   "name": "Hulu (web)",
+   "icon": "🟢",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Hulu official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "hulu-jp-web",
+   "name": "Hulu Japan (web)",
+   "icon": "🟢",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Hulu Japan official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "ici-tou-tv-web",
+   "name": "ICI Tou.tv (web)",
+   "icon": "🇨🇦",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ICI Tou.tv official web app, full screen in the kiosk browser (CA). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CA"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "iprima-web",
+   "name": "iPrima (web)",
+   "icon": "🇨🇿",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "iPrima official web app, full screen in the kiosk browser (CZ). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CZ"
+   ],
+   "languages": [
+    "cs"
+   ]
   },
   {
    "id": "iptv",
@@ -358,7 +1692,94 @@
    "category": "media",
    "size_kb": 450,
    "license": "MIT",
-   "description": "TV channels from M3U playlists with EPG program guide, recording, catch-up/replay and favorites. Hardware decoding, remote-control zapping."
+   "description": "TV channels from M3U playlists with EPG program guide, recording, catch-up/replay and favorites. Hardware decoding, remote-control zapping.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "iqiyi-web",
+   "name": "iQIYI (web)",
+   "icon": "🇨🇳",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "iQIYI official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
+  },
+  {
+   "id": "itvx-web",
+   "name": "ITVX (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ITVX official web app, full screen in the kiosk browser (GB). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "ivi-web",
+   "name": "Ivi (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Ivi official web app, full screen in the kiosk browser (RU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "RU"
+   ],
+   "languages": [
+    "ru"
+   ]
+  },
+  {
+   "id": "iwanttfc-web",
+   "name": "iWantTFC (web)",
+   "icon": "🇵🇭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "iWantTFC official web app, full screen in the kiosk browser (PH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PH"
+   ],
+   "languages": [
+    "tl",
+    "en"
+   ]
   },
   {
    "id": "jellyfin",
@@ -375,7 +1796,13 @@
    "category": "media",
    "size_kb": 600,
    "license": "MIT",
-   "description": "Your Jellyfin media library on the TV. Direct-play H.264 or server transcoding on Pi Zero."
+   "description": "Your Jellyfin media library on the TV. Direct-play H.264 or server transcoding on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "jellyfin-media-player",
@@ -389,7 +1816,13 @@
    "category": "media",
    "size_kb": 120000,
    "license": "GPL-3.0",
-   "description": "Official Jellyfin desktop/TV client with direct play. Needs Pi 4/5 for smooth 4K; use the lightweight PlumeTV Jellyfin app on Pi Zero."
+   "description": "Official Jellyfin desktop/TV client with direct play. Needs Pi 4/5 for smooth 4K; use the lightweight PlumeTV Jellyfin app on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "jellyfin-server",
@@ -403,7 +1836,106 @@
    "category": "media",
    "size_kb": 250000,
    "license": "GPL-2.0",
-   "description": "Turn the Pi into your own media server for the whole home. Pi 4/5 recommended; transcoding is limited, direct play works great."
+   "description": "Turn the Pi into your own media server for the whole home. Pi 4/5 recommended; transcoding is limited, direct play works great.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "jiohotstar-web",
+   "name": "JioHotstar (web)",
+   "icon": "🇮🇳",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "JioHotstar official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "hi",
+    "en",
+    "ta",
+    "te",
+    "bn",
+    "mr"
+   ]
+  },
+  {
+   "id": "joyn-web",
+   "name": "Joyn (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Joyn official web app, full screen in the kiosk browser (DE/AT/CH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE",
+    "AT",
+    "CH"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "kinopoisk-web",
+   "name": "Kinopoisk (web)",
+   "icon": "🇷🇺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Kinopoisk official web app, full screen in the kiosk browser (RU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "RU"
+   ],
+   "languages": [
+    "ru"
+   ]
+  },
+  {
+   "id": "kocowa-web",
+   "name": "KOCOWA (web)",
+   "icon": "🇰🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "KOCOWA official web app, full screen in the kiosk browser (US/CA/MX/BR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "MX",
+    "BR"
+   ],
+   "languages": [
+    "ko",
+    "en",
+    "es",
+    "pt"
+   ]
   },
   {
    "id": "kodi",
@@ -418,7 +1950,355 @@
    "category": "media",
    "size_kb": 180000,
    "license": "GPL-2.0",
-   "description": "The famous open-source media center: local files, network shares, add-ons, hardware decoding. Heavier than the PlumeTV shell, so Pi 3 and up."
+   "description": "The famous open-source media center: local files, network shares, add-ons, hardware decoding. Heavier than the PlumeTV shell, so Pi 3 and up.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "lequipe-web",
+   "name": "L'Équipe (web)",
+   "icon": "⚽",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "L'Équipe official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "la7-web",
+   "name": "La7 (web)",
+   "icon": "7️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "La7 official web app, full screen in the kiosk browser (IT). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IT"
+   ],
+   "languages": [
+    "it"
+   ]
+  },
+  {
+   "id": "lemino-web",
+   "name": "Lemino (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Lemino official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "m6-plus-web",
+   "name": "M6+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "M6+ official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "madelen-ina-web",
+   "name": "Madelen (INA) (web)",
+   "icon": "🎞️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Madelen (INA) official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "magenta-tv-web",
+   "name": "MagentaTV (web)",
+   "icon": "🟪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "MagentaTV official web app, full screen in the kiosk browser (DE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "mako-web",
+   "name": "mako (Keshet 12) (web)",
+   "icon": "🇮🇱",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "mako (Keshet 12) official web app, full screen in the kiosk browser (IL). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IL"
+   ],
+   "languages": [
+    "he"
+   ]
+  },
+  {
+   "id": "mango-tv-web",
+   "name": "Mango TV (web)",
+   "icon": "🥭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Mango TV official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
+  },
+  {
+   "id": "max-web",
+   "name": "Max (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Max official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es"
+   ]
+  },
+  {
+   "id": "mediaset-infinity-web",
+   "name": "Mediaset Infinity (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Mediaset Infinity official web app, full screen in the kiosk browser (IT). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IT"
+   ],
+   "languages": [
+    "it"
+   ]
+  },
+  {
+   "id": "megogo-web",
+   "name": "Megogo (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Megogo official web app, full screen in the kiosk browser (UA/PL/KZ/UZ/GE/MD/LV/LT/EE/AZ/AM/KG/TJ/TM). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "UA",
+    "PL",
+    "KZ",
+    "UZ",
+    "GE",
+    "MD",
+    "LV",
+    "LT",
+    "EE",
+    "AZ",
+    "AM",
+    "KG",
+    "TJ",
+    "TM"
+   ],
+   "languages": [
+    "uk",
+    "pl",
+    "ru",
+    "en"
+   ]
+  },
+  {
+   "id": "mewatch-web",
+   "name": "mewatch (web)",
+   "icon": "🇸🇬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "mewatch official web app, full screen in the kiosk browser (SG). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SG"
+   ],
+   "languages": [
+    "en",
+    "zh",
+    "ms",
+    "ta"
+   ]
+  },
+  {
+   "id": "mitele-web",
+   "name": "Mitele (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Mitele official web app, full screen in the kiosk browser (ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES"
+   ],
+   "languages": [
+    "es"
+   ]
+  },
+  {
+   "id": "mlb-tv-web",
+   "name": "MLB.TV (web)",
+   "icon": "⚾",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "MLB.TV official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "molotov-web",
+   "name": "Molotov (web)",
+   "icon": "🍸",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Molotov official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "movistar-plus-web",
+   "name": "Movistar Plus+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Movistar Plus+ official web app, full screen in the kiosk browser (ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES"
+   ],
+   "languages": [
+    "es"
+   ]
   },
   {
    "id": "mpv",
@@ -435,7 +2315,243 @@
    "category": "media",
    "size_kb": 25000,
    "license": "GPL-2.0-or-later",
-   "description": "Minimal, fast video player with hardware decoding — the playback engine PlumeTV itself uses. Plays almost anything from USB or network."
+   "description": "Minimal, fast video player with hardware decoding — the playback engine PlumeTV itself uses. Plays almost anything from USB or network.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "mubi-web",
+   "name": "MUBI (web)",
+   "icon": "🎞️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "MUBI official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es"
+   ]
+  },
+  {
+   "id": "mx-player-web",
+   "name": "MX Player (web)",
+   "icon": "▶️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "MX Player official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "hi",
+    "en"
+   ]
+  },
+  {
+   "id": "my5-web",
+   "name": "My5 (web)",
+   "icon": "5️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "My5 official web app, full screen in the kiosk browser (GB). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "nba-league-pass-web",
+   "name": "NBA League Pass (web)",
+   "icon": "🏀",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NBA League Pass official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es"
+   ]
+  },
+  {
+   "id": "nebula-web",
+   "name": "Nebula (web)",
+   "icon": "🌌",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Nebula official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "neon-web",
+   "name": "Neon (web)",
+   "icon": "🇳🇿",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Neon official web app, full screen in the kiosk browser (NZ). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NZ"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "nfl-plus-web",
+   "name": "NFL+ (web)",
+   "icon": "🏈",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NFL+ official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "nhk-plus-web",
+   "name": "NHK Plus (web)",
+   "icon": "🇯🇵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NHK Plus official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "now-tv-web",
+   "name": "NOW (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NOW official web app, full screen in the kiosk browser (GB/IE/IT/DE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB",
+    "IE",
+    "IT",
+    "DE"
+   ],
+   "languages": [
+    "en",
+    "it",
+    "de"
+   ]
+  },
+  {
+   "id": "npo-start-web",
+   "name": "NPO Start (web)",
+   "icon": "🇳🇱",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NPO Start official web app, full screen in the kiosk browser (NL). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NL"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "nrk-tv-web",
+   "name": "NRK TV (web)",
+   "icon": "🇳🇴",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NRK TV official web app, full screen in the kiosk browser (NO). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NO"
+   ],
+   "languages": [
+    "no"
+   ]
   },
   {
    "id": "obs-studio",
@@ -449,7 +2565,215 @@
    "category": "media",
    "size_kb": 300000,
    "license": "GPL-2.0-or-later",
-   "description": "Streaming and recording studio. Pi 5 for 1080p scenes; Pi 4 for simple captures. Not for Pi Zero."
+   "description": "Streaming and recording studio. Pi 5 for 1080p scenes; Pi 4 for simple captures. Not for Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "okko-web",
+   "name": "Okko (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Okko official web app, full screen in the kiosk browser (RU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "RU"
+   ],
+   "languages": [
+    "ru"
+   ]
+  },
+  {
+   "id": "opto-sic-web",
+   "name": "OPTO (SIC) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "OPTO (SIC) official web app, full screen in the kiosk browser (PT). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PT"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "orf-on-web",
+   "name": "ORF ON (web)",
+   "icon": "🇦🇹",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ORF ON official web app, full screen in the kiosk browser (AT). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AT"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "osn-plus-web",
+   "name": "OSN+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "OSN+ official web app, full screen in the kiosk browser (SA/AE/KW/QA/BH/OM/EG/JO/LB/IQ/MA/DZ/TN/LY/PS/YE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SA",
+    "AE",
+    "KW",
+    "QA",
+    "BH",
+    "OM",
+    "EG",
+    "JO",
+    "LB",
+    "IQ",
+    "MA",
+    "DZ",
+    "TN",
+    "LY",
+    "PS",
+    "YE"
+   ],
+   "languages": [
+    "ar",
+    "en"
+   ]
+  },
+  {
+   "id": "paramount-plus-web",
+   "name": "Paramount+ (web)",
+   "icon": "⛰️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Paramount+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "de",
+    "es"
+   ]
+  },
+  {
+   "id": "peacock-web",
+   "name": "Peacock (web)",
+   "icon": "🦚",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Peacock official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "philo-web",
+   "name": "Philo (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Philo official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "play-suisse-web",
+   "name": "Play Suisse (web)",
+   "icon": "🇨🇭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Play Suisse official web app, full screen in the kiosk browser (CH). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CH"
+   ],
+   "languages": [
+    "de",
+    "fr",
+    "it"
+   ]
+  },
+  {
+   "id": "player-pl-web",
+   "name": "Player.pl (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Player.pl official web app, full screen in the kiosk browser (PL). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PL"
+   ],
+   "languages": [
+    "pl"
+   ]
   },
   {
    "id": "plex",
@@ -466,7 +2790,1201 @@
    "category": "media",
    "size_kb": 600,
    "license": "MIT",
-   "description": "Your Plex media library on the TV. Direct play or server transcoding on Pi Zero."
+   "description": "Your Plex media library on the TV. Direct play or server transcoding on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "pluto-tv-web",
+   "name": "Pluto TV (web)",
+   "icon": "🪐",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Pluto TV official web app, full screen in the kiosk browser (US/CA/GB/FR/DE/ES/IT/BR/MX). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "FR",
+    "DE",
+    "ES",
+    "IT",
+    "BR",
+    "MX"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "de",
+    "es"
+   ]
+  },
+  {
+   "id": "polsat-box-go-web",
+   "name": "Polsat Box Go (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Polsat Box Go official web app, full screen in the kiosk browser (PL). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PL"
+   ],
+   "languages": [
+    "pl"
+   ]
+  },
+  {
+   "id": "raiplay-web",
+   "name": "RaiPlay (web)",
+   "icon": "🇮🇹",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RaiPlay official web app, full screen in the kiosk browser (IT). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IT"
+   ],
+   "languages": [
+    "it"
+   ]
+  },
+  {
+   "id": "rakuten-tv-web",
+   "name": "Rakuten TV (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Rakuten TV official web app, full screen in the kiosk browser (FR/DE/ES/IT/GB/PL/NL/BE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR",
+    "DE",
+    "ES",
+    "IT",
+    "GB",
+    "PL",
+    "NL",
+    "BE"
+   ],
+   "languages": [
+    "fr",
+    "de",
+    "es",
+    "en"
+   ]
+  },
+  {
+   "id": "viki-web",
+   "name": "Rakuten Viki (web)",
+   "icon": "🌸",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Rakuten Viki official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "ko",
+    "zh",
+    "ja"
+   ]
+  },
+  {
+   "id": "rmc-bfm-play-web",
+   "name": "RMC BFM Play (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RMC BFM Play official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "rtl-plus-web",
+   "name": "RTL+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RTL+ official web app, full screen in the kiosk browser (DE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "rtp-play-web",
+   "name": "RTP Play (web)",
+   "icon": "🇵🇹",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RTP Play official web app, full screen in the kiosk browser (PT). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PT"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "rtve-play-web",
+   "name": "RTVE Play (web)",
+   "icon": "🇪🇸",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RTVE Play official web app, full screen in the kiosk browser (ES). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES"
+   ],
+   "languages": [
+    "es"
+   ]
+  },
+  {
+   "id": "rte-player-web",
+   "name": "RTÉ Player (web)",
+   "icon": "🇮🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "RTÉ Player official web app, full screen in the kiosk browser (IE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IE"
+   ],
+   "languages": [
+    "en",
+    "ga"
+   ]
+  },
+  {
+   "id": "ruutu-web",
+   "name": "Ruutu (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Ruutu official web app, full screen in the kiosk browser (FI). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FI"
+   ],
+   "languages": [
+    "fi"
+   ]
+  },
+  {
+   "id": "sbs-on-demand-web",
+   "name": "SBS On Demand (web)",
+   "icon": "🌏",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SBS On Demand official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "shahid-web",
+   "name": "Shahid (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Shahid official web app, full screen in the kiosk browser (SA/AE/KW/QA/BH/OM/EG/JO/LB/IQ/MA/DZ/TN/LY/PS/YE/SD/MR/DJ/SO/KM). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SA",
+    "AE",
+    "KW",
+    "QA",
+    "BH",
+    "OM",
+    "EG",
+    "JO",
+    "LB",
+    "IQ",
+    "MA",
+    "DZ",
+    "TN",
+    "LY",
+    "PS",
+    "YE",
+    "SD",
+    "MR",
+    "DJ",
+    "SO",
+    "KM"
+   ],
+   "languages": [
+    "ar"
+   ]
+  },
+  {
+   "id": "showmax-web",
+   "name": "Showmax (web)",
+   "icon": "🌍",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Showmax official web app, full screen in the kiosk browser (ZA/NG/KE/GH/UG/TZ/ET/ZM/ZW/BW/NA/MZ/AO/CM/CI/SN/RW/MU/LS/SZ/MW/MG/ML/BF/NE/TD/TG/BJ/GA/CG/CD/GM/SL/LR/GN/MR/DJ/SO/ER/SS/CF/GQ/ST/CV/KM/SC/BI/GW). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ZA",
+    "NG",
+    "KE",
+    "GH",
+    "UG",
+    "TZ",
+    "ET",
+    "ZM",
+    "ZW",
+    "BW",
+    "NA",
+    "MZ",
+    "AO",
+    "CM",
+    "CI",
+    "SN",
+    "RW",
+    "MU",
+    "LS",
+    "SZ",
+    "MW",
+    "MG",
+    "ML",
+    "BF",
+    "NE",
+    "TD",
+    "TG",
+    "BJ",
+    "GA",
+    "CG",
+    "CD",
+    "GM",
+    "SL",
+    "LR",
+    "GN",
+    "MR",
+    "DJ",
+    "SO",
+    "ER",
+    "SS",
+    "CF",
+    "GQ",
+    "ST",
+    "CV",
+    "KM",
+    "SC",
+    "BI",
+    "GW"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "pt"
+   ]
+  },
+  {
+   "id": "shudder-web",
+   "name": "Shudder (web)",
+   "icon": "👻",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Shudder official web app, full screen in the kiosk browser (US/CA/GB/AU/NZ). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "AU",
+    "NZ"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "sky-de-web",
+   "name": "Sky Deutschland (web)",
+   "icon": "☁️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Sky Deutschland official web app, full screen in the kiosk browser (DE/AT). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE",
+    "AT"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "sky-showtime-web",
+   "name": "SkyShowtime (web)",
+   "icon": "☁️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SkyShowtime official web app, full screen in the kiosk browser (ES/PT/PL/NL/SE/NO/DK/FI/CZ/SK/HU/RO/HR/SI/BG/AL/ME/MK/BA/RS/XK/AD). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ES",
+    "PT",
+    "PL",
+    "NL",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "CZ",
+    "SK",
+    "HU",
+    "RO",
+    "HR",
+    "SI",
+    "BG",
+    "AL",
+    "ME",
+    "MK",
+    "BA",
+    "RS",
+    "XK",
+    "AD"
+   ],
+   "languages": [
+    "es",
+    "pt",
+    "pl",
+    "nl",
+    "en"
+   ]
+  },
+  {
+   "id": "sling-tv-web",
+   "name": "Sling TV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Sling TV official web app, full screen in the kiosk browser (US). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "sonyliv-web",
+   "name": "SonyLIV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SonyLIV official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "hi",
+    "en"
+   ]
+  },
+  {
+   "id": "srf-play-web",
+   "name": "SRF Play (web)",
+   "icon": "🇨🇭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SRF Play official web app, full screen in the kiosk browser (CH). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CH"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "stan-web",
+   "name": "Stan (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Stan official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "streamz-web",
+   "name": "Streamz (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Streamz official web app, full screen in the kiosk browser (BE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BE"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "stv-player-web",
+   "name": "STV Player (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "STV Player official web app, full screen in the kiosk browser (GB). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "sun-nxt-web",
+   "name": "Sun NXT (web)",
+   "icon": "☀️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Sun NXT official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "ta",
+    "te",
+    "ml",
+    "kn"
+   ]
+  },
+  {
+   "id": "svt-play-web",
+   "name": "SVT Play (web)",
+   "icon": "🇸🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SVT Play official web app, full screen in the kiosk browser (SE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SE"
+   ],
+   "languages": [
+    "sv"
+   ]
+  },
+  {
+   "id": "telecine-web",
+   "name": "Telecine (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Telecine official web app, full screen in the kiosk browser (BR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BR"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "tencent-video-web",
+   "name": "Tencent Video (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Tencent Video official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
+  },
+  {
+   "id": "tf1-plus-web",
+   "name": "TF1+ (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TF1+ official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "id": "tg4-player-web",
+   "name": "TG4 Player (web)",
+   "icon": "🇮🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TG4 Player official web app, full screen in the kiosk browser (IE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IE"
+   ],
+   "languages": [
+    "ga",
+    "en"
+   ]
+  },
+  {
+   "id": "roku-channel-web",
+   "name": "The Roku Channel (web)",
+   "icon": "🟣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "The Roku Channel official web app, full screen in the kiosk browser (US/CA/GB/MX). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "MX"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "three-now-web",
+   "name": "ThreeNow (web)",
+   "icon": "3️⃣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ThreeNow official web app, full screen in the kiosk browser (NZ). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NZ"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "trueid-web",
+   "name": "TrueID (web)",
+   "icon": "🇹🇭",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TrueID official web app, full screen in the kiosk browser (TH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "TH"
+   ],
+   "languages": [
+    "th"
+   ]
+  },
+  {
+   "id": "tubi-web",
+   "name": "Tubi (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Tubi official web app, full screen in the kiosk browser (US/CA/AU/NZ/MX). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "US",
+    "CA",
+    "AU",
+    "NZ",
+    "MX"
+   ],
+   "languages": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "tv2-play-dk-web",
+   "name": "TV 2 Play (Denmark) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TV 2 Play (Denmark) official web app, full screen in the kiosk browser (DK). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DK"
+   ],
+   "languages": [
+    "da"
+   ]
+  },
+  {
+   "id": "tv2-play-no-web",
+   "name": "TV 2 Play (Norway) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TV 2 Play (Norway) official web app, full screen in the kiosk browser (NO). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NO"
+   ],
+   "languages": [
+    "no"
+   ]
+  },
+  {
+   "id": "tv4-play-web",
+   "name": "TV4 Play (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TV4 Play official web app, full screen in the kiosk browser (SE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SE"
+   ],
+   "languages": [
+    "sv"
+   ]
+  },
+  {
+   "id": "tver-web",
+   "name": "TVer (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TVer official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "tvi-player-web",
+   "name": "TVI Player (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TVI Player official web app, full screen in the kiosk browser (PT). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PT"
+   ],
+   "languages": [
+    "pt"
+   ]
+  },
+  {
+   "id": "tving-web",
+   "name": "TVING (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TVING official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
+  },
+  {
+   "id": "tvnz-plus-web",
+   "name": "TVNZ+ (web)",
+   "icon": "🇳🇿",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TVNZ+ official web app, full screen in the kiosk browser (NZ). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NZ"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "tvp-vod-web",
+   "name": "TVP VOD (web)",
+   "icon": "🇵🇱",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "TVP VOD official web app, full screen in the kiosk browser (PL). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "PL"
+   ],
+   "languages": [
+    "pl"
+   ]
+  },
+  {
+   "id": "u-streaming-web",
+   "name": "U (UKTV) (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "U (UKTV) official web app, full screen in the kiosk browser (GB). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "GB"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "u-next-web",
+   "name": "U-NEXT (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "U-NEXT official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "viaplay-web",
+   "name": "Viaplay (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Viaplay official web app, full screen in the kiosk browser (SE/NO/DK/FI/NL/PL). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "NL",
+    "PL"
+   ],
+   "languages": [
+    "sv",
+    "no",
+    "da",
+    "fi",
+    "nl",
+    "pl",
+    "en"
+   ]
+  },
+  {
+   "id": "videoland-web",
+   "name": "Videoland (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Videoland official web app, full screen in the kiosk browser (NL). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "NL"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "vidio-web",
+   "name": "Vidio (web)",
+   "icon": "🇮🇩",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Vidio official web app, full screen in the kiosk browser (ID). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ID"
+   ],
+   "languages": [
+    "id"
+   ]
+  },
+  {
+   "id": "vieon-web",
+   "name": "VieON (web)",
+   "icon": "🇻🇳",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "VieON official web app, full screen in the kiosk browser (VN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "VN"
+   ],
+   "languages": [
+    "vi"
+   ]
+  },
+  {
+   "id": "vimeo-web",
+   "name": "Vimeo (web)",
+   "icon": "🎥",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Vimeo official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "viu-web",
+   "name": "Viu (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Viu official web app, full screen in the kiosk browser (SG/MY/ID/PH/TH/MM/HK/ZA/AE/SA/EG/JO/KW/OM/QA/BH). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SG",
+    "MY",
+    "ID",
+    "PH",
+    "TH",
+    "MM",
+    "HK",
+    "ZA",
+    "AE",
+    "SA",
+    "EG",
+    "JO",
+    "KW",
+    "OM",
+    "QA",
+    "BH"
+   ],
+   "languages": [
+    "en",
+    "id",
+    "ms",
+    "th",
+    "zh",
+    "ar"
+   ]
+  },
+  {
+   "id": "vix-web",
+   "name": "ViX (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ViX official web app, full screen in the kiosk browser (MX/US/CO/AR/PE/CL/EC/GT/BO/DO/HN/PY/NI/SV/CR/PA/UY/VE/ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "MX",
+    "US",
+    "CO",
+    "AR",
+    "PE",
+    "CL",
+    "EC",
+    "GT",
+    "BO",
+    "DO",
+    "HN",
+    "PY",
+    "NI",
+    "SV",
+    "CR",
+    "PA",
+    "UY",
+    "VE",
+    "ES"
+   ],
+   "languages": [
+    "es",
+    "pt"
+   ]
   },
   {
    "id": "vlc",
@@ -482,7 +4000,215 @@
    "category": "media",
    "size_kb": 90000,
    "license": "GPL-2.0-or-later",
-   "description": "The universal media player: files, discs, streams, subtitles. Hardware decoding on Pi 4/5, software fallback on older models."
+   "description": "The universal media player: files, discs, streams, subtitles. Hardware decoding on Pi 4/5, software fallback on older models.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "voyo-web",
+   "name": "Voyo (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Voyo official web app, full screen in the kiosk browser (SK/CZ/HU/RO/HR/SI). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SK",
+    "CZ",
+    "HU",
+    "RO",
+    "HR",
+    "SI"
+   ],
+   "languages": [
+    "sk",
+    "cs",
+    "hu",
+    "ro",
+    "hr",
+    "sl"
+   ]
+  },
+  {
+   "id": "vrt-max-web",
+   "name": "VRT MAX (web)",
+   "icon": "🇧🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "VRT MAX official web app, full screen in the kiosk browser (BE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BE"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "vtm-go-web",
+   "name": "VTM GO (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "VTM GO official web app, full screen in the kiosk browser (BE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "BE"
+   ],
+   "languages": [
+    "nl"
+   ]
+  },
+  {
+   "id": "waipu-tv-web",
+   "name": "waipu.tv (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "waipu.tv official web app, full screen in the kiosk browser (DE). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "watcha-web",
+   "name": "Watcha (web)",
+   "icon": "🎬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Watcha official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
+  },
+  {
+   "id": "wavve-web",
+   "name": "Wavve (web)",
+   "icon": "🇰🇷",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Wavve official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
+  },
+  {
+   "id": "wetv-web",
+   "name": "WeTV (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "WeTV official web app, full screen in the kiosk browser (ID/TH/MY/PH/VN/TW/HK). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "ID",
+    "TH",
+    "MY",
+    "PH",
+    "VN",
+    "TW",
+    "HK"
+   ],
+   "languages": [
+    "id",
+    "th",
+    "ms",
+    "vi",
+    "zh",
+    "en"
+   ]
+  },
+  {
+   "id": "yle-areena-web",
+   "name": "Yle Areena (web)",
+   "icon": "🇫🇮",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Yle Areena official web app, full screen in the kiosk browser (FI). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FI"
+   ],
+   "languages": [
+    "fi",
+    "sv"
+   ]
+  },
+  {
+   "id": "youku-web",
+   "name": "Youku (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Youku official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
   },
   {
    "id": "youtube-lite",
@@ -499,7 +4225,141 @@
    "category": "media",
    "size_kb": 500,
    "license": "MIT",
-   "description": "YouTube without a browser, built for Pi Zero: search, subscriptions, 1080p playback."
+   "description": "YouTube without a browser, built for Pi Zero: search, subscriptions, 1080p playback.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "zdf-web",
+   "name": "ZDF (web)",
+   "icon": "🇩🇪",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ZDF official web app, full screen in the kiosk browser (DE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "DE"
+   ],
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "id": "zee5-web",
+   "name": "ZEE5 (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "ZEE5 official web app, full screen in the kiosk browser (IN/BD/PK/LK/NP). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN",
+    "BD",
+    "PK",
+    "LK",
+    "NP"
+   ],
+   "languages": [
+    "hi",
+    "en",
+    "bn",
+    "ta",
+    "te"
+   ]
+  },
+  {
+   "id": "amazon-music-web",
+   "name": "Amazon Music (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Amazon Music official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "de"
+   ]
+  },
+  {
+   "id": "anghami-web",
+   "name": "Anghami (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Anghami official web app, full screen in the kiosk browser (SA/AE/KW/QA/BH/OM/EG/JO/LB/IQ/MA/DZ/TN/LY/PS/YE/SD). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "SA",
+    "AE",
+    "KW",
+    "QA",
+    "BH",
+    "OM",
+    "EG",
+    "JO",
+    "LB",
+    "IQ",
+    "MA",
+    "DZ",
+    "TN",
+    "LY",
+    "PS",
+    "YE",
+    "SD"
+   ],
+   "languages": [
+    "ar",
+    "en"
+   ]
+  },
+  {
+   "id": "apple-music-web",
+   "name": "Apple Music (web)",
+   "icon": "🍎",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Apple Music official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr"
+   ]
   },
   {
    "id": "audacious",
@@ -516,7 +4376,77 @@
    "category": "music",
    "size_kb": 20000,
    "license": "BSD-2-Clause",
-   "description": "Classic Winamp-style audio player, very light, skins and plugins."
+   "description": "Classic Winamp-style audio player, very light, skins and plugins.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "deezer-web",
+   "name": "Deezer (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Deezer official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "fr",
+    "en",
+    "es",
+    "de"
+   ]
+  },
+  {
+   "id": "gaana-web",
+   "name": "Gaana (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Gaana official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "hi",
+    "en"
+   ]
+  },
+  {
+   "id": "genie-music-web",
+   "name": "Genie Music (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Genie Music official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
   },
   {
    "id": "gpodder",
@@ -533,7 +4463,34 @@
    "category": "music",
    "size_kb": 20000,
    "license": "GPL-3.0",
-   "description": "Podcast manager: subscribe, download episodes, sync listening position. Light enough for every Pi."
+   "description": "Podcast manager: subscribe, download episodes, sync listening position. Light enough for every Pi.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "jiosaavn-web",
+   "name": "JioSaavn (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "JioSaavn official web app, full screen in the kiosk browser (IN). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "IN"
+   ],
+   "languages": [
+    "hi",
+    "en"
+   ]
   },
   {
    "id": "karaoke",
@@ -549,7 +4506,79 @@
    "category": "music",
    "size_kb": 700,
    "license": "MIT",
-   "description": "Sing along with synchronized lyrics and a Bluetooth or USB microphone. Bring your own songs (audio + .lrc lyrics) from USB or your network. Microphone mixing needs a quad-core Pi, so the original Pi Zero is not supported."
+   "description": "Sing along with synchronized lyrics and a Bluetooth or USB microphone. Bring your own songs (audio + .lrc lyrics) from USB or your network. Microphone mixing needs a quad-core Pi, so the original Pi Zero is not supported.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "kkbox-web",
+   "name": "KKBOX (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "KKBOX official web app, full screen in the kiosk browser (TW/HK/SG/MY/JP). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "TW",
+    "HK",
+    "SG",
+    "MY",
+    "JP"
+   ],
+   "languages": [
+    "zh",
+    "ja",
+    "en"
+   ]
+  },
+  {
+   "id": "line-music-web",
+   "name": "LINE MUSIC (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "LINE MUSIC official web app, full screen in the kiosk browser (JP). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "JP"
+   ],
+   "languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "melon-web",
+   "name": "Melon (web)",
+   "icon": "🍈",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Melon official web app, full screen in the kiosk browser (KR). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "KR"
+   ],
+   "languages": [
+    "ko"
+   ]
   },
   {
    "id": "mpd",
@@ -566,7 +4595,13 @@
    "category": "music",
    "size_kb": 10000,
    "license": "GPL-2.0-or-later",
-   "description": "Music Player Daemon: background playback controlled from phone apps. Featherweight."
+   "description": "Music Player Daemon: background playback controlled from phone apps. Featherweight.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "music",
@@ -583,7 +4618,13 @@
    "category": "music",
    "size_kb": 400,
    "license": "MIT",
-   "description": "Local music, podcasts and internet radio with a couch-friendly player."
+   "description": "Local music, podcasts and internet radio with a couch-friendly player.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "navidrome",
@@ -600,7 +4641,74 @@
    "category": "music",
    "size_kb": 40000,
    "license": "GPL-3.0",
-   "description": "Self-hosted music server (Subsonic-compatible): stream your own collection to every device. Runs even on Pi Zero."
+   "description": "Self-hosted music server (Subsonic-compatible): stream your own collection to every device. Runs even on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "netease-music-web",
+   "name": "NetEase Cloud Music (web)",
+   "icon": "☁️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "NetEase Cloud Music official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
+  },
+  {
+   "id": "qobuz-web",
+   "name": "Qobuz (web)",
+   "icon": "🎼",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Qobuz official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "fr",
+    "en"
+   ]
+  },
+  {
+   "id": "qq-music-web",
+   "name": "QQ Music (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "QQ Music official web app, full screen in the kiosk browser (CN). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "CN"
+   ],
+   "languages": [
+    "zh"
+   ]
   },
   {
    "id": "radio",
@@ -617,7 +4725,33 @@
    "category": "music",
    "size_kb": 250,
    "license": "MIT",
-   "description": "Internet radio and podcasts, remote-first interface."
+   "description": "Internet radio and podcasts, remote-first interface.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "radio-france-web",
+   "name": "Radio France (web)",
+   "icon": "📻",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Radio France official web app, full screen in the kiosk browser (FR). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ]
   },
   {
    "id": "shortwave",
@@ -633,7 +4767,56 @@
    "category": "music",
    "size_kb": 40000,
    "license": "GPL-3.0-or-later",
-   "description": "Internet radio with 30,000+ stations from the Radio Browser directory."
+   "description": "Internet radio with 30,000+ stations from the Radio Browser directory.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "soundcloud-web",
+   "name": "SoundCloud (web)",
+   "icon": "☁️",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "SoundCloud official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "spotify-web",
+   "name": "Spotify (web)",
+   "icon": "🎧",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Spotify official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
   },
   {
    "id": "strawberry",
@@ -648,7 +4831,13 @@
    "category": "music",
    "size_kb": 80000,
    "license": "GPL-3.0-or-later",
-   "description": "Music library player with tags, playlists and streaming-service support. Pi 3 and up."
+   "description": "Music library player with tags, playlists and streaming-service support. Pi 3 and up.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "supersonic",
@@ -664,7 +4853,54 @@
    "category": "music",
    "size_kb": 30000,
    "license": "GPL-3.0",
-   "description": "Lightweight desktop client for Navidrome/Subsonic music servers. Your library, streamed from your NAS."
+   "description": "Lightweight desktop client for Navidrome/Subsonic music servers. Your library, streamed from your NAS.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "tidal-web",
+   "name": "Tidal (web)",
+   "icon": "🌊",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Tidal official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "youtube-music-web",
+   "name": "YouTube Music (web)",
+   "icon": "🎵",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "YouTube Music official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr"
+   ]
   },
   {
    "id": "immich-web",
@@ -678,7 +4914,13 @@
    "category": "photos",
    "size_kb": 50,
    "license": "AGPL-3.0",
-   "description": "Your self-hosted photo library (Google Photos alternative) full-screen. Point it at your Immich server."
+   "description": "Your self-hosted photo library (Google Photos alternative) full-screen. Point it at your Immich server.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "photo-frame",
@@ -695,7 +4937,13 @@
    "category": "photos",
    "size_kb": 300,
    "license": "MIT",
-   "description": "Turn the TV into a digital photo frame: slideshow from a NAS, network share or USB folder, with clock, date and gentle transitions. Runs happily on Pi Zero."
+   "description": "Turn the TV into a digital photo frame: slideshow from a NAS, network share or USB folder, with clock, date and gentle transitions. Runs happily on Pi Zero.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "photos",
@@ -712,7 +4960,13 @@
    "category": "photos",
    "size_kb": 300,
    "license": "MIT",
-   "description": "Photo viewer and ambient slideshow from local folders or USB."
+   "description": "Photo viewer and ambient slideshow from local folders or USB.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "shotwell",
@@ -728,7 +4982,13 @@
    "category": "photos",
    "size_kb": 60000,
    "license": "LGPL-2.1-or-later",
-   "description": "Photo manager: import, organize and slideshow local photos."
+   "description": "Photo manager: import, organize and slideshow local photos.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "calibre",
@@ -742,7 +5002,13 @@
    "category": "reading",
    "size_kb": 300000,
    "license": "GPL-3.0",
-   "description": "Ebook library manager and converter. Pi 4/5 recommended for large libraries."
+   "description": "Ebook library manager and converter. Pi 4/5 recommended for large libraries.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "foliate",
@@ -757,7 +5023,13 @@
    "category": "reading",
    "size_kb": 40000,
    "license": "GPL-3.0-or-later",
-   "description": "Ebook reader (EPUB) with big text and themes. Pi 3 and up."
+   "description": "Ebook reader (EPUB) with big text and themes. Pi 3 and up.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "kavita",
@@ -773,7 +5045,13 @@
    "category": "reading",
    "size_kb": 120000,
    "license": "GPL-3.0",
-   "description": "Self-hosted comics/manga/ebook server with a TV-friendly web reader."
+   "description": "Self-hosted comics/manga/ebook server with a TV-friendly web reader.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "komga",
@@ -789,7 +5067,13 @@
    "category": "reading",
    "size_kb": 150000,
    "license": "MIT",
-   "description": "Comics and manga server: browse your collection on the big screen."
+   "description": "Comics and manga server: browse your collection on the big screen.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "adguard-home",
@@ -806,7 +5090,13 @@
    "category": "system",
    "size_kb": 40000,
    "license": "GPL-3.0",
-   "description": "Network-wide ad/tracker blocking DNS for the whole home, running on the Pi."
+   "description": "Network-wide ad/tracker blocking DNS for the whole home, running on the Pi.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "pi-hole",
@@ -823,7 +5113,13 @@
    "category": "system",
    "size_kb": 60000,
    "license": "EUPL-1.2",
-   "description": "The classic network ad blocker. Turns the TV Pi into your home DNS filter."
+   "description": "The classic network ad blocker. Turns the TV Pi into your home DNS filter.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "syncthing",
@@ -840,7 +5136,13 @@
    "category": "system",
    "size_kb": 30000,
    "license": "MPL-2.0",
-   "description": "Peer-to-peer file sync between your devices — no cloud, no account. Keeps photos/configs in sync with the TV box."
+   "description": "Peer-to-peer file sync between your devices — no cloud, no account. Keeps photos/configs in sync with the TV box.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "wireguard",
@@ -857,7 +5159,13 @@
    "category": "system",
    "size_kb": 5000,
    "license": "GPL-2.0",
-   "description": "Modern VPN client: route the TV box through your home network or a VPN provider."
+   "description": "Modern VPN client: route the TV box through your home network or a VPN provider.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "chromium",
@@ -871,7 +5179,13 @@
    "category": "utilities",
    "size_kb": 250000,
    "license": "BSD-3-Clause",
-   "description": "Open-source browser behind the full-profile web apps, usable directly too. Pi 4/5 only."
+   "description": "Open-source browser behind the full-profile web apps, usable directly too. Pi 4/5 only.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "code-oss",
@@ -885,7 +5199,13 @@
    "category": "utilities",
    "size_kb": 350000,
    "license": "MIT",
-   "description": "Open-source build of VS Code for tinkering on the TV. Pi 4/5, keyboard and mouse strongly recommended."
+   "description": "Open-source build of VS Code for tinkering on the TV. Pi 4/5, keyboard and mouse strongly recommended.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "firefox",
@@ -899,7 +5219,13 @@
    "category": "utilities",
    "size_kb": 200000,
    "license": "MPL-2.0",
-   "description": "Full web browser (Mozilla). Pi 4/5 with enough RAM; not for the light profile."
+   "description": "Full web browser (Mozilla). Pi 4/5 with enough RAM; not for the light profile.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "foot-terminal",
@@ -916,7 +5242,13 @@
    "category": "utilities",
    "size_kb": 5000,
    "license": "MIT",
-   "description": "Fast, lightweight Wayland terminal for tinkerers. Keyboard recommended."
+   "description": "Fast, lightweight Wayland terminal for tinkerers. Keyboard recommended.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "liferea",
@@ -932,7 +5264,13 @@
    "category": "utilities",
    "size_kb": 30000,
    "license": "GPL-2.0-or-later",
-   "description": "Graphical RSS reader with folders and offline reading."
+   "description": "Graphical RSS reader with folders and offline reading.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "newsboat",
@@ -949,7 +5287,13 @@
    "category": "utilities",
    "size_kb": 8000,
    "license": "MIT",
-   "description": "Terminal RSS reader: headlines on the TV, keyboard navigation, zero bloat."
+   "description": "Terminal RSS reader: headlines on the TV, keyboard navigation, zero bloat.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "pcmanfm",
@@ -966,7 +5310,13 @@
    "category": "utilities",
    "size_kb": 15000,
    "license": "GPL-2.0-or-later",
-   "description": "Simple graphical file manager for USB drives and network shares."
+   "description": "Simple graphical file manager for USB drives and network shares.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "qbittorrent",
@@ -982,7 +5332,13 @@
    "category": "utilities",
    "size_kb": 50000,
    "license": "GPL-2.0-or-later",
-   "description": "Open-source torrent client with a web UI. For legal downloads (Linux ISOs, public domain media)."
+   "description": "Open-source torrent client with a web UI. For legal downloads (Linux ISOs, public domain media).",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "usb-files",
@@ -999,7 +5355,13 @@
    "category": "utilities",
    "size_kb": 200,
    "license": "MIT",
-   "description": "Browse and play videos, music and photos from USB drives."
+   "description": "Browse and play videos, music and photos from USB drives.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "meteo",
@@ -1016,7 +5378,13 @@
    "category": "utilities",
    "size_kb": 200,
    "license": "MIT",
-   "description": "Weather forecast in full screen, readable from the couch."
+   "description": "Weather forecast in full screen, readable from the couch.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "whiteboard",
@@ -1033,7 +5401,13 @@
    "category": "utilities",
    "size_kb": 300,
    "license": "MIT",
-   "description": "Draw on your phone or tablet and see it live on the TV: family notes, doodles, homework help. Local network only, nothing leaves your home."
+   "description": "Draw on your phone or tablet and see it live on the TV: family notes, doodles, homework help. Local network only, nothing leaves your home.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "bilibili-web",
@@ -1047,7 +5421,14 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Bilibili full screen via the kiosk browser. Pi 4/5 only."
+   "description": "Bilibili international (bilibili.tv) full screen via the kiosk browser. Pi 4/5 only. Premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "zh",
+    "en"
+   ]
   },
   {
    "id": "crunchyroll-web",
@@ -1061,7 +5442,17 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Crunchyroll full screen via the kiosk browser. Pi 4/5 only: impossible on Pi Zero (DRM + browser)."
+   "description": "Crunchyroll full screen via the kiosk browser (worldwide). Pi 4/5 only: impossible on Pi Zero (DRM + browser). DRM video is standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de",
+    "pt"
+   ]
   },
   {
    "id": "netflix-web",
@@ -1075,7 +5466,16 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app."
+   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
   },
   {
    "id": "prime-video-web",
@@ -1089,7 +5489,16 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only."
+   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
   },
   {
    "id": "twitch-web",
@@ -1103,7 +5512,16 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Twitch streams in a kiosk browser, chat included. Pi 4/5 only."
+   "description": "Twitch streams in a kiosk browser, chat included (worldwide). Pi 4/5 only. Live streams play without Widevine DRM.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
   },
   {
    "id": "wikipedia-web",
@@ -1117,7 +5535,13 @@
    "category": "web",
    "size_kb": 50,
    "license": "CC-BY-SA-4.0",
-   "description": "The free encyclopedia on the TV, big readable text, remote-friendly."
+   "description": "The free encyclopedia on the TV, big readable text, remote-friendly.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
   },
   {
    "id": "youtube-web",
@@ -1131,7 +5555,16 @@
    "category": "web",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Full YouTube website in a kiosk browser. Pi 4/5 only; on Pi Zero use YouTube Lite."
+   "description": "Full YouTube website in a kiosk browser (worldwide). Pi 4/5 only; on Pi Zero use YouTube Lite. Standard videos play without Widevine DRM; movie rentals use Widevine and may be standard definition only (Widevine L3).",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ]
   }
  ]
 }

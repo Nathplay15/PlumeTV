@@ -22,5 +22,11 @@
   "size_kb": 150000,
   "category": "reading",
   "license": "MIT",
-  "source": "https://komga.org"
+  "source": "https://komga.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

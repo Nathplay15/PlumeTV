@@ -100,4 +100,35 @@ check("display modes and frame-rate matching", () => {
   assert.equal(L.VRR_SUPPORT.pi5, false);
 });
 
+check("store countries: recommendations, never geo-blocking", () => {
+  const apps = [
+    { id: "fr-app", name: "FR App", category: "media", countries: ["FR"] },
+    { id: "jp-app", name: "JP App", category: "media", countries: ["JP"] },
+    { id: "global", name: "Global", category: "media", countries: ["*"] },
+    { id: "legacy", name: "Legacy", category: "media" }, // no field = worldwide
+  ];
+  // Popular in FR: local first, then worldwide; JP-only not recommended.
+  assert.deepEqual(
+    L.popularInCountry(apps, "FR").map((a) => a.id),
+    ["fr-app", "global", "legacy"]);
+  // "All countries" always lists everything, foreign apps included.
+  assert.equal(L.filterStoreApps(apps,
+    { countryFilter: "all", country: "FR" }).length, 4);
+  // A specific-country filter shows that country plus worldwide.
+  assert.deepEqual(L.filterStoreApps(apps,
+    { countryFilter: "JP", country: "FR" }).map((a) => a.id),
+    ["jp-app", "global", "legacy"]);
+  assert.deepEqual(L.catalogCountries(apps), ["FR", "JP"]);
+  assert.equal(L.offeredIn(apps[1], "FR"), false); // info only, no block
+  assert.equal(L.detectCountry("fr-FR", null), "FR");
+  assert.equal(L.detectCountry("en", "Europe/Paris"), "FR");
+  assert.equal(L.resolveCountry({ country: "JP" }, "fr-FR", null), "JP");
+  assert.equal(L.resolveCountry({ country: "auto" }, "de-DE", null), "DE");
+  assert.equal(L.mergeSettings({ country: "france" }).country, "auto");
+  // Search covers countries/languages too.
+  const res = L.globalSearch("jp", { apps: [
+    { id: "x", name: "X", countries: ["JP"], languages: ["ja"] }] });
+  assert.equal(res.length, 1);
+});
+
 console.log(`\n${passed} shell-lib tests passed.`);

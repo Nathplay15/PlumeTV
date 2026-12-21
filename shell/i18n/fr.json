@@ -92,5 +92,9 @@
   "storage": "Stockage",
   "storage_desc": "Carte SD, clés USB, enregistrements",
   "apps_permissions": "Applis et permissions",
-  "apps_permissions_desc": "Permissions et cache par appli"
+  "apps_permissions_desc": "Permissions et cache par appli",
+  "popular_in_country": "Populaire dans votre pays ({country})",
+  "all_countries": "Tous les pays",
+  "country": "Pays",
+  "store_country_hint": "Touche G pour changer le filtre pays. Toutes les applis restent téléchargeables depuis tous les pays ; certains services restreignent eux-mêmes la lecture selon le pays."
 }

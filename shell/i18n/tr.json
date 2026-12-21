@@ -92,5 +92,9 @@
   "storage": "Depolama",
   "storage_desc": "SD kart, USB, kayıtlar",
   "apps_permissions": "Uygulamalar ve izinler",
-  "apps_permissions_desc": "Uygulama başına izin ve önbellek"
+  "apps_permissions_desc": "Uygulama başına izin ve önbellek",
+  "popular_in_country": "Ülkenizde popüler ({country})",
+  "all_countries": "Tüm ülkeler",
+  "country": "Ülke",
+  "store_country_hint": "Ülke filtresini değiştirmek için G'ye basın. Her uygulama her ülkeden indirilebilir; bazı hizmetler oynatmayı kendileri ülkeye göre kısıtlar."
 }

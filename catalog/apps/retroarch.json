@@ -23,5 +23,11 @@
   "size_kb": 60000,
   "category": "games",
   "license": "GPL-3.0",
-  "source": "https://www.retroarch.com"
+  "source": "https://www.retroarch.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

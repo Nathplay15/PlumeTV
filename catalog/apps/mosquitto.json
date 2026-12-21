@@ -22,5 +22,11 @@
   "size_kb": 3000,
   "category": "home",
   "license": "EPL-2.0",
-  "source": "https://mosquitto.org"
+  "source": "https://mosquitto.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

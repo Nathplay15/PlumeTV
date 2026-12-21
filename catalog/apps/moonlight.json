@@ -23,5 +23,11 @@
   "size_kb": 40000,
   "category": "games",
   "license": "GPL-3.0",
-  "source": "https://moonlight-stream.org"
+  "source": "https://moonlight-stream.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

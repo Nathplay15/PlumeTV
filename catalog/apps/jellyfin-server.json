@@ -20,5 +20,11 @@
   "size_kb": 250000,
   "category": "media",
   "license": "GPL-2.0",
-  "source": "https://jellyfin.org"
+  "source": "https://jellyfin.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

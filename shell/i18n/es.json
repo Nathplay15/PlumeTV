@@ -92,5 +92,9 @@
   "storage": "Almacenamiento",
   "storage_desc": "Tarjeta SD, USB, grabaciones",
   "apps_permissions": "Apps y permisos",
-  "apps_permissions_desc": "Permisos y caché por app"
+  "apps_permissions_desc": "Permisos y caché por app",
+  "popular_in_country": "Popular en tu país ({country})",
+  "all_countries": "Todos los países",
+  "country": "País",
+  "store_country_hint": "Pulsa G para cambiar el filtro de país. Todas las apps se pueden descargar desde cualquier país; algunos servicios restringen la reproducción por país."
 }

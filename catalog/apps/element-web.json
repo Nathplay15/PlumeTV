@@ -19,5 +19,11 @@
   "size_kb": 50,
   "category": "communication",
   "license": "AGPL-3.0",
-  "source": "https://element.io"
+  "source": "https://element.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

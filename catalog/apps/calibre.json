@@ -20,5 +20,11 @@
   "size_kb": 300000,
   "category": "reading",
   "license": "GPL-3.0",
-  "source": "https://calibre-ebook.com"
+  "source": "https://calibre-ebook.com",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

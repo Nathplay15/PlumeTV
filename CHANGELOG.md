@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Catalog grows to **251 apps**: 179 new proprietary streaming/music
+  web apps (Pi 4/5 only, Widevine L3 = SD stated per manifest) from
+  151 countries — France TV/TF1+/M6+/Arte/Canal+/Molotov/Radio
+  France/ADN, Disney+/Apple TV+/Max/Paramount+/Spotify/Deezer,
+  Hulu/Peacock/ESPN, BBC iPlayer/ITVX/Channel 4, ZDF/ARD/Joyn/RTL+,
+  RTVE/Atresplayer/Mitele, RaiPlay/Mediaset, SVT/NRK/Yle/DR,
+  Abema/TVer/U-NEXT/d Anime, Wavve/TVING/Coupang Play,
+  iQIYI/Youku/Tencent Video/Bilibili CN, JioHotstar/SonyLIV/ZEE5,
+  Globoplay/ViX, Crave/CBC Gem, ABC iview/9Now/Stan/Binge and many
+  more. New optional `countries`/`languages` manifest fields
+  (retrocompatible, validator + schema + tests), store country
+  filter (G key) with "Popular in your country" recommendations and
+  an always-available "All countries" section: **no geo-blocking by
+  PlumeTV** — services may geo-restrict their own playback, which is
+  documented per manifest and never circumvented. Country is
+  auto-detected from the locale and changeable in Settings.
+  Interface strings extended to 98 keys in all 25 languages.
+
 - Base system upgraded from Debian 12 (bookworm) to Debian 13
   (trixie) for both image profiles; the 32-bit trixie base keeps
   original Pi Zero support.

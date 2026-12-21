@@ -92,5 +92,9 @@
   "storage": "Pamięć",
   "storage_desc": "Karta SD, USB, nagrania",
   "apps_permissions": "Aplikacje i uprawnienia",
-  "apps_permissions_desc": "Uprawnienia i pamięć podręczna aplikacji"
+  "apps_permissions_desc": "Uprawnienia i pamięć podręczna aplikacji",
+  "popular_in_country": "Popularne w Twoim kraju ({country})",
+  "all_countries": "Wszystkie kraje",
+  "country": "Kraj",
+  "store_country_hint": "Naciśnij G, aby zmienić filtr kraju. Każdą aplikację można pobrać z każdego kraju; niektóre usługi same ograniczają odtwarzanie według kraju."
 }

@@ -92,5 +92,9 @@
   "storage": "Storage",
   "storage_desc": "SD card, USB drives, recordings",
   "apps_permissions": "Apps & permissions",
-  "apps_permissions_desc": "Permissions and cache per app"
+  "apps_permissions_desc": "Permissions and cache per app",
+  "popular_in_country": "Popular in your country ({country})",
+  "all_countries": "All countries",
+  "country": "Country",
+  "store_country_hint": "Press G to change the country filter. Every app stays downloadable from every country; some services geo-restrict playback themselves."
 }

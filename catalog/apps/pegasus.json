@@ -22,5 +22,11 @@
   "size_kb": 50000,
   "category": "games",
   "license": "GPL-3.0",
-  "source": "https://pegasus-frontend.org"
+  "source": "https://pegasus-frontend.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

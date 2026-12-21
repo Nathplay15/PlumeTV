@@ -92,5 +92,9 @@
   "storage": "Archiviazione",
   "storage_desc": "Scheda SD, USB, registrazioni",
   "apps_permissions": "App e permessi",
-  "apps_permissions_desc": "Permessi e cache per app"
+  "apps_permissions_desc": "Permessi e cache per app",
+  "popular_in_country": "Popolare nel tuo paese ({country})",
+  "all_countries": "Tutti i paesi",
+  "country": "Paese",
+  "store_country_hint": "Premi G per cambiare il filtro paese. Ogni app resta scaricabile da ogni paese; alcuni servizi limitano essi stessi la riproduzione per paese."
 }

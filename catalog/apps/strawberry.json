@@ -21,5 +21,11 @@
   "size_kb": 80000,
   "category": "music",
   "license": "GPL-3.0-or-later",
-  "source": "https://www.strawberrymusicplayer.org"
+  "source": "https://www.strawberrymusicplayer.org",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

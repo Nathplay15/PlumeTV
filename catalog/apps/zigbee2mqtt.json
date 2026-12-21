@@ -22,5 +22,11 @@
   "size_kb": 80000,
   "category": "home",
   "license": "GPL-3.0",
-  "source": "https://www.zigbee2mqtt.io"
+  "source": "https://www.zigbee2mqtt.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

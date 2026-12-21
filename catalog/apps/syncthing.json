@@ -23,5 +23,11 @@
   "size_kb": 30000,
   "category": "system",
   "license": "MPL-2.0",
-  "source": "https://syncthing.net"
+  "source": "https://syncthing.net",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
 }

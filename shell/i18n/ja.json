@@ -92,5 +92,9 @@
   "storage": "ストレージ",
   "storage_desc": "SD カード、USB、録画",
   "apps_permissions": "アプリと権限",
-  "apps_permissions_desc": "アプリごとの権限とキャッシュ"
+  "apps_permissions_desc": "アプリごとの権限とキャッシュ",
+  "popular_in_country": "あなたの国で人気 ({country})",
+  "all_countries": "すべての国",
+  "country": "国",
+  "store_country_hint": "Gキーで国のフィルターを変更。すべてのアプリはどの国からでもダウンロードできます。一部のサービスは再生を国ごとに制限します。"
 }

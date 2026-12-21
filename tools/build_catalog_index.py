@@ -13,14 +13,15 @@ ROOT = Path(__file__).resolve().parent.parent
 APPS_DIR = ROOT / "catalog" / "apps"
 INDEX = ROOT / "catalog" / "index.json"
 FIELDS = ["id", "name", "icon", "type", "models", "category",
-          "size_kb", "license", "description"]
+          "size_kb", "license", "description", "countries", "languages"]
+DEFAULTS = {"countries": ["*"], "languages": []}
 
 
 def build() -> dict:
     apps = []
     for f in sorted(APPS_DIR.glob("*.json")):
         m = json.loads(f.read_text(encoding="utf-8"))
-        apps.append({k: m.get(k) for k in FIELDS})
+        apps.append({k: m.get(k, DEFAULTS.get(k)) for k in FIELDS})
     apps.sort(key=lambda a: (a["category"], a["name"].lower()))
     return {"apps": apps}
 
