@@ -1,0 +1,18 @@
+# PlumeTV input devices: gamepads, arcade sticks/hitboxes, keyboards,
+# mice. Grant the local seat user access (uaccess) so the shell and
+# games can read evdev nodes without running as root, and keep a
+# stable symlink per pad. Kernel drivers do the real work:
+# xpad (Xbox wired/360 dongle), xpadneo (Xbox Bluetooth, DKMS),
+# xone (Xbox One/Series dongle, DKMS), hid-playstation (DualShock 4 /
+# DualSense), hid-nintendo (Pro Controller / Joy-Con), hid-generic
+# (8BitDo in X-input mode, arcade encoders, hitboxes).
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess", GROUP="input", MODE="0660"
+SUBSYSTEM=="input", KERNEL=="js*", TAG+="uaccess", GROUP="input", MODE="0660"
+# Xbox 360 wireless receiver and Xbox One/Series dongles
+SUBSYSTEM=="usb", ATTR{idVendor}=="045e", ATTR{idProduct}=="0719|02dd|02e6|02fe|0b00", TAG+="uaccess", GROUP="input"
+# Sony DualShock 4 / DualSense (USB + Bluetooth HID)
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", TAG+="uaccess", GROUP="input", MODE="0660"
+# Nintendo Pro Controller / Joy-Con
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", TAG+="uaccess", GROUP="input", MODE="0660"
+# 8BitDo pads and receivers
+KERNEL=="hidraw*", ATTRS{idVendor}=="2dc8", TAG+="uaccess", GROUP="input", MODE="0660"

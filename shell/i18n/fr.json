@@ -96,5 +96,21 @@
   "popular_in_country": "Populaire dans votre pays ({country})",
   "all_countries": "Tous les pays",
   "country": "Pays",
-  "store_country_hint": "Touche G pour changer le filtre pays. Toutes les applis restent téléchargeables depuis tous les pays ; certains services restreignent eux-mêmes la lecture selon le pays."
+  "store_country_hint": "Touche G pour changer le filtre pays. Toutes les applis restent téléchargeables depuis tous les pays ; certains services restreignent eux-mêmes la lecture selon le pays.",
+  "controllers": "Manettes et périphériques",
+  "controllers_desc": "Manettes, clavier, souris, appairage Bluetooth",
+  "gamepad": "Navigation à la manette",
+  "vibration": "Vibration",
+  "mouse_pointer": "Pointeur de la souris",
+  "stick_deadzone": "Zone morte du stick",
+  "button_layout": "Disposition des boutons (valider/retour)",
+  "pair_bluetooth": "Appairer un appareil Bluetooth",
+  "pair_bluetooth_desc": "Mettez la manette en mode appairage (Xbox : bouton d'appairage ; DualSense : Create+PS ; Pro Controller : bouton sync), puis sélectionnez-la ici.",
+  "detected_devices": "Appareils détectés",
+  "no_device_detected": "Aucune manette détectée — branchez-en une en USB ou appairez-la en Bluetooth, puis appuyez sur un bouton.",
+  "button_test": "Test des boutons",
+  "press_any_button": "Appuyez sur un bouton ou bougez un stick…",
+  "test_vibration": "Tester la vibration",
+  "keyboard_mouse_desc": "Claviers et souris USB/Bluetooth partout ; tapez pour rechercher, molette pour défiler, clic pour ouvrir.",
+  "input_hint": "Manette : A valider, B retour, X options, Y recherche, LB/RB onglets, LT/RT pages."
 }

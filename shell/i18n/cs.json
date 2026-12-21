@@ -96,5 +96,21 @@
   "popular_in_country": "Oblíbené ve vaší zemi ({country})",
   "all_countries": "Všechny země",
   "country": "Země",
-  "store_country_hint": "Stiskněte G pro změnu filtru země. Každou aplikaci lze stáhnout z každé země; některé služby samy omezují přehrávání podle země."
+  "store_country_hint": "Stiskněte G pro změnu filtru země. Každou aplikaci lze stáhnout z každé země; některé služby samy omezují přehrávání podle země.",
+  "controllers": "Ovladače a zařízení",
+  "controllers_desc": "Gamepady, klávesnice, myš, párování Bluetooth",
+  "gamepad": "Ovládání gamepadem",
+  "vibration": "Vibrace",
+  "mouse_pointer": "Ukazatel myši",
+  "stick_deadzone": "Mrtvá zóna páčky",
+  "button_layout": "Rozložení tlačítek (potvrdit/zpět)",
+  "pair_bluetooth": "Spárovat zařízení Bluetooth",
+  "pair_bluetooth_desc": "Přepněte gamepad do párovacího režimu (Xbox: párovací tlačítko; DualSense: Create+PS; Pro Controller: tlačítko sync) a vyberte ho zde.",
+  "detected_devices": "Zjištěná zařízení",
+  "no_device_detected": "Gamepad nebyl zjištěn — připojte přes USB nebo spárujte přes Bluetooth a stiskněte tlačítko.",
+  "button_test": "Test tlačítek",
+  "press_any_button": "Stiskněte tlačítko nebo pohněte páčkou…",
+  "test_vibration": "Otestovat vibrace",
+  "keyboard_mouse_desc": "Klávesnice a myši USB/Bluetooth všude; psaním hledejte, kolečko posouvá, klik otevírá.",
+  "input_hint": "Gamepad: A potvrdit, B zpět, X možnosti, Y hledat, LB/RB karty, LT/RT stránky."
 }

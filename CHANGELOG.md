@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Gamepads, keyboard, mouse**: widest-possible controller support
+  — Xbox 360 (wired/dongle), Xbox One/Series (USB/Bluetooth/dongle),
+  DualShock 4, DualSense, Nintendo Pro Controller and Joy-Con,
+  8BitDo, arcade sticks/hitboxes and generic HID pads, plus
+  USB/Bluetooth keyboards and mice. Full shell navigation (D-pad/
+  stick with deadzone + repeat, A confirm, B back, X context,
+  Y search, LB/RB sections, LT/RT pages), type-to-search, optional
+  mouse pointer with hover-focus and wheel paging. New Settings →
+  Controllers & devices: detected devices, Bluetooth pairing guide,
+  button test, vibration test, stick deadzone, standard/swap-A-B
+  layout preset. Image: BlueZ, evtest, joystick, SDL2 on both
+  profiles (Pi Zero included), udev rules, SDL gamecontrollerdb,
+  DKMS on the full profile for xpadneo/xone; honest controller
+  matrix and limits in docs/input.md. Interface strings extended
+  to 114 keys in all 25 languages; input logic unit-tested.
+
 - Documented the lightweight runtime strategy for proprietary web
   apps: one shared kiosk web engine (Chromium / WPE WebKit), never
   one Electron per app, separate profile per service, injected

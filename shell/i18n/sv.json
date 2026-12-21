@@ -96,5 +96,21 @@
   "popular_in_country": "Populärt i ditt land ({country})",
   "all_countries": "Alla länder",
   "country": "Land",
-  "store_country_hint": "Tryck på G för att byta landfilter. Alla appar kan laddas ner från alla länder; vissa tjänster begränsar själva uppspelningen per land."
+  "store_country_hint": "Tryck på G för att byta landfilter. Alla appar kan laddas ner från alla länder; vissa tjänster begränsar själva uppspelningen per land.",
+  "controllers": "Kontroller och enheter",
+  "controllers_desc": "Handkontroller, tangentbord, mus, Bluetooth-parkoppling",
+  "gamepad": "Navigering med handkontroll",
+  "vibration": "Vibration",
+  "mouse_pointer": "Muspekare",
+  "stick_deadzone": "Spakens dödzon",
+  "button_layout": "Knappuppsättning (bekräfta/tillbaka)",
+  "pair_bluetooth": "Parkoppla Bluetooth-enhet",
+  "pair_bluetooth_desc": "Sätt handkontrollen i parkopplingsläge (Xbox: parkopplingsknapp; DualSense: Create+PS; Pro Controller: synkknapp) och välj den här.",
+  "detected_devices": "Upptäckta enheter",
+  "no_device_detected": "Ingen handkontroll upptäckt — anslut via USB eller parkoppla via Bluetooth och tryck på en knapp.",
+  "button_test": "Knapptest",
+  "press_any_button": "Tryck på en knapp eller rör en spak…",
+  "test_vibration": "Testa vibration",
+  "keyboard_mouse_desc": "USB/Bluetooth-tangentbord och möss överallt; skriv för att söka, hjulet rullar, klick öppnar.",
+  "input_hint": "Handkontroll: A bekräfta, B tillbaka, X alternativ, Y sök, LB/RB flikar, LT/RT sidor."
 }

@@ -96,5 +96,21 @@
   "popular_in_country": "פופולרי במדינה שלך ({country})",
   "all_countries": "כל המדינות",
   "country": "מדינה",
-  "store_country_hint": "לחצו G כדי לשנות את מסנן המדינה. כל אפליקציה ניתנת להורדה מכל מדינה; חלק מהשירותים מגבילים בעצמם את ההפעלה לפי מדינה."
+  "store_country_hint": "לחצו G כדי לשנות את מסנן המדינה. כל אפליקציה ניתנת להורדה מכל מדינה; חלק מהשירותים מגבילים בעצמם את ההפעלה לפי מדינה.",
+  "controllers": "בקרים ומכשירים",
+  "controllers_desc": "גיימפדים, מקלדת, עכבר, צימוד Bluetooth",
+  "gamepad": "ניווט בגיימפד",
+  "vibration": "רטט",
+  "mouse_pointer": "מצביע עכבר",
+  "stick_deadzone": "אזור מת לסטיק",
+  "button_layout": "פריסת כפתורים (אישור/חזרה)",
+  "pair_bluetooth": "צימוד מכשיר Bluetooth",
+  "pair_bluetooth_desc": "העבירו את הגיימפד למצב צימוד (Xbox: כפתור צימוד; DualSense: Create+PS; Pro Controller: כפתור סנכרון) ובחרו אותו כאן.",
+  "detected_devices": "מכשירים שזוהו",
+  "no_device_detected": "לא זוהה גיימפד — חברו ב-USB או צמדו ב-Bluetooth ולחצו על כפתור.",
+  "button_test": "בדיקת כפתורים",
+  "press_any_button": "לחצו על כפתור או הזיזו סטיק…",
+  "test_vibration": "בדיקת רטט",
+  "keyboard_mouse_desc": "מקלדות ועכברי USB/Bluetooth בכל מקום; הקלידו לחיפוש, גלגלת לגלילה, לחיצה לפתיחה.",
+  "input_hint": "גיימפד: A אישור, B חזרה, X אפשרויות, Y חיפוש, LB/RB לשוניות, LT/RT עמודים."
 }

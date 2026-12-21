@@ -1,0 +1,8 @@
+# SDL gamecontrollerdb: standardized mappings so every pad (Xbox,
+# PlayStation, Nintendo, 8BitDo, arcade/hitbox, generic HID) presents
+# the same button layout to games and Retro cores.
+# The image build refreshes this file from the upstream
+# SDL_GameControllerDB project; the copy in the repo is a placeholder
+# so SDL_GAMECONTROLLERCONFIG_FILE always points at a valid path.
+# Apps also fall back to SDL's built-in mappings when a pad is absent
+# from this file. See docs/input.md.

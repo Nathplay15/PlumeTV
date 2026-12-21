@@ -96,5 +96,21 @@
   "popular_in_country": "내 국가에서 인기 ({country})",
   "all_countries": "모든 국가",
   "country": "국가",
-  "store_country_hint": "G 키를 눌러 국가 필터를 바꾸세요. 모든 앱은 어느 국가에서든 다운로드할 수 있습니다. 일부 서비스는 재생을 국가별로 제한합니다."
+  "store_country_hint": "G 키를 눌러 국가 필터를 바꾸세요. 모든 앱은 어느 국가에서든 다운로드할 수 있습니다. 일부 서비스는 재생을 국가별로 제한합니다.",
+  "controllers": "컨트롤러 및 기기",
+  "controllers_desc": "게임패드, 키보드, 마우스, 블루투스 페어링",
+  "gamepad": "게임패드 탐색",
+  "vibration": "진동",
+  "mouse_pointer": "마우스 포인터",
+  "stick_deadzone": "스틱 데드존",
+  "button_layout": "버튼 레이아웃(확인/뒤로)",
+  "pair_bluetooth": "블루투스 기기 페어링",
+  "pair_bluetooth_desc": "페어링 모드로 전환하세요(Xbox: 페어링 버튼, DualSense: Create+PS, Pro 컨트롤러: 동기화 버튼).",
+  "detected_devices": "감지된 기기",
+  "no_device_detected": "게임패드가 감지되지 않았습니다. USB 연결 또는 블루투스 페어링 후 버튼을 누르세요.",
+  "button_test": "버튼 테스트",
+  "press_any_button": "버튼을 누르거나 스틱을 움직이세요…",
+  "test_vibration": "진동 테스트",
+  "keyboard_mouse_desc": "USB/블루투스 키보드와 마우스를 어디서나 사용; 입력으로 검색, 휠 스크롤, 클릭 열기.",
+  "input_hint": "게임패드: A 확인, B 뒤로, X 옵션, Y 검색, LB/RB 탭, LT/RT 페이지."
 }

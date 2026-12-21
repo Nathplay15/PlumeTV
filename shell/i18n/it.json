@@ -96,5 +96,21 @@
   "popular_in_country": "Popolare nel tuo paese ({country})",
   "all_countries": "Tutti i paesi",
   "country": "Paese",
-  "store_country_hint": "Premi G per cambiare il filtro paese. Ogni app resta scaricabile da ogni paese; alcuni servizi limitano essi stessi la riproduzione per paese."
+  "store_country_hint": "Premi G per cambiare il filtro paese. Ogni app resta scaricabile da ogni paese; alcuni servizi limitano essi stessi la riproduzione per paese.",
+  "controllers": "Controller e dispositivi",
+  "controllers_desc": "Gamepad, tastiera, mouse, associazione Bluetooth",
+  "gamepad": "Navigazione con gamepad",
+  "vibration": "Vibrazione",
+  "mouse_pointer": "Puntatore del mouse",
+  "stick_deadzone": "Zona morta dello stick",
+  "button_layout": "Layout pulsanti (conferma/indietro)",
+  "pair_bluetooth": "Associa un dispositivo Bluetooth",
+  "pair_bluetooth_desc": "Metti il gamepad in modalità associazione (Xbox: tasto associa; DualSense: Create+PS; Pro Controller: tasto sync), poi selezionalo qui.",
+  "detected_devices": "Dispositivi rilevati",
+  "no_device_detected": "Nessun gamepad rilevato: collegane uno via USB o associalo via Bluetooth, poi premi un pulsante.",
+  "button_test": "Test pulsanti",
+  "press_any_button": "Premi un pulsante o muovi uno stick…",
+  "test_vibration": "Prova vibrazione",
+  "keyboard_mouse_desc": "Tastiere e mouse USB/Bluetooth ovunque; digita per cercare, rotella per scorrere, clic per aprire.",
+  "input_hint": "Gamepad: A conferma, B indietro, X opzioni, Y cerca, LB/RB schede, LT/RT pagine."
 }

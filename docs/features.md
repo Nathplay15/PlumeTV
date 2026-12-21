@@ -33,6 +33,16 @@ image backends behind some settings are listed separately.
 - **Display**: resolution and refresh-rate (Hz) selection from the
   detected HDMI mode list, frame-rate matching, HDR toggle, overscan,
   HDMI-CEC wake/sleep/volume toggles. See [display.md](display.md).
+- **Gamepads, keyboard, mouse**: full shell navigation with Xbox
+  (360 wired/dongle, One/Series USB/Bluetooth), DualShock 4,
+  DualSense, Nintendo Pro Controller/Joy-Con, 8BitDo, arcade
+  sticks/hitboxes and generic HID pads — D-pad/stick, A confirm,
+  B back, X context, Y search, bumpers switch sections, triggers
+  page — plus type-to-search keyboard and optional mouse pointer.
+  Settings → Controllers & devices: detected list, pairing guide,
+  button test, vibration test, deadzone, A/B layout preset. Pure
+  mapping/identification logic in `lib.js`, unit-tested. See
+  [input.md](input.md).
 - **Phone remote**: `tools/remote_server.py`, a stdlib-only local web
   server with a strict key allow-list; the shell polls queued keys.
 - **Backup**: settings/profiles/favorites export as JSON (PIN hashes
@@ -77,8 +87,11 @@ image backends behind some settings are listed separately.
 - **Cast receiver**: DLNA renderer (gmediarender/upmpdcli) on both
   profiles; AirPlay via shairport-sync (audio) and UxPlay (video,
   full profile only — too heavy for Pi Zero). Toggle exists.
-- **Bluetooth**: BlueZ pairing UI for headphones/gamepads; audio
-  routing through PipeWire (full) / ALSA (light). Toggle exists.
+- **Bluetooth pairing backend**: BlueZ scan/agent wiring behind the
+  guided pairing UI (headphones/gamepads/keyboards/mice); audio
+  routing through PipeWire (full) / ALSA (light). Toggle and UI
+  exist. xpadneo/xone DKMS drivers on the full profile are a
+  documented post-install step (see [input.md](input.md)).
 - **OTA updates**: signed image/app updates with A/B rollback
   (RAUC-style), update channel setting. Menu entry exists.
 - **VPN/proxy backends**: WireGuard/OpenVPN client config import,

@@ -10,3 +10,13 @@ python3
 fonts-noto-core
 fonts-noto-cjk
 fonts-noto-color-emoji
+# Input (both profiles, Pi Zero included): BlueZ pairing for
+# Bluetooth gamepads/keyboards/mice/headphones, evdev test tools,
+# SDL2 for gamecontrollerdb-standardized pad mappings in games.
+# Kernel drivers (xpad, hid-playstation, hid-nintendo, hid-generic)
+# ship with the Raspberry Pi kernel; xpadneo/xone are DKMS add-ons
+# installed on the full profile only (see 01-run.sh, docs/input.md).
+bluez
+evtest
+joystick
+libsdl2-2.0-0

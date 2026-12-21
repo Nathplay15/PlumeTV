@@ -72,3 +72,4 @@ body[data-theme="ocean"] .tile:focus, body[data-theme="ocean"] .tab:focus { bord
 body[data-theme="sunset"] .tile:focus, body[data-theme="sunset"] .tab:focus { border-color: #fb923c; }
 body[data-theme="forest"] .tile:focus, body[data-theme="forest"] .tab:focus { border-color: #4ade80; }
 body[data-theme="mono"] .tile:focus, body[data-theme="mono"] .tab:focus { border-color: #e5e5e5; }
+body.no-pointer, body.no-pointer * { cursor: none !important; }

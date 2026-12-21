@@ -4,7 +4,12 @@
 
 - [x] Remote/keyboard navigable TV interface (home rows, Live TV,
       search, store, settings, profiles)
-- [x] Multilingual interface: 25 languages, 98 keys, RTL, picker
+- [x] Multilingual interface: 25 languages, 114 keys, RTL, picker
+- [x] Gamepad/keyboard/mouse navigation (Xbox, PlayStation, Nintendo,
+  8BitDo, arcade/hitbox, generic HID), Controllers settings with
+  pairing guide, button/vibration test, deadzone, A/B layout preset;
+  input packages, udev rules, SDL gamecontrollerdb in the image
+  (see docs/input.md)
 - [x] Live TV logic: M3U/XMLTV parsing, EPG now/next, favorites,
       catch-up URLs, recording scheduling
 - [x] Profiles, PIN, parental control (kids profile, allow-list)
@@ -39,7 +44,9 @@
 5. **Working store** — real installs, permission isolation, signing,
    per-app cache/permissions screens.
 6. **Cast receiver** — DLNA both profiles, AirPlay (UxPlay full only).
-7. **Bluetooth pairing UI** — headphones/gamepads via BlueZ.
+7. **Bluetooth pairing backend** — BlueZ scan/agent behind the
+   guided UI; xpadneo/xone DKMS on the full profile; press-to-bind
+   remapping screen. Hardware validation of the pad matrix.
 8. **Wallpaper online search** — Openverse/Wikimedia, capped cache.
 9. **OTA updates** — signed, A/B rollback, system and apps.
 10. **Settings import**, VPN client backends, voice search.

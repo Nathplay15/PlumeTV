@@ -96,5 +96,21 @@
   "popular_in_country": "Popular no seu país ({country})",
   "all_countries": "Todos os países",
   "country": "País",
-  "store_country_hint": "Prima G para mudar o filtro de país. Todas as apps podem ser descarregadas de qualquer país; alguns serviços restringem a reprodução por país."
+  "store_country_hint": "Prima G para mudar o filtro de país. Todas as apps podem ser descarregadas de qualquer país; alguns serviços restringem a reprodução por país.",
+  "controllers": "Comandos e dispositivos",
+  "controllers_desc": "Gamepads, teclado, rato, emparelhamento Bluetooth",
+  "gamepad": "Navegação com gamepad",
+  "vibration": "Vibração",
+  "mouse_pointer": "Ponteiro do rato",
+  "stick_deadzone": "Zona morta do stick",
+  "button_layout": "Layout dos botões (confirmar/voltar)",
+  "pair_bluetooth": "Emparelhar um dispositivo Bluetooth",
+  "pair_bluetooth_desc": "Coloque o gamepad em modo de emparelhamento (Xbox: botão de emparelhar; DualSense: Create+PS; Pro Controller: botão sync) e selecione-o aqui.",
+  "detected_devices": "Dispositivos detetados",
+  "no_device_detected": "Nenhum gamepad detetado — ligue um por USB ou emparelhe por Bluetooth e prima um botão.",
+  "button_test": "Teste de botões",
+  "press_any_button": "Prima um botão ou mova um stick…",
+  "test_vibration": "Testar vibração",
+  "keyboard_mouse_desc": "Teclados e ratos USB/Bluetooth em todo o lado; escreva para pesquisar, roda para deslocar, clique para abrir.",
+  "input_hint": "Gamepad: A confirmar, B voltar, X opções, Y pesquisar, LB/RB separadores, LT/RT páginas."
 }

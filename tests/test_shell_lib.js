@@ -131,4 +131,67 @@ check("store countries: recommendations, never geo-blocking", () => {
   assert.equal(res.length, 1);
 });
 
+check("gamepad standard mapping, swap-ab and remap", () => {
+  assert.equal(L.gamepadAction(0), "confirm"); // A / Cross
+  assert.equal(L.gamepadAction(1), "back");    // B / Circle
+  assert.equal(L.gamepadAction(2), "context"); // X / Square
+  assert.equal(L.gamepadAction(3), "search");  // Y / Triangle
+  assert.equal(L.gamepadAction(4), "tabPrev");
+  assert.equal(L.gamepadAction(5), "tabNext");
+  assert.equal(L.gamepadAction(6), "pageUp");
+  assert.equal(L.gamepadAction(7), "pageDown");
+  assert.equal(L.gamepadAction(12), "up");
+  assert.equal(L.gamepadAction(15), "right");
+  assert.equal(L.gamepadAction(16), "home");
+  assert.equal(L.gamepadAction(99), null);
+  // Nintendo-position layout swaps confirm/back.
+  assert.equal(L.gamepadAction(0, { buttonLayout: "swap-ab" }), "back");
+  assert.equal(L.gamepadAction(1, { buttonLayout: "swap-ab" }), "confirm");
+  // Explicit remap wins over preset and standard mapping.
+  assert.equal(L.gamepadAction(2, {}, { 2: "home" }), "home");
+});
+
+check("stick deadzone and dominant axis", () => {
+  assert.equal(L.axesToDirection(0.1, -0.1, 35), null);
+  assert.equal(L.axesToDirection(0.9, 0.2, 35), "right");
+  assert.equal(L.axesToDirection(-0.9, 0.2, 35), "left");
+  assert.equal(L.axesToDirection(0.2, 0.9, 35), "down");
+  assert.equal(L.axesToDirection(0.2, -0.9, 35), "up");
+  assert.equal(L.axesToDirection(0.2, 0, 10), "right");
+  assert.equal(L.axesToDirection(undefined, undefined), null);
+});
+
+check("keyboard mapping", () => {
+  assert.equal(L.keyboardAction("ArrowDown"), "down");
+  assert.equal(L.keyboardAction("Enter"), "confirm");
+  assert.equal(L.keyboardAction("Escape"), "back");
+  assert.equal(L.keyboardAction("PageDown"), "pageDown");
+  assert.equal(L.keyboardAction("/"), "search");
+  assert.equal(L.keyboardAction("a"), null); // type-to-search instead
+});
+
+check("controller identification by vendor id and name", () => {
+  assert.equal(L.identifyController(
+    "Xbox 360 Controller (Vendor: 045e Product: 028e)").family, "xbox");
+  assert.equal(L.identifyController(
+    "DualSense Wireless Controller (Vendor: 054c Product: 0ce6)").family,
+    "playstation");
+  assert.equal(L.identifyController(
+    "Nintendo Switch Pro Controller (Vendor: 057e Product: 2009)").family,
+    "nintendo");
+  assert.equal(L.identifyController("8BitDo Pro 2").family, "8bitdo");
+  assert.equal(L.identifyController(
+    "DragonRise Inc. Generic USB Joystick (Vendor: 0079 Product: 0006)").family,
+    "generic"); // hitbox / arcade encoder
+  const unknown = L.identifyController("Some Pad");
+  assert.equal(unknown.family, "generic");
+  assert.equal(unknown.vendorId, null);
+  assert.equal(L.CONTROLLER_SUPPORT.xbox.dongle, true);
+  assert.equal(L.CONTROLLER_SUPPORT.generic.rumble, false);
+  // Input settings are clamped/validated on merge.
+  const s = L.mergeSettings({ stickDeadzone: 500, buttonLayout: "weird" });
+  assert.equal(s.stickDeadzone, 80);
+  assert.equal(s.buttonLayout, "standard");
+});
+
 console.log(`\n${passed} shell-lib tests passed.`);

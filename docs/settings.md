@@ -10,6 +10,7 @@ focus a row, **Left/Right** changes the value.
 | Display | resolution, refresh rate (Hz), frame-rate matching, VRR (see display.md), HDR, overscan, HDMI-CEC wake/sleep/volume, detected HDMI modes |
 | Sound | audio output (HDMI/analog/Bluetooth/USB), volume, passthrough, audio delay −500…+500 ms, **5-band equalizer** with presets |
 | Network | Wi-Fi, Ethernet, DNS, VPN (WireGuard/OpenVPN), proxy, Bluetooth |
+| Controllers & devices | gamepad navigation on/off, button layout (standard/swap A-B), stick deadzone, vibration + test, mouse pointer, Bluetooth pairing guide, detected devices, button test (see [input.md](input.md)) |
 | Profiles | add/switch profiles, kids profile, PIN, parental rules |
 | Accessibility | subtitles on/off, size, color; interface zoom; high contrast; reduce motion |
 | System | screensaver delay, ambient mode, night mode, sleep timer, phone remote, cast receiver, time format, settings backup, storage, apps & permissions |

@@ -30,6 +30,10 @@ const DEFAULT_SETTINGS = {
   screensaverMin: 10, ambient: true, nightMode: "auto",
   sleepTimerMin: 0, timezone: "auto", timeFormat: "24h",
   remoteServer: true, castReceiver: true, bluetooth: true,
+  // Input: gamepads, keyboard, mouse (see docs/input.md)
+  gamepad: true, vibration: true, mousePointer: true,
+  stickDeadzone: 35, // percent
+  buttonLayout: "standard", // standard | swap-ab (Nintendo-style)
   // Launcher personalization
   theme: "midnight", wallpaper: "gradient", wallpaperUrl: "", tileSize: "medium",
   showClock: true, showWeather: true,
@@ -53,6 +57,10 @@ function mergeSettings(saved) {
   out.audioDelayMs = clamp(out.audioDelayMs, -500, 500);
   out.volume = clamp(out.volume, 0, 100);
   out.uiZoom = clamp(out.uiZoom, 80, 150);
+  out.stickDeadzone = clamp(out.stickDeadzone, 5, 80);
+  if (!["standard", "swap-ab"].includes(out.buttonLayout)) {
+    out.buttonLayout = "standard";
+  }
   if (out.country !== "auto" && !/^[A-Z]{2}$/.test(out.country)) {
     out.country = "auto";
   }
@@ -407,6 +415,121 @@ function resolveCountry(settings, locale, timezone) {
     ? settings.country : detectCountry(locale, timezone);
 }
 
+/* ---- Input: gamepads, keyboard, mouse (docs/input.md) ----
+   The shell speaks in abstract actions; every device maps onto them.
+   Gamepads use the W3C "standard" mapping, which the kernel drivers
+   (xpad/xpadneo/xone, hid-playstation, hid-nintendo) plus SDL's
+   gamecontrollerdb normalize to for Xbox, PlayStation, Nintendo,
+   8BitDo, arcade sticks/hitboxes and generic HID pads alike. */
+const GAMEPAD_BUTTON_ACTIONS = {
+  0: "confirm",   // A / Cross / B (Nintendo position)
+  1: "back",      // B / Circle / A (Nintendo position)
+  2: "context",   // X / Square — favorite, options
+  3: "search",    // Y / Triangle
+  4: "tabPrev",   // LB / L1
+  5: "tabNext",   // RB / R1
+  6: "pageUp",    // LT / L2 (analog trigger, thresholded by caller)
+  7: "pageDown",  // RT / R2
+  8: "menu",      // View / Share / Select / Minus
+  9: "home",      // Menu / Options / Start / Plus
+  12: "up", 13: "down", 14: "left", 15: "right", // D-pad
+  16: "home",     // Guide / PS / Home, when the OS exposes it
+};
+
+/* Button index -> action, honouring the user's layout preset and an
+   optional per-button remap ({buttonIndex: action}). "swap-ab" is the
+   Nintendo position layout: confirm on the right button. */
+function gamepadAction(buttonIndex, settings = {}, remap = null) {
+  if (remap && remap[buttonIndex]) return remap[buttonIndex];
+  if (settings.buttonLayout === "swap-ab") {
+    if (buttonIndex === 0) return "back";
+    if (buttonIndex === 1) return "confirm";
+  }
+  return GAMEPAD_BUTTON_ACTIONS[buttonIndex] || null;
+}
+
+/* Analog stick -> direction, dominant axis, deadzone in percent.
+   Returns null inside the deadzone so a resting stick never drifts. */
+function axesToDirection(x, y, deadzonePercent = 35) {
+  const dz = clamp(deadzonePercent, 0, 90) / 100;
+  const ax = Math.abs(x || 0), ay = Math.abs(y || 0);
+  if (Math.max(ax, ay) < dz) return null;
+  if (ax >= ay) return x > 0 ? "right" : "left";
+  return y > 0 ? "down" : "up";
+}
+
+/* Keyboard -> action. Printable keys return null here; the shell
+   treats them as text input in the search view (type-to-search). */
+function keyboardAction(key) {
+  switch (key) {
+    case "ArrowUp": return "up";
+    case "ArrowDown": return "down";
+    case "ArrowLeft": return "left";
+    case "ArrowRight": return "right";
+    case "Enter": case " ": return "confirm";
+    case "Escape": return "back";
+    case "PageUp": return "pageUp";
+    case "PageDown": return "pageDown";
+    case "Home": return "home";
+    case "Tab": return "tabNext";
+    case "/": return "search";
+    default: return null;
+  }
+}
+
+/* Identify a controller family from the Gamepad API id string, which
+   embeds USB vendor/product ids ("Xbox 360 Controller (Vendor: 045e
+   Product: 028e)") or a Bluetooth name. Used for the Settings device
+   list and pairing hints; unknown pads are "generic" HID and still
+   work through the standard mapping. */
+const CONTROLLER_VENDORS = {
+  "045e": "xbox",        // Microsoft: Xbox 360 / One / Series, dongles
+  "054c": "playstation", // Sony: DualShock 4, DualSense
+  "057e": "nintendo",    // Nintendo: Pro Controller, Joy-Con
+  "2dc8": "8bitdo",      // 8BitDo
+  "046d": "logitech",
+  "1532": "razer",
+  "20d6": "powera",
+  "0e6f": "pdp",
+  "24c6": "powera",
+  "0079": "generic",     // DragonRise arcade encoders (hitboxes)
+  "16c0": "generic",     // generic HID / Brook-style boards
+  "1a86": "generic",
+};
+
+function identifyController(id) {
+  const s = String(id || "");
+  const m = s.match(/Vendor:\s*([0-9a-f]{4})\s+Product:\s*([0-9a-f]{4})/i) ||
+    s.match(/\b([0-9a-f]{4})-([0-9a-f]{4})\b/i);
+  const vendorId = m ? m[1].toLowerCase() : null;
+  const productId = m ? m[2].toLowerCase() : null;
+  let family = vendorId ? CONTROLLER_VENDORS[vendorId] : null;
+  if (!family) {
+    const lower = s.toLowerCase();
+    if (/xbox/.test(lower)) family = "xbox";
+    else if (/dualsense|dualshock|playstation|wireless controller/.test(lower)) family = "playstation";
+    else if (/nintendo|joy-?con|pro controller/.test(lower)) family = "nintendo";
+    else if (/8bitdo/.test(lower)) family = "8bitdo";
+    else family = "generic";
+  }
+  return { family, vendorId, productId };
+}
+
+/* Honest per-family capability notes for the Settings screen and
+   docs/input.md: what works, what is limited, per connection type. */
+const CONTROLLER_SUPPORT = {
+  xbox:        { usb: true, bluetooth: true, dongle: true,  rumble: true,
+                 note: "360 wired/dongle, One/Series USB+BT; dongle needs xone (full profile)" },
+  playstation: { usb: true, bluetooth: true, dongle: false, rumble: true,
+                 note: "DualShock 4 / DualSense via hid-playstation; pad audio/mic not routed" },
+  nintendo:    { usb: true, bluetooth: true, dongle: false, rumble: true,
+                 note: "Pro Controller and Joy-Con via hid-nintendo; Joy-Con pair = one pad" },
+  "8bitdo":    { usb: true, bluetooth: true, dongle: true,  rumble: true,
+                 note: "Use X-input mode for the standard mapping" },
+  generic:     { usb: true, bluetooth: true, dongle: false, rumble: false,
+                 note: "Arcade sticks, hitboxes and generic HID pads; D-pad + buttons" },
+};
+
 const PlumeLib = {
   EQ_BANDS, EQ_PRESETS, DEFAULT_SETTINGS, mergeSettings, clamp,
   normalizeEq, applyEqPreset, eqBackendConfig,
@@ -417,6 +540,8 @@ const PlumeLib = {
   DEMO_MODES, parseMode, matchFrameRate, VRR_SUPPORT,
   COUNTRIES, appCountries, isWorldwide, offeredIn, popularInCountry,
   filterStoreApps, catalogCountries, detectCountry, resolveCountry,
+  GAMEPAD_BUTTON_ACTIONS, gamepadAction, axesToDirection,
+  keyboardAction, identifyController, CONTROLLER_SUPPORT,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;

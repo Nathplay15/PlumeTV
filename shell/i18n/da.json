@@ -96,5 +96,21 @@
   "popular_in_country": "Populært i dit land ({country})",
   "all_countries": "Alle lande",
   "country": "Land",
-  "store_country_hint": "Tryk på G for at skifte landefilter. Alle apps kan downloades fra alle lande; nogle tjenester begrænser selv afspilning efter land."
+  "store_country_hint": "Tryk på G for at skifte landefilter. Alle apps kan downloades fra alle lande; nogle tjenester begrænser selv afspilning efter land.",
+  "controllers": "Controllere og enheder",
+  "controllers_desc": "Gamepads, tastatur, mus, Bluetooth-parring",
+  "gamepad": "Navigation med gamepad",
+  "vibration": "Vibration",
+  "mouse_pointer": "Musemarkør",
+  "stick_deadzone": "Stick-dødzone",
+  "button_layout": "Knaplayout (bekræft/tilbage)",
+  "pair_bluetooth": "Par Bluetooth-enhed",
+  "pair_bluetooth_desc": "Sæt gamepaden i parringstilstand (Xbox: parringsknap; DualSense: Create+PS; Pro Controller: sync-knap) og vælg den her.",
+  "detected_devices": "Registrerede enheder",
+  "no_device_detected": "Ingen gamepad registreret — tilslut via USB eller par via Bluetooth og tryk på en knap.",
+  "button_test": "Knaptest",
+  "press_any_button": "Tryk på en knap eller bevæg en stick…",
+  "test_vibration": "Test vibration",
+  "keyboard_mouse_desc": "USB/Bluetooth-tastaturer og mus overalt; skriv for at søge, hjul ruller, klik åbner.",
+  "input_hint": "Gamepad: A bekræft, B tilbage, X muligheder, Y søg, LB/RB faner, LT/RT sider."
 }

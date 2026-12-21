@@ -96,5 +96,21 @@
   "popular_in_country": "Phổ biến ở quốc gia của bạn ({country})",
   "all_countries": "Tất cả quốc gia",
   "country": "Quốc gia",
-  "store_country_hint": "Nhấn G để đổi bộ lọc quốc gia. Mọi ứng dụng đều tải được từ mọi quốc gia; một số dịch vụ tự giới hạn phát theo quốc gia."
+  "store_country_hint": "Nhấn G để đổi bộ lọc quốc gia. Mọi ứng dụng đều tải được từ mọi quốc gia; một số dịch vụ tự giới hạn phát theo quốc gia.",
+  "controllers": "Tay cầm & thiết bị",
+  "controllers_desc": "Tay cầm, bàn phím, chuột, ghép nối Bluetooth",
+  "gamepad": "Điều hướng bằng tay cầm",
+  "vibration": "Rung",
+  "mouse_pointer": "Con trỏ chuột",
+  "stick_deadzone": "Vùng chết cần gạt",
+  "button_layout": "Bố cục nút (xác nhận/quay lại)",
+  "pair_bluetooth": "Ghép nối thiết bị Bluetooth",
+  "pair_bluetooth_desc": "Đưa tay cầm vào chế độ ghép nối (Xbox: nút ghép nối; DualSense: Create+PS; Pro Controller: nút sync) rồi chọn tại đây.",
+  "detected_devices": "Thiết bị đã phát hiện",
+  "no_device_detected": "Không phát hiện tay cầm — kết nối USB hoặc ghép nối Bluetooth rồi nhấn một nút.",
+  "button_test": "Kiểm tra nút",
+  "press_any_button": "Nhấn một nút hoặc gạt cần…",
+  "test_vibration": "Kiểm tra rung",
+  "keyboard_mouse_desc": "Bàn phím và chuột USB/Bluetooth mọi nơi; gõ để tìm, lăn để cuộn, nhấp để mở.",
+  "input_hint": "Tay cầm: A xác nhận, B quay lại, X tùy chọn, Y tìm kiếm, LB/RB thẻ, LT/RT trang."
 }

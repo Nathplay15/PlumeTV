@@ -100,6 +100,8 @@ let currentView = "home";
 let previousView = "home";
 let searchQuery = "";
 let reorderMode = false;
+let openCategory = null; // settings category currently shown
+let lastInputLabel = ""; // last gamepad button/stick, for button test
 let idleTimer = null;
 let sleepTimer = null;
 
@@ -192,6 +194,7 @@ function applyAppearance() {
   const night = settings.nightMode === "on" ||
     (settings.nightMode === "auto" && (new Date().getHours() >= 22 || new Date().getHours() < 7));
   document.body.classList.toggle("night", night);
+  document.body.classList.toggle("no-pointer", !settings.mousePointer);
   document.getElementById("weather").textContent =
     settings.showWeather ? "🌤️ 18°" : "";
   document.getElementById("clock").style.visibility =
@@ -416,6 +419,7 @@ const SETTINGS_CATEGORIES = [
   { id: "display", icon: "🖥️", key: "display", descKey: "display_desc" },
   { id: "sound", icon: "🔊", key: "sound", descKey: "sound_desc" },
   { id: "network", icon: "🛜", key: "wifi", descKey: "wifi_desc" },
+  { id: "controllers", icon: "🎮", key: "controllers", descKey: "controllers_desc" },
   { id: "profiles", icon: "👤", key: "profiles", descKey: "profiles_hint" },
   { id: "accessibility", icon: "♿", key: "accessibility", descKey: "accessibility_desc" },
   { id: "system", icon: "⚙️", key: "system", descKey: "system_desc" },
@@ -464,6 +468,27 @@ function controlsFor(category) {
       { key: "vpn", label: "VPN", type: "cycle", options: ["off", "wireguard", "openvpn"] },
       { key: "proxy", label: t("proxy"), type: "info", value: settings.proxy || "—" },
       { key: "bluetooth", label: "Bluetooth", type: "toggle" },
+    ];
+    case "controllers": return [
+      { key: "gamepad", label: t("gamepad"), type: "toggle" },
+      { key: "buttonLayout", label: t("button_layout"), type: "cycle",
+        options: ["standard", "swap-ab"] },
+      { key: "stickDeadzone", label: t("stick_deadzone"), type: "range",
+        min: 5, max: 80, step: 5, unit: "%" },
+      { key: "vibration", label: t("vibration"), type: "toggle" },
+      { key: "_vibtest", label: t("test_vibration"), type: "action",
+        run: testVibration },
+      { key: "mousePointer", label: t("mouse_pointer"), type: "toggle",
+        onChange: applyAppearance },
+      { key: "bluetooth", label: "Bluetooth", type: "toggle" },
+      { key: "_pair", label: t("pair_bluetooth"), type: "info",
+        value: t("pair_bluetooth_desc") },
+      { key: "_devices", label: t("detected_devices"), type: "info",
+        value: detectedDevicesLabel() },
+      { key: "_btntest", label: t("button_test"), type: "info",
+        value: lastInputLabel || t("press_any_button") },
+      { key: "_kbmouse", label: t("keyboard_mouse_desc"), type: "info",
+        value: t("input_hint") },
     ];
     case "accessibility": return [
       { key: "subtitles", label: t("subtitles"), type: "toggle" },
@@ -518,7 +543,30 @@ function renderSettings() {
     async () => { await loadLanguage(l.code); render(); show("settings"); })));
 }
 
+function detectedDevicesLabel() {
+  const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : [])
+    .filter(Boolean);
+  if (!pads.length) return t("no_device_detected");
+  return pads.map((p) => {
+    const info = L.identifyController(p.id);
+    return `🎮 ${p.id.replace(/\s*\(Vendor:.*\)$/, "")} [${info.family}]`;
+  }).join(" · ");
+}
+
+function testVibration() {
+  if (!settings.vibration) return;
+  const pad = (navigator.getGamepads ? [...navigator.getGamepads()] : [])
+    .filter(Boolean)
+    .find((p) => p.vibrationActuator && p.vibrationActuator.playEffect);
+  if (pad) {
+    pad.vibrationActuator.playEffect("dual-rumble", {
+      duration: 350, strongMagnitude: 0.7, weakMagnitude: 0.4,
+    }).catch(() => {});
+  } else if (navigator.vibrate) navigator.vibrate(200);
+}
+
 function openSettingsCategory(category) {
+  openCategory = category;
   if (category === "language") return toggleLanguagePicker();
   if (category === "profiles") { renderProfiles(); return show("profiles"); }
   if (category === "updates" || category === "about") {
@@ -723,32 +771,104 @@ document.querySelectorAll(".tab").forEach((tab) =>
   tab.addEventListener("click", () => show(tab.dataset.view)));
 document.getElementById("profileChip").addEventListener("click", () => show("profiles"));
 
-document.addEventListener("keydown", (e) => {
+/* ---------- input: remote, gamepad, keyboard, mouse ----------
+   Every device maps to abstract actions (lib.js): directions move
+   focus, confirm clicks, back goes back, context = favorite/options,
+   search opens search, tabPrev/tabNext switch sections, pageUp/
+   pageDown jump a screenful. See docs/input.md for the full matrix. */
+const VIEWS = ["home", "live", "search", "store", "settings"];
+
+function focusablesNow() {
+  return [...document.querySelectorAll(
+    `#view-${currentView} .tile, #view-${currentView} .control, nav .tab, #profileChip`)]
+    .filter((el) => el.offsetParent !== null && !el.disabled);
+}
+
+function moveFocus(action) {
+  const focusables = focusablesNow();
+  const idx = focusables.indexOf(document.activeElement);
+  if (idx === -1) { focusables[0]?.focus(); return; }
+  const grid = document.querySelector(`#view-${currentView} .grid:not(.hidden)`);
+  const cols = Math.max(1, Math.round((grid?.clientWidth || 240) / 240));
+  const delta = { right: 1, left: -1, down: cols, up: -cols,
+    pageDown: cols * 3, pageUp: -cols * 3 }[action];
+  if (delta === undefined) return;
+  const next = Math.min(focusables.length - 1, Math.max(0, idx + delta));
+  focusables[next]?.focus();
+  focusables[next]?.scrollIntoView({ block: "nearest" });
+}
+
+function handleAction(action) {
+  if (!action) return;
   armIdle();
-  if (e.key === "Escape" || e.key === "Backspace") {
+  if (action === "back") {
     if (reorderMode) { reorderMode = false; renderHome(); show("home"); return; }
     if (currentView === "app") show(previousView === "app" ? "home" : previousView);
     else if (currentView !== "home") show("home");
     return;
   }
-  if (reorderMode && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-    e.preventDefault();
-    reorderByArrow(e.key === "ArrowRight" ? 1 : -1);
+  if (action === "home") { reorderMode = false; show("home"); return; }
+  if (action === "search") { show("search"); return; }
+  if (action === "menu") { show("settings"); return; }
+  if (action === "tabPrev" || action === "tabNext") {
+    const i = VIEWS.indexOf(currentView);
+    const base = i === -1 ? 0 : i;
+    show(VIEWS[(base + (action === "tabNext" ? 1 : VIEWS.length - 1)) % VIEWS.length]);
     return;
   }
-  if (e.key.toLowerCase() === "f" && currentView === "live") {
+  if (action === "context") {
     const id = document.activeElement?.dataset?.id;
-    if (id) toggleFav(id);
+    if (currentView === "live" && id) toggleFav(id);
     return;
   }
-  if (e.key.toLowerCase() === "c" && currentView === "store") {
+  if (action === "confirm") { document.activeElement?.click(); return; }
+  if (reorderMode && (action === "left" || action === "right")) {
+    reorderByArrow(action === "right" ? 1 : -1);
+    return;
+  }
+  /* Left/Right on a focused settings control adjusts its value,
+     exactly like the remote; up/down moves between controls. */
+  if ((action === "left" || action === "right") &&
+      document.activeElement?.classList.contains("control")) {
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {
+      key: action === "right" ? "ArrowRight" : "ArrowLeft", bubbles: true,
+    }));
+    return;
+  }
+  moveFocus(action);
+}
+
+document.addEventListener("keydown", (e) => {
+  armIdle();
+  /* Type-to-search: printable keys edit the query in the search view
+     (physical keyboard), Backspace deletes, Esc still goes back. */
+  if (currentView === "search" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      searchQuery = searchQuery.slice(0, -1);
+      renderSearch();
+      document.querySelector("#keyboard .key")?.focus();
+      return;
+    }
+    if (e.key.length === 1 && e.key !== " ") {
+      e.preventDefault();
+      searchQuery += e.key;
+      renderSearch();
+      document.querySelector("#keyboard .key")?.focus();
+      return;
+    }
+  }
+  if (e.key === "Backspace") { handleAction("back"); return; }
+  const key = e.key.toLowerCase();
+  if (key === "f" && currentView === "live") { handleAction("context"); return; }
+  if (key === "c" && currentView === "store") {
     const cats = ["all", ...new Set(compatibleApps().map((a) => a.category).filter(Boolean))];
     storeCategory = cats[(cats.indexOf(storeCategory) + 1) % cats.length];
     renderStore();
     document.querySelector("#view-store .tile")?.focus();
     return;
   }
-  if (e.key.toLowerCase() === "g" && currentView === "store") {
+  if (key === "g" && currentView === "store") {
     const filters = ["popular", "all", ...L.catalogCountries(compatibleApps())];
     storeCountryFilter =
       filters[(filters.indexOf(storeCountryFilter) + 1) % filters.length];
@@ -756,28 +876,91 @@ document.addEventListener("keydown", (e) => {
     document.querySelector("#view-store .tile")?.focus();
     return;
   }
-  if (e.key.toLowerCase() === "r" && currentView === "live") {
+  if (key === "r" && currentView === "live") {
     const c = channels.find((ch) => ch.id === document.activeElement?.dataset?.id);
     if (c) scheduleRecording(c);
     return;
   }
-  const focusables = [...document.querySelectorAll(
-    `#view-${currentView} .tile, #view-${currentView} .control, nav .tab, #profileChip`)]
-    .filter((el) => el.offsetParent !== null && !el.disabled);
-  const idx = focusables.indexOf(document.activeElement);
-  if (idx === -1) return;
-  const grid = document.querySelector(`#view-${currentView} .grid:not(.hidden)`);
-  const cols = Math.max(1, Math.round((grid?.clientWidth || 240) / 240));
-  let next = null;
-  if (e.key === "ArrowRight") next = idx + 1;
-  else if (e.key === "ArrowLeft") next = idx - 1;
-  else if (e.key === "ArrowDown") next = idx + cols;
-  else if (e.key === "ArrowUp") next = idx - cols;
-  if (next !== null && focusables[next]) {
+  const action = L.keyboardAction(e.key);
+  if (action) {
+    /* Left/Right on a settings control adjusts it (its own handler);
+       everywhere else arrows move focus. Enter/Space click natively. */
+    if ((action === "left" || action === "right") &&
+        document.activeElement?.classList.contains("control")) return;
+    if (action === "confirm") return; // native button activation
     e.preventDefault();
-    focusables[next].focus();
+    handleAction(action);
   }
 });
+
+/* Gamepads: poll the standard mapping (Xbox/PlayStation/Nintendo/
+   8BitDo/arcade/generic HID all normalize to it via kernel drivers +
+   SDL gamecontrollerdb on the image). Edge-triggered buttons,
+   triggers thresholded, left stick with deadzone + key repeat. */
+const padState = new Map(); // index -> {buttons:Set, axisDir, axisSince, lastRepeat}
+function pollGamepads(nowMs) {
+  requestAnimationFrame(pollGamepads);
+  if (!settings.gamepad || !navigator.getGamepads) return;
+  for (const pad of navigator.getGamepads()) {
+    if (!pad || !pad.connected) continue;
+    let st = padState.get(pad.index);
+    if (!st) {
+      st = { buttons: new Set(), axisDir: null, axisSince: 0, lastRepeat: 0 };
+      padState.set(pad.index, st);
+    }
+    pad.buttons.forEach((btn, i) => {
+      const pressed = btn.pressed || btn.value > 0.5;
+      if (pressed && !st.buttons.has(i)) {
+        st.buttons.add(i);
+        lastInputLabel = `🎮 ${L.identifyController(pad.id).family} · button ${i}` +
+          ` → ${L.gamepadAction(i, settings) || "—"}`;
+        if (currentView === "settings" && openCategory === "controllers") {
+          openSettingsCategory("controllers");
+        }
+        handleAction(L.gamepadAction(i, settings));
+      } else if (!pressed) st.buttons.delete(i);
+    });
+    const dir = L.axesToDirection(pad.axes[0], pad.axes[1], settings.stickDeadzone);
+    if (dir !== st.axisDir) {
+      st.axisDir = dir;
+      st.axisSince = nowMs;
+      st.lastRepeat = nowMs;
+      if (dir) {
+        lastInputLabel = `🎮 ${L.identifyController(pad.id).family} · stick ${dir}`;
+        handleAction(dir);
+      }
+    } else if (dir && nowMs - st.axisSince > 450 && nowMs - st.lastRepeat > 140) {
+      st.lastRepeat = nowMs;
+      handleAction(dir);
+    }
+  }
+}
+window.addEventListener("gamepadconnected", (e) => {
+  lastInputLabel = `🎮 ${e.gamepad.id}`;
+  if (currentView === "settings" && openCategory === "controllers") {
+    openSettingsCategory("controllers");
+  }
+});
+window.addEventListener("gamepaddisconnected", (e) => {
+  padState.delete(e.gamepad.index);
+  if (currentView === "settings" && openCategory === "controllers") {
+    openSettingsCategory("controllers");
+  }
+});
+requestAnimationFrame(pollGamepads);
+
+/* Mouse: hover takes focus (so remote/gamepad continue from there),
+   click opens (native), wheel scrolls a screenful of focus. The
+   pointer itself can be hidden in Settings > Controllers. */
+document.addEventListener("mouseover", (e) => {
+  const el = e.target.closest?.(".tile, .control, .tab, #profileChip");
+  if (el && !el.disabled && document.activeElement !== el) el.focus();
+});
+document.addEventListener("wheel", (e) => {
+  if (!settings.mousePointer) return;
+  armIdle();
+  handleAction(e.deltaY > 0 ? "pageDown" : "pageUp");
+}, { passive: true });
 
 function tickClock() {
   const d = new Date();

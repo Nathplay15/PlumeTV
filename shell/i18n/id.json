@@ -96,5 +96,21 @@
   "popular_in_country": "Populer di negara Anda ({country})",
   "all_countries": "Semua negara",
   "country": "Negara",
-  "store_country_hint": "Tekan G untuk mengubah filter negara. Setiap aplikasi dapat diunduh dari negara mana pun; beberapa layanan membatasi pemutaran menurut negara."
+  "store_country_hint": "Tekan G untuk mengubah filter negara. Setiap aplikasi dapat diunduh dari negara mana pun; beberapa layanan membatasi pemutaran menurut negara.",
+  "controllers": "Kontroler & perangkat",
+  "controllers_desc": "Gamepad, keyboard, mouse, penyandingan Bluetooth",
+  "gamepad": "Navigasi gamepad",
+  "vibration": "Getaran",
+  "mouse_pointer": "Penunjuk mouse",
+  "stick_deadzone": "Zona mati stik",
+  "button_layout": "Tata letak tombol (konfirmasi/kembali)",
+  "pair_bluetooth": "Sandangkan perangkat Bluetooth",
+  "pair_bluetooth_desc": "Aktifkan mode penyandingan (Xbox: tombol sanding; DualSense: Create+PS; Pro Controller: tombol sync), lalu pilih di sini.",
+  "detected_devices": "Perangkat terdeteksi",
+  "no_device_detected": "Tidak ada gamepad terdeteksi — hubungkan via USB atau sandangkan via Bluetooth, lalu tekan tombol.",
+  "button_test": "Tes tombol",
+  "press_any_button": "Tekan tombol atau gerakkan stik…",
+  "test_vibration": "Tes getaran",
+  "keyboard_mouse_desc": "Keyboard dan mouse USB/Bluetooth di mana saja; ketik untuk mencari, roda menggulir, klik membuka.",
+  "input_hint": "Gamepad: A konfirmasi, B kembali, X opsi, Y cari, LB/RB tab, LT/RT halaman."
 }

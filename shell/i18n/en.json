@@ -96,5 +96,21 @@
   "popular_in_country": "Popular in your country ({country})",
   "all_countries": "All countries",
   "country": "Country",
-  "store_country_hint": "Press G to change the country filter. Every app stays downloadable from every country; some services geo-restrict playback themselves."
+  "store_country_hint": "Press G to change the country filter. Every app stays downloadable from every country; some services geo-restrict playback themselves.",
+  "controllers": "Controllers & devices",
+  "controllers_desc": "Gamepads, keyboard, mouse, Bluetooth pairing",
+  "gamepad": "Gamepad navigation",
+  "vibration": "Vibration (rumble)",
+  "mouse_pointer": "Mouse pointer",
+  "stick_deadzone": "Stick deadzone",
+  "button_layout": "Button layout (confirm/back)",
+  "pair_bluetooth": "Pair a Bluetooth device",
+  "pair_bluetooth_desc": "Put the pad in pairing mode (Xbox: hold pair button; DualSense: Create+PS; Pro Controller: sync button), then select it here.",
+  "detected_devices": "Detected devices",
+  "no_device_detected": "No gamepad detected — connect one by USB or pair it over Bluetooth, then press a button.",
+  "button_test": "Button test",
+  "press_any_button": "Press any button or move a stick…",
+  "test_vibration": "Test vibration",
+  "keyboard_mouse_desc": "USB/Bluetooth keyboards and mice work everywhere; type to search, wheel scrolls, click opens.",
+  "input_hint": "Gamepad: A confirm, B back, X options, Y search, LB/RB tabs, LT/RT pages."
 }

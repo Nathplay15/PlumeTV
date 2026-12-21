@@ -96,5 +96,21 @@
   "popular_in_country": "Popularne w Twoim kraju ({country})",
   "all_countries": "Wszystkie kraje",
   "country": "Kraj",
-  "store_country_hint": "Naciśnij G, aby zmienić filtr kraju. Każdą aplikację można pobrać z każdego kraju; niektóre usługi same ograniczają odtwarzanie według kraju."
+  "store_country_hint": "Naciśnij G, aby zmienić filtr kraju. Każdą aplikację można pobrać z każdego kraju; niektóre usługi same ograniczają odtwarzanie według kraju.",
+  "controllers": "Kontrolery i urządzenia",
+  "controllers_desc": "Gamepady, klawiatura, mysz, parowanie Bluetooth",
+  "gamepad": "Nawigacja gamepadem",
+  "vibration": "Wibracje",
+  "mouse_pointer": "Wskaźnik myszy",
+  "stick_deadzone": "Martwa strefa drążka",
+  "button_layout": "Układ przycisków (potwierdź/wstecz)",
+  "pair_bluetooth": "Sparuj urządzenie Bluetooth",
+  "pair_bluetooth_desc": "Włącz tryb parowania (Xbox: przycisk parowania; DualSense: Create+PS; Pro Controller: przycisk sync), potem wybierz go tutaj.",
+  "detected_devices": "Wykryte urządzenia",
+  "no_device_detected": "Nie wykryto gamepada — podłącz przez USB lub sparuj przez Bluetooth i naciśnij przycisk.",
+  "button_test": "Test przycisków",
+  "press_any_button": "Naciśnij przycisk lub porusz drążkiem…",
+  "test_vibration": "Test wibracji",
+  "keyboard_mouse_desc": "Klawiatury i myszy USB/Bluetooth wszędzie; pisz, aby szukać, kółko przewija, klik otwiera.",
+  "input_hint": "Gamepad: A potwierdź, B wstecz, X opcje, Y szukaj, LB/RB karty, LT/RT strony."
 }

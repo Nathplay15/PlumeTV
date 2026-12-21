@@ -96,5 +96,21 @@
   "popular_in_country": "Beliebt in deinem Land ({country})",
   "all_countries": "Alle Länder",
   "country": "Land",
-  "store_country_hint": "G drücken, um den Länderfilter zu wechseln. Jede App bleibt aus jedem Land herunterladbar; manche Dienste beschränken die Wiedergabe selbst nach Land."
+  "store_country_hint": "G drücken, um den Länderfilter zu wechseln. Jede App bleibt aus jedem Land herunterladbar; manche Dienste beschränken die Wiedergabe selbst nach Land.",
+  "controllers": "Controller & Geräte",
+  "controllers_desc": "Gamepads, Tastatur, Maus, Bluetooth-Kopplung",
+  "gamepad": "Gamepad-Navigation",
+  "vibration": "Vibration",
+  "mouse_pointer": "Mauszeiger",
+  "stick_deadzone": "Stick-Totzone",
+  "button_layout": "Tastenbelegung (OK/Zurück)",
+  "pair_bluetooth": "Bluetooth-Gerät koppeln",
+  "pair_bluetooth_desc": "Gamepad in Kopplungsmodus setzen (Xbox: Kopplungstaste; DualSense: Create+PS; Pro Controller: Sync-Taste), dann hier auswählen.",
+  "detected_devices": "Erkannte Geräte",
+  "no_device_detected": "Kein Gamepad erkannt — per USB anschließen oder Bluetooth koppeln, dann Taste drücken.",
+  "button_test": "Tastentest",
+  "press_any_button": "Taste drücken oder Stick bewegen…",
+  "test_vibration": "Vibration testen",
+  "keyboard_mouse_desc": "USB/Bluetooth-Tastaturen und -Mäuse überall; Tippen sucht, Rad scrollt, Klick öffnet.",
+  "input_hint": "Gamepad: A OK, B zurück, X Optionen, Y Suche, LB/RB Tabs, LT/RT Seiten."
 }

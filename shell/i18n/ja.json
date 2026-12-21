@@ -96,5 +96,21 @@
   "popular_in_country": "あなたの国で人気 ({country})",
   "all_countries": "すべての国",
   "country": "国",
-  "store_country_hint": "Gキーで国のフィルターを変更。すべてのアプリはどの国からでもダウンロードできます。一部のサービスは再生を国ごとに制限します。"
+  "store_country_hint": "Gキーで国のフィルターを変更。すべてのアプリはどの国からでもダウンロードできます。一部のサービスは再生を国ごとに制限します。",
+  "controllers": "コントローラーとデバイス",
+  "controllers_desc": "ゲームパッド、キーボード、マウス、Bluetoothペアリング",
+  "gamepad": "ゲームパッド操作",
+  "vibration": "振動",
+  "mouse_pointer": "マウスポインター",
+  "stick_deadzone": "スティックのデッドゾーン",
+  "button_layout": "ボタン配置（決定/戻る）",
+  "pair_bluetooth": "Bluetoothデバイスをペアリング",
+  "pair_bluetooth_desc": "ペアリングモードにしてください（Xbox：ペアリングボタン、DualSense：Create+PS、Proコントローラー：シンクボタン）。",
+  "detected_devices": "検出されたデバイス",
+  "no_device_detected": "ゲームパッドが検出されません。USB接続またはBluetoothペアリング後、ボタンを押してください。",
+  "button_test": "ボタンテスト",
+  "press_any_button": "ボタンを押すかスティックを動かしてください…",
+  "test_vibration": "振動テスト",
+  "keyboard_mouse_desc": "USB/Bluetoothキーボードとマウスがどこでも使えます。入力で検索、ホイールでスクロール、クリックで開く。",
+  "input_hint": "ゲームパッド：A決定、B戻る、Xオプション、Y検索、LB/RBタブ、LT/RTページ。"
 }

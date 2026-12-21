@@ -96,5 +96,21 @@
   "popular_in_country": "Populair in jouw land ({country})",
   "all_countries": "Alle landen",
   "country": "Land",
-  "store_country_hint": "Druk op G om het landfilter te wijzigen. Elke app blijft uit elk land downloadbaar; sommige diensten beperken zelf het afspelen per land."
+  "store_country_hint": "Druk op G om het landfilter te wijzigen. Elke app blijft uit elk land downloadbaar; sommige diensten beperken zelf het afspelen per land.",
+  "controllers": "Controllers en apparaten",
+  "controllers_desc": "Gamepads, toetsenbord, muis, Bluetooth-koppeling",
+  "gamepad": "Navigatie met gamepad",
+  "vibration": "Trilling",
+  "mouse_pointer": "Muisaanwijzer",
+  "stick_deadzone": "Stick-dode zone",
+  "button_layout": "Knopindeling (bevestigen/terug)",
+  "pair_bluetooth": "Bluetooth-apparaat koppelen",
+  "pair_bluetooth_desc": "Zet de gamepad in koppelmodus (Xbox: koppelknop; DualSense: Create+PS; Pro Controller: sync-knop) en selecteer hem hier.",
+  "detected_devices": "Gedetecteerde apparaten",
+  "no_device_detected": "Geen gamepad gedetecteerd — sluit er een aan via USB of koppel via Bluetooth en druk op een knop.",
+  "button_test": "Knoppentest",
+  "press_any_button": "Druk op een knop of beweeg een stick…",
+  "test_vibration": "Trilling testen",
+  "keyboard_mouse_desc": "USB/Bluetooth-toetsenborden en -muizen overal; typ om te zoeken, wiel scrollt, klik opent.",
+  "input_hint": "Gamepad: A bevestigen, B terug, X opties, Y zoeken, LB/RB tabbladen, LT/RT pagina's."
 }

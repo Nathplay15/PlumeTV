@@ -96,5 +96,21 @@
   "popular_in_country": "Ülkenizde popüler ({country})",
   "all_countries": "Tüm ülkeler",
   "country": "Ülke",
-  "store_country_hint": "Ülke filtresini değiştirmek için G'ye basın. Her uygulama her ülkeden indirilebilir; bazı hizmetler oynatmayı kendileri ülkeye göre kısıtlar."
+  "store_country_hint": "Ülke filtresini değiştirmek için G'ye basın. Her uygulama her ülkeden indirilebilir; bazı hizmetler oynatmayı kendileri ülkeye göre kısıtlar.",
+  "controllers": "Kumandalar ve cihazlar",
+  "controllers_desc": "Oyun kumandaları, klavye, fare, Bluetooth eşleştirme",
+  "gamepad": "Kumanda ile gezinme",
+  "vibration": "Titreşim",
+  "mouse_pointer": "Fare imleci",
+  "stick_deadzone": "Çubuk ölü bölgesi",
+  "button_layout": "Düğme düzeni (onayla/geri)",
+  "pair_bluetooth": "Bluetooth cihazı eşleştir",
+  "pair_bluetooth_desc": "Kumandayı eşleştirme moduna alın (Xbox: eşleştirme düğmesi; DualSense: Create+PS; Pro Controller: sync düğmesi), sonra buradan seçin.",
+  "detected_devices": "Algılanan cihazlar",
+  "no_device_detected": "Kumanda algılanmadı — USB ile bağlayın veya Bluetooth ile eşleştirip bir düğmeye basın.",
+  "button_test": "Düğme testi",
+  "press_any_button": "Bir düğmeye basın veya çubuğu oynatın…",
+  "test_vibration": "Titreşimi test et",
+  "keyboard_mouse_desc": "USB/Bluetooth klavye ve fareler her yerde; yazarak arayın, tekerlek kaydırır, tıklama açar.",
+  "input_hint": "Kumanda: A onayla, B geri, X seçenekler, Y ara, LB/RB sekmeler, LT/RT sayfalar."
 }
