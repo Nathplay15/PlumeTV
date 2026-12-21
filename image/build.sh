@@ -134,13 +134,23 @@ if [ "$MODE" = "direct" ]; then
   # its Dockerfile installs (fdisk, udev for udevadm, ca-certificates)
   # and bmap-tools (optional .bmap output). The qemu package is
   # detected separately below: its name changed across releases.
+  # Required host packages. Every name is pre-checked against the
+  # apt indexes after "apt-get update" (see below): a renamed or
+  # dropped package must fail loudly by name in the CI log, not as
+  # a bare apt exit code 100. bmap-tools is optional (only produces
+  # .bmap files) and is handled separately.
   HOST_PACKAGES="coreutils quilt parted binfmt-support
     debootstrap zerofree zip dosfstools e2fsprogs libcap2-bin grep
     rsync xz-utils file git curl bc gpg pigz xxd arch-test kmod
-    bmap-tools fdisk udev ca-certificates util-linux mount"
+    fdisk udev ca-certificates util-linux mount"
   if [ "${CI:-}" = "true" ] || [ "${PLUMETV_INSTALL_HOST_DEPS:-}" = "1" ]; then
     echo "Installing pi-gen host dependencies…"
-    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    # Full apt output, traced: CI run 50846948258 failed here with
+    # exit code 100 and no visible apt output (-qq), so the faulty
+    # package could not be identified from the log.
+    set -x
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update
+    set +x
     # qemu user-mode emulation, package layout by release:
     #   - Recent Debian/Ubuntu (qemu >= 10): qemu-user-static was
     #     removed and is only a virtual package provided by
@@ -175,9 +185,47 @@ if [ "$MODE" = "direct" ]; then
       exit 1
     fi
     echo "qemu user-mode package: ${QEMU_PACKAGE}"
+    # Pre-check every package before installing: name any package
+    # with no installation candidate (renamed/removed in this
+    # Ubuntu release, or a missing apt component) instead of
+    # letting apt-get install die with an unexplained exit 100.
+    MISSING_PACKAGES=""
     # shellcheck disable=SC2086 # package list is intentionally split
+    for package in $HOST_PACKAGES "$QEMU_PACKAGE"; do
+      candidate_version="$(apt-cache policy "$package" 2>/dev/null \
+        | awk '/Candidate:/ {print $2; exit}')"
+      echo "  ${package}: candidate ${candidate_version:-none}"
+      if [ -z "$candidate_version" ] \
+          || [ "$candidate_version" = "(none)" ]; then
+        MISSING_PACKAGES="${MISSING_PACKAGES} ${package}"
+      fi
+    done
+    if [ -n "$MISSING_PACKAGES" ]; then
+      echo "ERROR: no installation candidate for:${MISSING_PACKAGES}" >&2
+      echo "The package was renamed/removed in this release or" >&2
+      echo "its apt component (main/universe) is not enabled." >&2
+      echo "Enabled apt sources:" >&2
+      grep -rh '^deb ' /etc/apt/sources.list \
+        /etc/apt/sources.list.d/ 2>/dev/null >&2 || true
+      exit 1
+    fi
+    # bmap-tools only adds optional .bmap output; skip it with a
+    # warning where the release no longer ships it.
+    OPTIONAL_PACKAGES=""
+    bmap_candidate="$(apt-cache policy bmap-tools 2>/dev/null \
+      | awk '/Candidate:/ {print $2; exit}')"
+    if [ -n "$bmap_candidate" ] && [ "$bmap_candidate" != "(none)" ]; then
+      OPTIONAL_PACKAGES="bmap-tools"
+    else
+      echo "WARNING: bmap-tools has no candidate; skipping it" >&2
+      echo "(only optional .bmap output is lost)." >&2
+    fi
+    set -x
+    # shellcheck disable=SC2086 # package lists are intentionally split
     $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y \
-      --no-install-recommends $HOST_PACKAGES "$QEMU_PACKAGE"
+      --no-install-recommends $HOST_PACKAGES "$QEMU_PACKAGE" \
+      $OPTIONAL_PACKAGES
+    set +x
   fi
 
   # pi-gen's depends check hashes "qemu-arm". Bridge that name to
