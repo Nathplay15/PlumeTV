@@ -112,5 +112,10 @@
   "press_any_button": "Pulsa un botón o mueve un stick…",
   "test_vibration": "Probar vibración",
   "keyboard_mouse_desc": "Teclados y ratones USB/Bluetooth en todas partes; escribe para buscar, rueda para desplazar, clic para abrir.",
-  "input_hint": "Mando: A aceptar, B atrás, X opciones, Y buscar, LB/RB pestañas, LT/RT páginas."
+  "input_hint": "Mando: A aceptar, B atrás, X opciones, Y buscar, LB/RB pestañas, LT/RT páginas.",
+  "phone_notifications": "Notificaciones del teléfono",
+  "notifications_dnd": "No molestar (notificaciones)",
+  "guest_mode": "Modo invitado",
+  "guest_session": "Duración de sesión de invitado",
+  "offline_quota": "Cuota de descargas sin conexión"
 }

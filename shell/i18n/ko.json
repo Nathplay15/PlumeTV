@@ -112,5 +112,10 @@
   "press_any_button": "버튼을 누르거나 스틱을 움직이세요…",
   "test_vibration": "진동 테스트",
   "keyboard_mouse_desc": "USB/블루투스 키보드와 마우스를 어디서나 사용; 입력으로 검색, 휠 스크롤, 클릭 열기.",
-  "input_hint": "게임패드: A 확인, B 뒤로, X 옵션, Y 검색, LB/RB 탭, LT/RT 페이지."
+  "input_hint": "게임패드: A 확인, B 뒤로, X 옵션, Y 검색, LB/RB 탭, LT/RT 페이지.",
+  "phone_notifications": "휴대폰 알림",
+  "notifications_dnd": "방해 금지(알림)",
+  "guest_mode": "게스트 모드",
+  "guest_session": "게스트 세션 길이",
+  "offline_quota": "오프라인 다운로드 할당량"
 }

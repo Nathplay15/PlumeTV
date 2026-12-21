@@ -1,0 +1,32 @@
+{
+  "id": "plumetv-sync",
+  "name": "PlumeTV Sync",
+  "description": "Synchronize profiles, settings, favorites and continue-watching between several PlumeTV boxes on your home network or via a shared NAS folder. No cloud account: last-writer-wins merge, everything stays at home.",
+  "icon": "🔄",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-plumetv-sync"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 400,
+  "category": "system",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

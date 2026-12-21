@@ -1,0 +1,31 @@
+{
+  "id": "screen-mirror",
+  "name": "Screen Mirror (Miracast)",
+  "description": "Mirror a PC or Android phone screen to the TV over Miracast (Wi-Fi Direct). Needs a Wi-Fi Direct capable Pi, so Pi 3 and up; latency suits presentations and photos more than gaming.",
+  "icon": "🪞",
+  "type": "native",
+  "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-screen-mirror"
+  },
+  "permissions": [
+    "cast",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 800,
+  "category": "media",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

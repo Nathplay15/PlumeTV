@@ -112,5 +112,10 @@
   "press_any_button": "Naciśnij przycisk lub porusz drążkiem…",
   "test_vibration": "Test wibracji",
   "keyboard_mouse_desc": "Klawiatury i myszy USB/Bluetooth wszędzie; pisz, aby szukać, kółko przewija, klik otwiera.",
-  "input_hint": "Gamepad: A potwierdź, B wstecz, X opcje, Y szukaj, LB/RB karty, LT/RT strony."
+  "input_hint": "Gamepad: A potwierdź, B wstecz, X opcje, Y szukaj, LB/RB karty, LT/RT strony.",
+  "phone_notifications": "Powiadomienia z telefonu",
+  "notifications_dnd": "Nie przeszkadzać (powiadomienia)",
+  "guest_mode": "Tryb gościa",
+  "guest_session": "Czas sesji gościa",
+  "offline_quota": "Limit pobrań offline"
 }

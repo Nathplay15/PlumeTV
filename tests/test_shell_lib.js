@@ -194,4 +194,86 @@ check("controller identification by vendor id and name", () => {
   assert.equal(s.buttonLayout, "standard");
 });
 
+check("offline download queue and quota eviction", () => {
+  let q = [];
+  q = L.downloadQueueStep(q, { type: "add",
+    item: { id: "a", sizeBytes: 100, addedAt: 1 } });
+  q = L.downloadQueueStep(q, { type: "add",
+    item: { id: "a", sizeBytes: 100, addedAt: 1 } }); // dedupe
+  q = L.downloadQueueStep(q, { type: "add",
+    item: { id: "b", sizeBytes: 100, addedAt: 2 } });
+  q = L.downloadQueueStep(q, { type: "start", id: "a" });
+  q = L.downloadQueueStep(q, { type: "done", id: "a" });
+  q = L.downloadQueueStep(q, { type: "done", id: "b" });
+  assert.equal(q.length, 2);
+  q[0].watched = true;
+  // Over quota: only the watched download is evicted.
+  assert.deepEqual(L.offlineEvictions(q, 150), ["a"]);
+  assert.deepEqual(L.offlineEvictions(q, 500), []);
+  q = L.downloadQueueStep(q, { type: "remove", id: "b" });
+  assert.equal(q.length, 1);
+});
+
+check("multi-TV sync merge is last-writer-wins", () => {
+  const merged = L.mergeSyncEntries(
+    [{ key: "theme", value: "ocean", updatedAt: 10, deviceId: "tv1" },
+     { key: "volume", value: 40, updatedAt: 5, deviceId: "tv1" }],
+    [{ key: "theme", value: "mono", updatedAt: 12, deviceId: "tv2" },
+     { key: "volume", value: null, updatedAt: 9, deviceId: "tv2",
+       deleted: true }]);
+  assert.deepEqual(merged, [
+    { key: "theme", value: "mono", updatedAt: 12, deviceId: "tv2" }]);
+});
+
+check("guest session expiry, timers, notifications DND", () => {
+  const g = L.makeGuestSession(1000, 60);
+  assert.equal(L.guestExpired(g, 1000 + 59 * 60000), false);
+  assert.equal(L.guestExpired(g, 1000 + 61 * 60000), true);
+  const t = L.makeTimer("Pasta", 10, 0);
+  assert.equal(L.timerRemainingSec(t, 60000), 540);
+  assert.equal(L.dueTimers([t], 10 * 60000).length, 1);
+  assert.equal(L.dueTimers([t], 0).length, 0);
+  const on = { phoneNotifications: true, notificationsDnd: "night" };
+  assert.equal(L.shouldShowNotification(on, {}, 12), true);
+  assert.equal(L.shouldShowNotification(on, {}, 23), false);
+  assert.equal(L.shouldShowNotification(on, { priority: "urgent" }, 23), true);
+  assert.equal(L.shouldShowNotification(
+    { phoneNotifications: false, notificationsDnd: "off" }, {}, 12), false);
+});
+
+check("NAS discovery parsing and local voice commands", () => {
+  assert.equal(L.classifyNasService("_smb._tcp"), "smb");
+  assert.equal(L.classifyNasService("_nfs._tcp"), "nfs");
+  assert.equal(L.classifyNasService("_http._tcp"), null);
+  assert.deepEqual(L.parseShareUrl("smb://nas.local/films"),
+    { protocol: "smb", host: "nas.local", path: "/films" });
+  assert.equal(L.parseShareUrl("https://example.com"), null);
+  assert.deepEqual(L.parseVoiceCommand("ouvre Jellyfin"),
+    { intent: "open", target: "jellyfin" });
+  assert.deepEqual(L.parseVoiceCommand("search dune"),
+    { intent: "search", query: "dune" });
+  assert.deepEqual(L.parseVoiceCommand("minuteur 12 minutes"),
+    { intent: "timer", minutes: 12 });
+  assert.deepEqual(L.parseVoiceCommand("volume plus"),
+    { intent: "volume", delta: 5 });
+  assert.equal(L.parseVoiceCommand("blabla").intent, "unknown");
+});
+
+check("OTA rollback decision and honest cast support", () => {
+  assert.deepEqual(
+    L.otaBootDecision({ slot: "b", bootAttempts: 1, healthOk: true }),
+    { action: "keep", slot: "b", markGood: true });
+  assert.equal(L.otaBootDecision(
+    { slot: "b", bootAttempts: 2, healthOk: false }).action, "retry");
+  assert.deepEqual(L.otaBootDecision(
+    { slot: "b", bootAttempts: 3, healthOk: false }),
+    { action: "rollback", slot: "a", markGood: false });
+  assert.equal(L.castSupport("zero").dlna, true);
+  assert.equal(L.castSupport("zero").miracast, false);
+  assert.equal(L.castSupport("pi5").miracast, true);
+  assert.equal(L.castSupport("pi5").googleCastOfficial, false);
+  assert.equal(L.castSupport("pi3").googleCastExperimental, true);
+  assert.equal(L.castSupport("zero").googleCastExperimental, false);
+});
+
 console.log(`\n${passed} shell-lib tests passed.`);

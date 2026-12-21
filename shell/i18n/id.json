@@ -112,5 +112,10 @@
   "press_any_button": "Tekan tombol atau gerakkan stik…",
   "test_vibration": "Tes getaran",
   "keyboard_mouse_desc": "Keyboard dan mouse USB/Bluetooth di mana saja; ketik untuk mencari, roda menggulir, klik membuka.",
-  "input_hint": "Gamepad: A konfirmasi, B kembali, X opsi, Y cari, LB/RB tab, LT/RT halaman."
+  "input_hint": "Gamepad: A konfirmasi, B kembali, X opsi, Y cari, LB/RB tab, LT/RT halaman.",
+  "phone_notifications": "Notifikasi ponsel",
+  "notifications_dnd": "Jangan ganggu (notifikasi)",
+  "guest_mode": "Mode tamu",
+  "guest_session": "Durasi sesi tamu",
+  "offline_quota": "Kuota unduhan offline"
 }

@@ -366,6 +366,12 @@ function renderProfiles() {
   grid.appendChild(tile(
     { id: "add-profile", name: t("add_profile"), icon: "➕", description: "" },
     null, addProfile));
+  /* Guest mode: temporary profile, auto-erased at session expiry;
+     guest history/favorites never touch the real profiles. */
+  grid.appendChild(tile(
+    { id: "guest", name: t("guest_mode"), icon: "👋",
+      description: `${settings.guestSessionMin} min` },
+    null, startGuestSession));
 }
 
 function selectProfile(p) {
@@ -378,6 +384,22 @@ function activate(p) {
   store.set("activeProfile", activeProfileId);
   render();
   show("home");
+}
+
+let guestSession = null;
+function startGuestSession() {
+  guestSession = L.makeGuestSession(Date.now(), settings.guestSessionMin);
+  const guest = L.makeProfile(t("guest_mode"), { id: "guest" });
+  profiles = [...profiles.filter((p) => p.id !== "guest"), guest];
+  activate(guest);
+  setTimeout(() => {
+    if (guestSession && L.guestExpired(guestSession, Date.now())) {
+      guestSession = null; // history/favorites erased with the session
+      profiles = profiles.filter((p) => p.id !== "guest");
+      if (activeProfileId === "guest") activate(profiles[0]);
+      render();
+    }
+  }, settings.guestSessionMin * 60000);
 }
 
 function addProfile() {
@@ -518,6 +540,13 @@ function controlsFor(category) {
       { key: "sleepTimerMin", label: t("sleep_timer"), type: "cycle", options: [0, 15, 30, 60, 90, 120], unit: " min",
         onChange: armSleepTimer },
       { key: "remoteServer", label: t("phone_remote"), type: "toggle" },
+      { key: "phoneNotifications", label: t("phone_notifications"), type: "toggle" },
+      { key: "notificationsDnd", label: t("notifications_dnd"), type: "cycle",
+        options: ["off", "night", "always"] },
+      { key: "offlineQuotaGb", label: t("offline_quota"), type: "range",
+        min: 1, max: 128, step: 1, unit: " GB" },
+      { key: "guestSessionMin", label: t("guest_session"), type: "cycle",
+        options: [30, 60, 120, 240, 480], unit: " min" },
       { key: "castReceiver", label: t("cast_receiver"), type: "toggle" },
       { key: "timeFormat", label: t("time_format"), type: "cycle", options: ["24h", "12h"] },
       { key: "_backup", label: t("backup_settings"), type: "action", run: exportSettings },

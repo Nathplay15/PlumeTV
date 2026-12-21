@@ -112,5 +112,10 @@
   "press_any_button": "按任意键或推动摇杆…",
   "test_vibration": "测试震动",
   "keyboard_mouse_desc": "USB/蓝牙键盘鼠标随处可用；打字搜索，滚轮滚动，点击打开。",
-  "input_hint": "手柄：A 确认，B 返回，X 选项，Y 搜索，LB/RB 标签，LT/RT 翻页。"
+  "input_hint": "手柄：A 确认，B 返回，X 选项，Y 搜索，LB/RB 标签，LT/RT 翻页。",
+  "phone_notifications": "手机通知",
+  "notifications_dnd": "勿扰（通知）",
+  "guest_mode": "访客模式",
+  "guest_session": "访客会话时长",
+  "offline_quota": "离线下载配额"
 }

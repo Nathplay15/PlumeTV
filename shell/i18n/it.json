@@ -112,5 +112,10 @@
   "press_any_button": "Premi un pulsante o muovi uno stick…",
   "test_vibration": "Prova vibrazione",
   "keyboard_mouse_desc": "Tastiere e mouse USB/Bluetooth ovunque; digita per cercare, rotella per scorrere, clic per aprire.",
-  "input_hint": "Gamepad: A conferma, B indietro, X opzioni, Y cerca, LB/RB schede, LT/RT pagine."
+  "input_hint": "Gamepad: A conferma, B indietro, X opzioni, Y cerca, LB/RB schede, LT/RT pagine.",
+  "phone_notifications": "Notifiche del telefono",
+  "notifications_dnd": "Non disturbare (notifiche)",
+  "guest_mode": "Modalità ospite",
+  "guest_session": "Durata sessione ospite",
+  "offline_quota": "Quota download offline"
 }

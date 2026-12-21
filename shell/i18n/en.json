@@ -112,5 +112,10 @@
   "press_any_button": "Press any button or move a stick…",
   "test_vibration": "Test vibration",
   "keyboard_mouse_desc": "USB/Bluetooth keyboards and mice work everywhere; type to search, wheel scrolls, click opens.",
-  "input_hint": "Gamepad: A confirm, B back, X options, Y search, LB/RB tabs, LT/RT pages."
+  "input_hint": "Gamepad: A confirm, B back, X options, Y search, LB/RB tabs, LT/RT pages.",
+  "phone_notifications": "Phone notifications",
+  "notifications_dnd": "Notifications do-not-disturb",
+  "guest_mode": "Guest mode",
+  "guest_session": "Guest session length",
+  "offline_quota": "Offline downloads quota"
 }

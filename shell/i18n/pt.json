@@ -112,5 +112,10 @@
   "press_any_button": "Prima um botão ou mova um stick…",
   "test_vibration": "Testar vibração",
   "keyboard_mouse_desc": "Teclados e ratos USB/Bluetooth em todo o lado; escreva para pesquisar, roda para deslocar, clique para abrir.",
-  "input_hint": "Gamepad: A confirmar, B voltar, X opções, Y pesquisar, LB/RB separadores, LT/RT páginas."
+  "input_hint": "Gamepad: A confirmar, B voltar, X opções, Y pesquisar, LB/RB separadores, LT/RT páginas.",
+  "phone_notifications": "Notificações do telemóvel",
+  "notifications_dnd": "Não incomodar (notificações)",
+  "guest_mode": "Modo convidado",
+  "guest_session": "Duração da sessão de convidado",
+  "offline_quota": "Quota de downloads offline"
 }

@@ -112,5 +112,10 @@
   "press_any_button": "Tryk på en knap eller bevæg en stick…",
   "test_vibration": "Test vibration",
   "keyboard_mouse_desc": "USB/Bluetooth-tastaturer og mus overalt; skriv for at søge, hjul ruller, klik åbner.",
-  "input_hint": "Gamepad: A bekræft, B tilbage, X muligheder, Y søg, LB/RB faner, LT/RT sider."
+  "input_hint": "Gamepad: A bekræft, B tilbage, X muligheder, Y søg, LB/RB faner, LT/RT sider.",
+  "phone_notifications": "Telefonnotifikationer",
+  "notifications_dnd": "Forstyr ikke (notifikationer)",
+  "guest_mode": "Gæstetilstand",
+  "guest_session": "Gæstesessionens længde",
+  "offline_quota": "Kvot for offline-downloads"
 }

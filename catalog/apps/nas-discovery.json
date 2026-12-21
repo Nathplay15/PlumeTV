@@ -1,0 +1,33 @@
+{
+  "id": "nas-discovery",
+  "name": "NAS Discovery (SMB/NFS)",
+  "description": "Find NAS and shared folders on your network automatically (SMB and NFS via mDNS), test the connection, and add them as media sources for Jellyfin, USB Files and Photo Frame. Credentials stay on the device.",
+  "icon": "🗄️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-nas-discovery"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 500,
+  "category": "utilities",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

@@ -34,6 +34,9 @@ const DEFAULT_SETTINGS = {
   gamepad: true, vibration: true, mousePointer: true,
   stickDeadzone: 35, // percent
   buttonLayout: "standard", // standard | swap-ab (Nintendo-style)
+  // Optional extras (downloadable apps, docs/downloadable-apps.md)
+  phoneNotifications: true, notificationsDnd: "off", // off | night | always
+  offlineQuotaGb: 8, guestSessionMin: 120,
   // Launcher personalization
   theme: "midnight", wallpaper: "gradient", wallpaperUrl: "", tileSize: "medium",
   showClock: true, showWeather: true,
@@ -60,6 +63,11 @@ function mergeSettings(saved) {
   out.stickDeadzone = clamp(out.stickDeadzone, 5, 80);
   if (!["standard", "swap-ab"].includes(out.buttonLayout)) {
     out.buttonLayout = "standard";
+  }
+  out.offlineQuotaGb = clamp(out.offlineQuotaGb, 1, 512);
+  out.guestSessionMin = clamp(out.guestSessionMin, 15, 1440);
+  if (!["off", "night", "always"].includes(out.notificationsDnd)) {
+    out.notificationsDnd = "off";
   }
   if (out.country !== "auto" && !/^[A-Z]{2}$/.test(out.country)) {
     out.country = "auto";
@@ -530,6 +538,178 @@ const CONTROLLER_SUPPORT = {
                  note: "Arcade sticks, hitboxes and generic HID pads; D-pad + buttons" },
 };
 
+/* ---- Optional extras: downloadable apps, lean launcher ----
+   Pure logic for the catalog apps in apps/ (offline downloads,
+   multi-TV sync, guest mode, timers, phone notifications, NAS
+   discovery, local voice commands, OTA rollback, cast receivers).
+   Backends are roadmap where hardware/services are involved; see
+   docs/downloadable-apps.md for the honest split. */
+
+/* Offline downloads (Jellyfin etc.): queue + quota eviction.
+   Items: {id, title, sizeBytes, state, watched, addedAt}. */
+function downloadQueueStep(queue, event) {
+  // event: {type:"add",item} | {type:"start"|"done"|"fail"|"remove",id}
+  let list = [...queue];
+  if (event.type === "add") {
+    if (!list.some((i) => i.id === event.item.id)) {
+      list.push({ state: "queued", watched: false, ...event.item });
+    }
+  } else if (event.type === "remove") {
+    list = list.filter((i) => i.id !== event.id);
+  } else {
+    const next = { start: "downloading", done: "done", fail: "failed" }[event.type];
+    list = list.map((i) => (i.id === event.id ? { ...i, state: next } : i));
+  }
+  return list;
+}
+
+function offlineEvictions(queue, quotaBytes) {
+  // Over quota: evict watched downloads first, oldest first; never
+  // evict unwatched or in-progress items automatically.
+  let total = queue.filter((i) => i.state === "done")
+    .reduce((sum, i) => sum + (i.sizeBytes || 0), 0);
+  const evict = [];
+  const candidates = queue
+    .filter((i) => i.state === "done" && i.watched)
+    .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+  for (const item of candidates) {
+    if (total <= quotaBytes) break;
+    evict.push(item.id);
+    total -= item.sizeBytes || 0;
+  }
+  return evict;
+}
+
+/* Multi-PlumeTV sync: last-writer-wins per key over the LAN or a
+   shared folder/NAS. Entries: {key, value, updatedAt, deviceId,
+   deleted?}. No cloud account; the transport is roadmap. */
+function mergeSyncEntries(local, remote) {
+  const byKey = new Map();
+  for (const entry of [...(local || []), ...(remote || [])]) {
+    const cur = byKey.get(entry.key);
+    if (!cur || entry.updatedAt > cur.updatedAt ||
+        (entry.updatedAt === cur.updatedAt &&
+         String(entry.deviceId) > String(cur.deviceId))) {
+      byKey.set(entry.key, entry);
+    }
+  }
+  return [...byKey.values()]
+    .filter((e) => !e.deleted)
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/* Guest mode: temporary profile, auto-erased at expiry. Guest data
+   lives only in the session object; nothing is persisted. */
+function makeGuestSession(nowMs, ttlMin = 120) {
+  return { id: "guest", startedAt: nowMs,
+           expiresAt: nowMs + clamp(ttlMin, 15, 1440) * 60000,
+           history: [], favorites: [] };
+}
+
+function guestExpired(session, nowMs) {
+  return !session || nowMs >= session.expiresAt;
+}
+
+/* Kitchen timers & reminders. */
+function makeTimer(label, minutes, nowMs) {
+  return { id: `timer-${nowMs}`, label: String(label || "Timer"),
+           endsAt: nowMs + Math.max(0, minutes) * 60000, done: false };
+}
+
+function dueTimers(timers, nowMs) {
+  return (timers || []).filter((t) => !t.done && nowMs >= t.endsAt);
+}
+
+function timerRemainingSec(timer, nowMs) {
+  return Math.max(0, Math.ceil((timer.endsAt - nowMs) / 1000));
+}
+
+/* Phone notifications in the corner: user-toggleable, with a
+   do-not-disturb window. Priority "urgent" always shows. */
+function shouldShowNotification(settings, notif, hour) {
+  if (!settings.phoneNotifications) return false;
+  if (notif && notif.priority === "urgent") return true;
+  if (settings.notificationsDnd === "always") return false;
+  if (settings.notificationsDnd === "night" &&
+      (hour >= 22 || hour < 7)) return false;
+  return true;
+}
+
+/* NAS discovery: classify mDNS service types and parse share URLs
+   found on the LAN (SMB/NFS). Discovery itself (avahi) is image
+   work; parsing/classification is pure and tested. */
+function classifyNasService(serviceType) {
+  const s = String(serviceType || "").toLowerCase();
+  if (s.includes("_smb._tcp") || s.includes("_microsoft-ds")) return "smb";
+  if (s.includes("_nfs._tcp")) return "nfs";
+  if (s.includes("_afpovertcp")) return "afp";
+  if (s.includes("_webdav")) return "webdav";
+  return null;
+}
+
+function parseShareUrl(url) {
+  const m = String(url || "").match(
+    /^(smb|nfs|afp|webdavs?):\/\/([^/]+)(\/.*)?$/i);
+  if (!m) return null;
+  return { protocol: m[1].toLowerCase().replace("webdavs", "webdav"),
+           host: m[2], path: m[3] || "/" };
+}
+
+/* Local voice assistant: a small on-device command grammar (no
+   cloud). Speech recognition (whisper.cpp tiny / Vosk, Pi 4/5 for
+   real-time) feeds text here; intent parsing is pure. EN + FR. */
+function parseVoiceCommand(text) {
+  const s = normalizeText(text).trim();
+  const rules = [
+    [/^(open|ouvre|launch|lance)\s+(.+)$/, (m) => ({ intent: "open", target: m[2] })],
+    [/^(search|cherche|recherche)\s+(.+)$/, (m) => ({ intent: "search", query: m[2] })],
+    [/^(play|lis|joue|mets)\s+(.+)$/, (m) => ({ intent: "play", target: m[2] })],
+    [/volume\s+(up|down|plus|moins|monte|baisse)/,
+      (m) => ({ intent: "volume", delta: /up|plus|monte/.test(m[1]) ? 5 : -5 })],
+    [/(timer|minuteur|rappel).*?(\d+)\s*(min|minute)/,
+      (m) => ({ intent: "timer", minutes: Number(m[2]) })],
+    [/^(pause|stop|arrete|arrête)$/, () => ({ intent: "pause" })],
+    [/^(home|accueil|menu)$/, () => ({ intent: "home" })],
+    [/^(back|retour)$/, () => ({ intent: "back" })],
+  ];
+  for (const [re, make] of rules) {
+    const m = s.match(re);
+    if (m) return make(m);
+  }
+  return { intent: "unknown", text: s };
+}
+
+/* Repair mode / OTA A-B rollback: after an update, the new slot
+   must prove health (shell up, network optional) within a few
+   boots, otherwise the bootloader returns to the previous slot.
+   Decision logic only; A/B partitions + bootloader are image work. */
+function otaBootDecision({ slot, bootAttempts, healthOk, maxAttempts = 3 }) {
+  if (healthOk) return { action: "keep", slot, markGood: true };
+  if (bootAttempts >= maxAttempts) {
+    return { action: "rollback", slot: slot === "a" ? "b" : "a",
+             markGood: false };
+  }
+  return { action: "retry", slot, markGood: false };
+}
+
+/* Cast receivers, honestly: DLNA and AirPlay have solid open-source
+   receivers; Miracast needs Wi-Fi Direct (Pi 3+); an official
+   Google Cast (Chromecast) receiver is impossible — proprietary
+   protocol, Google certification and device keys — so the catalog
+   app is an experimental unofficial receiver (shanocast-style)
+   with variable per-app compatibility and no DRM playback. */
+function castSupport(model) {
+  const full = model === "pi4" || model === "pi5";
+  return {
+    dlna: true,                       // gmediarender/upmpdcli, all models
+    airplayAudio: true,              // shairport-sync, all models
+    airplayVideo: full,              // UxPlay, full profile only
+    miracast: model !== "zero" && model !== "zero2", // Wi-Fi Direct sink
+    googleCastOfficial: false,       // never: certification + keys
+    googleCastExperimental: model === "pi3" || full,
+  };
+}
+
 const PlumeLib = {
   EQ_BANDS, EQ_PRESETS, DEFAULT_SETTINGS, mergeSettings, clamp,
   normalizeEq, applyEqPreset, eqBackendConfig,
@@ -542,6 +722,10 @@ const PlumeLib = {
   filterStoreApps, catalogCountries, detectCountry, resolveCountry,
   GAMEPAD_BUTTON_ACTIONS, gamepadAction, axesToDirection,
   keyboardAction, identifyController, CONTROLLER_SUPPORT,
+  downloadQueueStep, offlineEvictions, mergeSyncEntries,
+  makeGuestSession, guestExpired, makeTimer, dueTimers,
+  timerRemainingSec, shouldShowNotification, classifyNasService,
+  parseShareUrl, parseVoiceCommand, otaBootDecision, castSupport,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;

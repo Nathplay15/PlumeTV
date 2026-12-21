@@ -112,5 +112,10 @@
   "press_any_button": "Tryck på en knapp eller rör en spak…",
   "test_vibration": "Testa vibration",
   "keyboard_mouse_desc": "USB/Bluetooth-tangentbord och möss överallt; skriv för att söka, hjulet rullar, klick öppnar.",
-  "input_hint": "Handkontroll: A bekräfta, B tillbaka, X alternativ, Y sök, LB/RB flikar, LT/RT sidor."
+  "input_hint": "Handkontroll: A bekräfta, B tillbaka, X alternativ, Y sök, LB/RB flikar, LT/RT sidor.",
+  "phone_notifications": "Telefonaviseringar",
+  "notifications_dnd": "Stör ej (aviseringar)",
+  "guest_mode": "Gästläge",
+  "guest_session": "Gästsessionens längd",
+  "offline_quota": "Kvot för offline-nedladdningar"
 }

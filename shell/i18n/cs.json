@@ -112,5 +112,10 @@
   "press_any_button": "Stiskněte tlačítko nebo pohněte páčkou…",
   "test_vibration": "Otestovat vibrace",
   "keyboard_mouse_desc": "Klávesnice a myši USB/Bluetooth všude; psaním hledejte, kolečko posouvá, klik otevírá.",
-  "input_hint": "Gamepad: A potvrdit, B zpět, X možnosti, Y hledat, LB/RB karty, LT/RT stránky."
+  "input_hint": "Gamepad: A potvrdit, B zpět, X možnosti, Y hledat, LB/RB karty, LT/RT stránky.",
+  "phone_notifications": "Oznámení z telefonu",
+  "notifications_dnd": "Nerušit (oznámení)",
+  "guest_mode": "Režim hosta",
+  "guest_session": "Délka relace hosta",
+  "offline_quota": "Kvóta offline stažení"
 }

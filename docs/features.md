@@ -58,7 +58,7 @@ image backends behind some settings are listed separately.
   those add-ons are unofficial and fragile, SD only, and there is
   no official open-source Netflix app. See
   [store.md](store.md#lightweight-runtime-for-proprietary-web-apps).
-- **Catalog**: **251 apps** in 11 categories (media, music, games,
+- **Catalog**: **261 apps** in 11 categories (media, music, games,
   web, utilities, home, photos, reading, communication, education,
   system), filterable by category (C key) and country (G key) in the
   store, each with license, official source, permissions, estimated
@@ -84,9 +84,26 @@ image backends behind some settings are listed separately.
 - **Recording backend**: capture the selected stream with ffmpeg to
   USB/NAS storage, EPG-driven timers, disk-space guard. Scheduling UI
   and storage format already exist.
-- **Cast receiver**: DLNA renderer (gmediarender/upmpdcli) on both
+- **Cast receivers**: DLNA renderer (gmediarender/upmpdcli) on both
   profiles; AirPlay via shairport-sync (audio) and UxPlay (video,
-  full profile only — too heavy for Pi Zero). Toggle exists.
+  full profile only — too heavy for Pi Zero); Miracast sink as the
+  Screen Mirror app (Pi 3+). **Google Cast**: an official Chromecast
+  receiver is impossible (proprietary protocol, Google certification
+  and device keys), so the catalog carries an explicitly
+  *experimental* unofficial receiver app (shanocast-style, Pi 3/4/5)
+  with variable sender compatibility and no DRM playback — never
+  promised as a real Chromecast. DLNA/AirPlay/Miracast are the solid
+  paths. Toggle exists.
+- **Downloadable extras** (prototypes + tested logic, backends
+  roadmap): offline Jellyfin downloads with quota eviction,
+  multi-PlumeTV sync (last-writer-wins, LAN/NAS, no cloud), local
+  voice assistant (openWakeWord + whisper.cpp/Vosk + deterministic
+  intents + Piper; Pi Zero push-to-talk only — see
+  [voice-assistant.md](voice-assistant.md)), SMB/NFS NAS discovery,
+  auto-erasing guest mode, phone notifications with DND, kitchen
+  timers/reminders, Miracast screen mirror, experimental cast
+  receiver, repair mode with OTA A/B rollback decision logic. See
+  [downloadable-apps.md](downloadable-apps.md).
 - **Bluetooth pairing backend**: BlueZ scan/agent wiring behind the
   guided pairing UI (headphones/gamepads/keyboards/mice); audio
   routing through PipeWire (full) / ALSA (light). Toggle and UI

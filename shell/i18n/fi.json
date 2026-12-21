@@ -112,5 +112,10 @@
   "press_any_button": "Paina painiketta tai liikuta tattia…",
   "test_vibration": "Testaa värinä",
   "keyboard_mouse_desc": "USB/Bluetooth-näppäimistöt ja hiiret kaikkialla; kirjoita hakeaksesi, rulla vierittää, klikkaus avaa.",
-  "input_hint": "Ohjain: A vahvista, B takaisin, X asetukset, Y haku, LB/RB välilehdet, LT/RT sivut."
+  "input_hint": "Ohjain: A vahvista, B takaisin, X asetukset, Y haku, LB/RB välilehdet, LT/RT sivut.",
+  "phone_notifications": "Puhelimen ilmoitukset",
+  "notifications_dnd": "Älä häiritse (ilmoitukset)",
+  "guest_mode": "Vierastila",
+  "guest_session": "Vierasistunnon kesto",
+  "offline_quota": "Offline-latausten kiintiö"
 }

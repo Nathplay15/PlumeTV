@@ -112,5 +112,10 @@
   "press_any_button": "Bir düğmeye basın veya çubuğu oynatın…",
   "test_vibration": "Titreşimi test et",
   "keyboard_mouse_desc": "USB/Bluetooth klavye ve fareler her yerde; yazarak arayın, tekerlek kaydırır, tıklama açar.",
-  "input_hint": "Kumanda: A onayla, B geri, X seçenekler, Y ara, LB/RB sekmeler, LT/RT sayfalar."
+  "input_hint": "Kumanda: A onayla, B geri, X seçenekler, Y ara, LB/RB sekmeler, LT/RT sayfalar.",
+  "phone_notifications": "Telefon bildirimleri",
+  "notifications_dnd": "Rahatsız etme (bildirimler)",
+  "guest_mode": "Misafir modu",
+  "guest_session": "Misafir oturumu süresi",
+  "offline_quota": "Çevrimdışı indirme kotası"
 }

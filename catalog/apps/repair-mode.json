@@ -1,0 +1,32 @@
+{
+  "id": "repair-mode",
+  "name": "Repair Mode & OTA Rollback",
+  "description": "After an OTA update the new system must prove it boots healthy; if it fails repeatedly, PlumeTV automatically returns to the previous version. This app shows slot health, boot attempts and lets you roll back manually.",
+  "icon": "🛠️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-repair-mode"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 300,
+  "category": "system",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

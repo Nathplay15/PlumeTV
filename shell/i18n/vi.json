@@ -112,5 +112,10 @@
   "press_any_button": "Nhấn một nút hoặc gạt cần…",
   "test_vibration": "Kiểm tra rung",
   "keyboard_mouse_desc": "Bàn phím và chuột USB/Bluetooth mọi nơi; gõ để tìm, lăn để cuộn, nhấp để mở.",
-  "input_hint": "Tay cầm: A xác nhận, B quay lại, X tùy chọn, Y tìm kiếm, LB/RB thẻ, LT/RT trang."
+  "input_hint": "Tay cầm: A xác nhận, B quay lại, X tùy chọn, Y tìm kiếm, LB/RB thẻ, LT/RT trang.",
+  "phone_notifications": "Thông báo điện thoại",
+  "notifications_dnd": "Không làm phiền (thông báo)",
+  "guest_mode": "Chế độ khách",
+  "guest_session": "Thời lượng phiên khách",
+  "offline_quota": "Hạn mức tải ngoại tuyến"
 }

@@ -20,7 +20,7 @@
       matching), sound with 5-band equalizer, network, accessibility,
       system (ambient, night mode, sleep timer, backup export)
 - [x] Phone remote server with key allow-list
-- [x] App catalog: schema, 251 manifests in 11 categories, license +
+- [x] App catalog: schema, 261 manifests in 11 categories, license +
       official source + size + countries/languages per app, validation
       (web apps blocked on the light profile, Pi Zero size budget,
       Widevine note required on proprietary video web apps), generated
@@ -43,12 +43,19 @@
 4. **Complete first-boot wizard** — language, Wi-Fi, timezone, profile.
 5. **Working store** — real installs, permission isolation, signing,
    per-app cache/permissions screens.
-6. **Cast receiver** — DLNA both profiles, AirPlay (UxPlay full only).
+6. **Cast receivers** — DLNA both profiles, AirPlay (UxPlay full
+   only), Miracast sink (Pi 3+); experimental unofficial Google
+   Cast-style receiver measured per sender app (never an official
+   Chromecast, no DRM).
 7. **Bluetooth pairing backend** — BlueZ scan/agent behind the
    guided UI; xpadneo/xone DKMS on the full profile; press-to-bind
    remapping screen. Hardware validation of the pad matrix.
 8. **Wallpaper online search** — Openverse/Wikimedia, capped cache.
-9. **OTA updates** — signed, A/B rollback, system and apps.
+9. **OTA updates + repair mode** — signed, A/B rollback with
+   boot-health checks and automatic return to the previous slot,
+   system and apps. Extras backends: offline-download transfers,
+   sync transport, voice stack (openWakeWord/whisper/Vosk/Piper),
+   NAS discovery (Avahi), phone-notification companion.
 10. **Settings import**, VPN client backends, voice search.
 11. **More languages** — community translations, per-app localization.
 12. **Optional Android layer (Waydroid, Pi 4/5 only)** — heavy system

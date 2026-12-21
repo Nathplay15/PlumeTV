@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Ten more downloadable apps** (catalog 251 → 261), launcher still
+  lean: Offline Downloads (Jellyfin, quota eviction), PlumeTV Sync
+  (profiles/settings between TVs, LAN/NAS, no cloud), local Voice
+  Assistant (openWakeWord + whisper.cpp/Vosk + deterministic intents
+  on the launcher API + Piper TTS; Pi Zero push-to-talk only, Pi 5
+  optional small local LLM — docs/voice-assistant.md), NAS Discovery
+  (SMB/NFS), auto-erasing Guest Mode (also in the profile screen),
+  Phone Notifications with do-not-disturb, Kitchen Timer &
+  Reminders, Screen Mirror (Miracast, Pi 3+), Cast Receiver
+  (experimental — explicitly not a Chromecast: official Google Cast
+  needs Google certification/keys; unofficial receiver, variable
+  compatibility, no DRM), Repair Mode with OTA rollback logic.
+  Prototypes in apps/, pure logic unit-tested in shell/lib.js,
+  settings for notifications/DND/offline quota/guest length,
+  interface strings extended to 119 keys in all 25 languages.
+
 - **Gamepads, keyboard, mouse**: widest-possible controller support
   — Xbox 360 (wired/dongle), Xbox One/Series (USB/Bluetooth/dongle),
   DualShock 4, DualSense, Nintendo Pro Controller and Joy-Con,

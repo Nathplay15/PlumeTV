@@ -112,5 +112,10 @@
   "press_any_button": "Druk op een knop of beweeg een stick…",
   "test_vibration": "Trilling testen",
   "keyboard_mouse_desc": "USB/Bluetooth-toetsenborden en -muizen overal; typ om te zoeken, wiel scrollt, klik opent.",
-  "input_hint": "Gamepad: A bevestigen, B terug, X opties, Y zoeken, LB/RB tabbladen, LT/RT pagina's."
+  "input_hint": "Gamepad: A bevestigen, B terug, X opties, Y zoeken, LB/RB tabbladen, LT/RT pagina's.",
+  "phone_notifications": "Telefoonmeldingen",
+  "notifications_dnd": "Niet storen (meldingen)",
+  "guest_mode": "Gastmodus",
+  "guest_session": "Duur gastsessie",
+  "offline_quota": "Quotum offline downloads"
 }

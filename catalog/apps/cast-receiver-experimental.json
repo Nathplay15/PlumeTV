@@ -1,0 +1,31 @@
+{
+  "id": "cast-receiver-experimental",
+  "name": "Cast Receiver (experimental)",
+  "description": "EXPERIMENTAL, unofficial Google Cast-style receiver (shanocast-style open-source work). This is NOT a Chromecast: an official Google Cast receiver is impossible without Google certification and device keys. Compatibility varies by sender app, and DRM-protected playback (Netflix, Disney+…) does not work. For reliable casting use DLNA, AirPlay or Miracast.",
+  "icon": "📡",
+  "type": "native",
+  "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-cast-receiver-experimental"
+  },
+  "permissions": [
+    "cast",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 700,
+  "category": "media",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

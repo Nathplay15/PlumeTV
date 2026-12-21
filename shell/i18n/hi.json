@@ -112,5 +112,10 @@
   "press_any_button": "कोई बटन दबाएँ या स्टिक हिलाएँ…",
   "test_vibration": "कंपन टेस्ट",
   "keyboard_mouse_desc": "USB/ब्लूटूथ कीबोर्ड और माउस हर जगह; टाइप करके खोजें, व्हील स्क्रॉल, क्लिक खोलें।",
-  "input_hint": "गेमपैड: A पुष्टि, B वापस, X विकल्प, Y खोज, LB/RB टैब, LT/RT पेज।"
+  "input_hint": "गेमपैड: A पुष्टि, B वापस, X विकल्प, Y खोज, LB/RB टैब, LT/RT पेज।",
+  "phone_notifications": "फ़ोन सूचनाएँ",
+  "notifications_dnd": "परेशान न करें (सूचनाएँ)",
+  "guest_mode": "अतिथि मोड",
+  "guest_session": "अतिथि सत्र अवधि",
+  "offline_quota": "ऑफ़लाइन डाउनलोड कोटा"
 }

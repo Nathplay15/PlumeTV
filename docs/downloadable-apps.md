@@ -7,7 +7,7 @@ are exactly that kind of feature — delightful for some households,
 dead weight for others, and none of them belongs in the core image
 that has to boot fast on a Pi Zero.
 
-## The five apps
+## The apps
 
 | App | Models | Permissions | Est. size | Prototype today | Roadmap |
 |---|---|---|---|---|---|
@@ -16,6 +16,16 @@ that has to boot fast on a Pi Zero.
 | [Whiteboard](../apps/whiteboard/README.md) | all | network | 300 KiB | TV drawing canvas | Phone-as-pen over LAN, snapshot save |
 | [Home Cameras](../apps/home-cameras/README.md) | all (1 stream on Zero, grid on Pi 4/5) | network | 500 KiB | Camera grid layout | RTSP/ONVIF config, hardware-decoded tiles |
 | [Photo Frame](../apps/photo-frame/README.md) | all | files, network | 300 KiB | Slideshow + clock | NAS/SMB/USB sources, schedule, weather |
+| [Offline Downloads](../apps/offline-downloads/README.md) | all | files, network | 600 KiB | Queue + quota demo | Jellyfin/Plex resumable downloads, storage picker |
+| [PlumeTV Sync](../apps/plumetv-sync/README.md) | all | network | 400 KiB | Last-writer-wins merge demo | LAN/NAS transport, pairing code, encryption |
+| [Voice Assistant (local)](../apps/voice-assistant/README.md) | all (Zero: push-to-talk) | microphone | 900 KiB | Command parser demo | openWakeWord + whisper.cpp/Vosk + intents + Piper, see [voice-assistant.md](voice-assistant.md) |
+| [NAS Discovery](../apps/nas-discovery/README.md) | all | network, files | 500 KiB | SMB/NFS share list demo | Avahi browsing, credential vault, automount, Wake-on-LAN |
+| [Guest Mode](../apps/guest-mode/README.md) | all | none | 200 KiB | Auto-erase session demo | Shell integration, per-app data isolation |
+| [Phone Notifications](../apps/phone-notifications/README.md) | all | network, bluetooth | 350 KiB | Corner toast + DND demo | Android companion, BLE/LAN transport, per-app filters |
+| [Kitchen Timer](../apps/kitchen-timer/README.md) | all | none | 200 KiB | Working multi-timer | Voice timers, recurring reminders, .ics import |
+| [Screen Mirror (Miracast)](../apps/screen-mirror/README.md) | Pi 3/4/5 | cast, network | 800 KiB | Receiver status screen | Wi-Fi Direct sink backend, PIN pairing |
+| [Cast Receiver (experimental)](../apps/cast-receiver-experimental/README.md) | Pi 3/4/5 | cast, network | 700 KiB | Status screen, limits up front | Unofficial shanocast-style receiver; NOT a Chromecast, no DRM |
+| [Repair Mode](../apps/repair-mode/README.md) | all | files | 300 KiB | Boot-health/rollback demo | A/B partitions, signed OTA, bootloader fallback |
 
 Prototypes live in [`apps/`](../apps/) — one tiny self-contained page
 per app (about 1 KiB each), remote-navigable, deliberately **outside**
@@ -33,7 +43,7 @@ Honest model notes:
 - No content is bundled: no songs, no ROMs, no camera credentials —
   users bring their own, stored locally.
 
-The same rule scales to the whole catalog: **251 apps** today
+The same rule scales to the whole catalog: **261 apps** today
 (PlumeTV's own plus integrated open-source projects such as Kodi,
 RetroArch, Moonlight, Chiaki, Navidrome, Home Assistant, Firefox,
 Syncthing, AdGuard Home, Immich and Kavita), each a manifest with

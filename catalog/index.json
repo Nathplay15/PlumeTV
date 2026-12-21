@@ -41,6 +41,29 @@
    ]
   },
   {
+   "id": "phone-notifications",
+   "name": "Phone Notifications",
+   "icon": "🔔",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "communication",
+   "size_kb": 350,
+   "license": "MIT",
+   "description": "See your phone notifications in a corner of the TV (calls, messages, apps you choose), with do-not-disturb hours and an instant off switch in Settings. Pairing is local; nothing goes through a cloud.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "gcompris",
    "name": "GCompris",
    "icon": "🧒",
@@ -940,6 +963,27 @@
    ],
    "languages": [
     "fr"
+   ]
+  },
+  {
+   "id": "cast-receiver-experimental",
+   "name": "Cast Receiver (experimental)",
+   "icon": "📡",
+   "type": "native",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 700,
+   "license": "MIT",
+   "description": "EXPERIMENTAL, unofficial Google Cast-style receiver (shanocast-style open-source work). This is NOT a Chromecast: an official Google Cast receiver is impossible without Google certification and device keys. Compatibility varies by sender app, and DRM-protected playback (Netflix, Disney+…) does not work. For reliable casting use DLNA, AirPlay or Miracast.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
    ]
   },
   {
@@ -2574,6 +2618,29 @@
    ]
   },
   {
+   "id": "offline-downloads",
+   "name": "Offline Downloads",
+   "icon": "⬇️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 600,
+   "license": "MIT",
+   "description": "Download films and episodes from your Jellyfin (or Plex) library to the SD card or USB drive and watch them offline. Quota with automatic eviction of watched downloads; downloads resume after interruptions.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "okko-web",
    "name": "Okko (web)",
    "icon": "📺",
@@ -3058,6 +3125,27 @@
    "description": "SBS On Demand official web app, full screen in the kiosk browser (AU). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
    "countries": [
     "AU"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "screen-mirror",
+   "name": "Screen Mirror (Miracast)",
+   "icon": "🪞",
+   "type": "native",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 800,
+   "license": "MIT",
+   "description": "Mirror a PC or Android phone screen to the TV over Miracast (Wi-Fi Direct). Needs a Wi-Fi Direct capable Pi, so Pi 3 and up; latency suits presentations and photos more than gaming.",
+   "countries": [
+    "*"
    ],
    "languages": [
     "en"
@@ -5099,6 +5187,29 @@
    ]
   },
   {
+   "id": "guest-mode",
+   "name": "Guest Mode",
+   "icon": "👋",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 200,
+   "license": "MIT",
+   "description": "A temporary guest profile for visitors: their own history and favorites, no access to your profiles or settings, everything auto-erased when the session expires (15 min to 24 h, your choice).",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "pi-hole",
    "name": "Pi-hole",
    "icon": "🕳️",
@@ -5114,6 +5225,52 @@
    "size_kb": 60000,
    "license": "EUPL-1.2",
    "description": "The classic network ad blocker. Turns the TV Pi into your home DNS filter.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "plumetv-sync",
+   "name": "PlumeTV Sync",
+   "icon": "🔄",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 400,
+   "license": "MIT",
+   "description": "Synchronize profiles, settings, favorites and continue-watching between several PlumeTV boxes on your home network or via a shared NAS folder. No cloud account: last-writer-wins merge, everything stays at home.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "repair-mode",
+   "name": "Repair Mode & OTA Rollback",
+   "icon": "🛠️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 300,
+   "license": "MIT",
+   "description": "After an OTA update the new system must prove it boots healthy; if it fails repeatedly, PlumeTV automatically returns to the previous version. This app shows slot health, boot attempts and lets you roll back manually.",
    "countries": [
     "*"
    ],
@@ -5251,6 +5408,29 @@
    ]
   },
   {
+   "id": "kitchen-timer",
+   "name": "Kitchen Timer & Reminders",
+   "icon": "⏲️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 200,
+   "license": "MIT",
+   "description": "Multiple named timers and reminders on the TV: pasta, oven, laundry, medication. Big readable countdown, sound + on-screen alert, works while you watch something else.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "liferea",
    "name": "Liferea RSS",
    "icon": "🗞️",
@@ -5265,6 +5445,29 @@
    "size_kb": 30000,
    "license": "GPL-2.0-or-later",
    "description": "Graphical RSS reader with folders and offline reading.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "nas-discovery",
+   "name": "NAS Discovery (SMB/NFS)",
+   "icon": "🗄️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 500,
+   "license": "MIT",
+   "description": "Find NAS and shared folders on your network automatically (SMB and NFS via mDNS), test the connection, and add them as media sources for Jellyfin, USB Files and Photo Frame. Credentials stay on the device.",
    "countries": [
     "*"
    ],
@@ -5356,6 +5559,29 @@
    "size_kb": 200,
    "license": "MIT",
    "description": "Browse and play videos, music and photos from USB drives.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
+   "id": "voice-assistant",
+   "name": "Voice Assistant (local)",
+   "icon": "🎙️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 900,
+   "license": "MIT",
+   "description": "100% local voice control, no cloud ever: openWakeWord wake word (quad-core models), whisper.cpp or Vosk offline recognition, a deterministic intent engine wired to the launcher API (installed apps, 251-app catalog, channels/EPG, settings, profiles, search) and Piper speech synthesis. Pi Zero is push-to-talk only with simple commands; Pi 3/Zero 2 use a small Vosk model; Pi 4 whisper tiny/base; Pi 5 whisper base/small plus an optional small local LLM for free phrasing. A reliable command assistant, not a conversational LLM. Speech models are separate optional downloads.",
    "countries": [
     "*"
    ],

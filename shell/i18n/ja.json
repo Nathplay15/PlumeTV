@@ -112,5 +112,10 @@
   "press_any_button": "ボタンを押すかスティックを動かしてください…",
   "test_vibration": "振動テスト",
   "keyboard_mouse_desc": "USB/Bluetoothキーボードとマウスがどこでも使えます。入力で検索、ホイールでスクロール、クリックで開く。",
-  "input_hint": "ゲームパッド：A決定、B戻る、Xオプション、Y検索、LB/RBタブ、LT/RTページ。"
+  "input_hint": "ゲームパッド：A決定、B戻る、Xオプション、Y検索、LB/RBタブ、LT/RTページ。",
+  "phone_notifications": "スマホ通知",
+  "notifications_dnd": "おやすみモード（通知）",
+  "guest_mode": "ゲストモード",
+  "guest_session": "ゲストセッション時間",
+  "offline_quota": "オフライン保存容量"
 }

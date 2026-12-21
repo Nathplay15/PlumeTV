@@ -112,5 +112,10 @@
   "press_any_button": "Appuyez sur un bouton ou bougez un stick…",
   "test_vibration": "Tester la vibration",
   "keyboard_mouse_desc": "Claviers et souris USB/Bluetooth partout ; tapez pour rechercher, molette pour défiler, clic pour ouvrir.",
-  "input_hint": "Manette : A valider, B retour, X options, Y recherche, LB/RB onglets, LT/RT pages."
+  "input_hint": "Manette : A valider, B retour, X options, Y recherche, LB/RB onglets, LT/RT pages.",
+  "phone_notifications": "Notifications du téléphone",
+  "notifications_dnd": "Ne pas déranger (notifications)",
+  "guest_mode": "Mode invité",
+  "guest_session": "Durée de session invité",
+  "offline_quota": "Quota de téléchargements hors ligne"
 }

@@ -112,5 +112,10 @@
   "press_any_button": "Taste drücken oder Stick bewegen…",
   "test_vibration": "Vibration testen",
   "keyboard_mouse_desc": "USB/Bluetooth-Tastaturen und -Mäuse überall; Tippen sucht, Rad scrollt, Klick öffnet.",
-  "input_hint": "Gamepad: A OK, B zurück, X Optionen, Y Suche, LB/RB Tabs, LT/RT Seiten."
+  "input_hint": "Gamepad: A OK, B zurück, X Optionen, Y Suche, LB/RB Tabs, LT/RT Seiten.",
+  "phone_notifications": "Handy-Benachrichtigungen",
+  "notifications_dnd": "Nicht stören (Benachrichtigungen)",
+  "guest_mode": "Gastmodus",
+  "guest_session": "Gastsitzungsdauer",
+  "offline_quota": "Kontingent für Offline-Downloads"
 }

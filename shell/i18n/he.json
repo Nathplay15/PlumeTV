@@ -112,5 +112,10 @@
   "press_any_button": "לחצו על כפתור או הזיזו סטיק…",
   "test_vibration": "בדיקת רטט",
   "keyboard_mouse_desc": "מקלדות ועכברי USB/Bluetooth בכל מקום; הקלידו לחיפוש, גלגלת לגלילה, לחיצה לפתיחה.",
-  "input_hint": "גיימפד: A אישור, B חזרה, X אפשרויות, Y חיפוש, LB/RB לשוניות, LT/RT עמודים."
+  "input_hint": "גיימפד: A אישור, B חזרה, X אפשרויות, Y חיפוש, LB/RB לשוניות, LT/RT עמודים.",
+  "phone_notifications": "התראות טלפון",
+  "notifications_dnd": "נא לא להפריע (התראות)",
+  "guest_mode": "מצב אורח",
+  "guest_session": "משך הפעלת אורח",
+  "offline_quota": "מכסת הורדות לא מקוונות"
 }

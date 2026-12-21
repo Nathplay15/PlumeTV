@@ -1,0 +1,33 @@
+{
+  "id": "offline-downloads",
+  "name": "Offline Downloads",
+  "description": "Download films and episodes from your Jellyfin (or Plex) library to the SD card or USB drive and watch them offline. Quota with automatic eviction of watched downloads; downloads resume after interruptions.",
+  "icon": "⬇️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-offline-downloads"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 600,
+  "category": "media",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}
