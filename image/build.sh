@@ -132,29 +132,67 @@ if [ "$MODE" = "direct" ]; then
 
   # Host dependencies from pi-gen's README/depends, plus the extras
   # its Dockerfile installs (fdisk, udev for udevadm, ca-certificates)
-  # and bmap-tools (optional .bmap output). qemu-user-static, not
-  # qemu-user-binfmt: on Ubuntu the qemu-user binaries are dynamically
-  # linked and would not run inside pi-gen's chroots; the static
-  # binary registered with binfmt-support's fix-binary flag does.
-  HOST_PACKAGES="coreutils quilt parted qemu-user-static binfmt-support
+  # and bmap-tools (optional .bmap output). The qemu package is
+  # detected separately below: its name changed across releases.
+  HOST_PACKAGES="coreutils quilt parted binfmt-support
     debootstrap zerofree zip dosfstools e2fsprogs libcap2-bin grep
     rsync xz-utils file git curl bc gpg pigz xxd arch-test kmod
     bmap-tools fdisk udev ca-certificates util-linux mount"
   if [ "${CI:-}" = "true" ] || [ "${PLUMETV_INSTALL_HOST_DEPS:-}" = "1" ]; then
     echo "Installing pi-gen host dependencies…"
-    # shellcheck disable=SC2086 # package list is intentionally split
     $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq
-    # shellcheck disable=SC2086
+    # qemu user-mode emulation, package layout by release:
+    #   - Recent Debian/Ubuntu (qemu >= 10): qemu-user-static was
+    #     removed and is only a virtual package provided by
+    #     qemu-user-binfmt ("has no installation candidate" in CI
+    #     run 50845872528). qemu-user ships the statically linked
+    #     emulators as plain "qemu-arm" (no -static suffix);
+    #     qemu-user-binfmt contains no binaries, only binfmt.d
+    #     registration links, and registers the interpreter with
+    #     the fix-binary (F) flag, which is what makes it work
+    #     inside pi-gen's chroots.
+    #   - Older releases: qemu-user-static is a real package
+    #     shipping "qemu-arm-static", registered via
+    #     binfmt-support/update-binfmts, also with fix-binary.
+    #   - Ubuntu HWE stack: qemu-user-binfmt-hwe is the same
+    #     registration package under the -hwe suffix.
+    # Pick the first candidate apt can actually install.
+    QEMU_PACKAGE=""
+    for candidate in qemu-user-binfmt qemu-user-static \
+        qemu-user-binfmt-hwe; do
+      candidate_version="$(apt-cache policy "$candidate" 2>/dev/null \
+        | awk '/Candidate:/ {print $2; exit}')"
+      if [ -n "$candidate_version" ] \
+          && [ "$candidate_version" != "(none)" ]; then
+        QEMU_PACKAGE="$candidate"
+        break
+      fi
+    done
+    if [ -z "$QEMU_PACKAGE" ]; then
+      echo "No installable qemu user-mode package found" >&2
+      echo "(tried qemu-user-binfmt, qemu-user-static," >&2
+      echo "qemu-user-binfmt-hwe)." >&2
+      exit 1
+    fi
+    echo "qemu user-mode package: ${QEMU_PACKAGE}"
+    # shellcheck disable=SC2086 # package list is intentionally split
     $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y \
-      --no-install-recommends $HOST_PACKAGES
+      --no-install-recommends $HOST_PACKAGES "$QEMU_PACKAGE"
   fi
 
-  # pi-gen's depends check hashes "qemu-arm"; qemu-user-static ships
-  # "qemu-arm-static". Bridge the name so the check sees the binary
-  # that actually serves the chroots.
-  if ! command -v qemu-arm >/dev/null 2>&1 \
-      && command -v qemu-arm-static >/dev/null 2>&1; then
-    $SUDO ln -sf "$(command -v qemu-arm-static)" /usr/local/bin/qemu-arm
+  # pi-gen's depends check hashes "qemu-arm". Bridge that name to
+  # whichever binary this release ships: qemu-arm-static (old
+  # qemu-user-static) or the binfmt interpreter wrapper
+  # /usr/libexec/qemu-binfmt/arm-binfmt-P (recent qemu-user, when
+  # qemu-arm itself is not on PATH).
+  if ! command -v qemu-arm >/dev/null 2>&1; then
+    if command -v qemu-arm-static >/dev/null 2>&1; then
+      $SUDO ln -sf "$(command -v qemu-arm-static)" \
+        /usr/local/bin/qemu-arm
+    elif [ -x /usr/libexec/qemu-binfmt/arm-binfmt-P ]; then
+      $SUDO ln -sf /usr/libexec/qemu-binfmt/arm-binfmt-P \
+        /usr/local/bin/qemu-arm
+    fi
   fi
 
   # debootstrap needs a script named after the release; older host
@@ -177,15 +215,35 @@ if [ "$MODE" = "direct" ]; then
         $SUDO mount -t binfmt_misc binfmt_misc \
           /proc/sys/fs/binfmt_misc 2>/dev/null || true
       fi
+      # Apply the packaged registration, whichever mechanism this
+      # release uses: update-binfmts (binfmt-support, old
+      # qemu-user-static) and/or systemd-binfmt reading
+      # /usr/lib/binfmt.d (recent qemu-user-binfmt; the binary also
+      # works standalone where systemd is not PID 1, as in CI).
       if command -v update-binfmts >/dev/null 2>&1; then
         $SUDO update-binfmts --enable qemu-arm 2>/dev/null || true
+        $SUDO update-binfmts --import qemu-arm 2>/dev/null || true
       fi
+      for systemd_binfmt in /usr/lib/systemd/systemd-binfmt \
+          /lib/systemd/systemd-binfmt; do
+        if [ -x "$systemd_binfmt" ]; then
+          $SUDO "$systemd_binfmt" 2>/dev/null || true
+          break
+        fi
+      done
+      # The registration must carry the fix-binary (F) flag: the
+      # kernel then holds the interpreter open from registration
+      # time, so armhf binaries run inside pi-gen's chroots where
+      # the interpreter path does not exist. arch-test in an empty
+      # chroot below is the proof; show the entry either way.
+      echo "binfmt_misc qemu-arm registration:"
+      cat /proc/sys/fs/binfmt_misc/qemu-arm 2>/dev/null || \
+        echo "(no qemu-arm entry)"
       ARCH_TEST_DIR="$(mktemp -d)"
       if ! $SUDO arch-test -c "$ARCH_TEST_DIR" armhf; then
         echo "armhf emulation does not work in a chroot." >&2
-        echo "binfmt_misc registration:" >&2
-        cat /proc/sys/fs/binfmt_misc/qemu-arm >&2 2>/dev/null || \
-          echo "(no qemu-arm entry)" >&2
+        echo "binfmt_misc entries:" >&2
+        ls /proc/sys/fs/binfmt_misc/ >&2 2>/dev/null || true
         $SUDO rm -rf "$ARCH_TEST_DIR"
         exit 1
       fi
