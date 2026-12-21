@@ -276,4 +276,45 @@ check("OTA rollback decision and honest cast support", () => {
   assert.equal(L.castSupport("zero").googleCastExperimental, false);
 });
 
+check("virtual keyboard layouts for all 25 languages", () => {
+  const langs = ["en","fr","es","de","it","pt","nl","pl","ru","uk","tr",
+    "ar","zh","ja","ko","hi","sv","da","fi","cs","el","he","id","vi","th"];
+  for (const lang of langs) {
+    assert.ok(L.keyboardLayoutFor(lang).length >= 3, lang);
+    assert.ok(L.keyboardRows(lang).join("").length >= 20, lang);
+  }
+  assert.match(L.keyboardLayoutFor("fr")[0], /^azerty/); // AZERTY
+  assert.match(L.keyboardLayoutFor("de")[0], /^qwertz/); // QWERTZ
+  assert.match(L.keyboardLayoutFor("ru").join(""), /й/); // Cyrillic
+  assert.match(L.keyboardLayoutFor("ar").join(""), /ض/); // Arabic
+  assert.match(L.keyboardLayoutFor("he").join(""), /ק/); // Hebrew
+  assert.match(L.keyboardLayoutFor("el").join(""), /α/); // Greek
+  assert.match(L.keyboardLayoutFor("ja").join(""), /あ/); // kana
+  assert.match(L.keyboardLayoutFor("ko").join(""), /ㅂ/); // hangul jamo
+  assert.match(L.keyboardLayoutFor("hi").join(""), /क/); // Devanagari
+  assert.match(L.keyboardLayoutFor("th").join(""), /ก|ฟ/); // Thai
+  assert.equal(L.keyboardRows("en", "symbols")[0], "1234567890");
+  assert.match(L.keyboardRows("en", "emoji").join(""), /😀/);
+  assert.deepEqual(L.longPressVariants("e"), ["è", "é", "ê", "ë"]);
+  assert.deepEqual(L.longPressVariants("q"), []);
+  assert.ok(L.pinyinCandidates("ni").includes("你"));
+  assert.deepEqual(L.pinyinCandidates(""), []);
+  assert.equal(L.nextKeyboardLang("fr", ["en", "fr", "de"]), "de");
+  assert.equal(L.nextKeyboardLang("de", ["en", "fr", "de"]), "en");
+});
+
+check("virtual keyboard text editing state", () => {
+  let s = { text: "", cursor: 0 };
+  s = L.applyTextKey(s, "b"); s = L.applyTextKey(s, "o");
+  s = L.applyTextKey(s, "n"); s = L.applyTextKey(s, "space");
+  s = L.applyTextKey(s, "🎬");
+  assert.equal(s.text, "bon 🎬");
+  s = L.applyTextKey(s, "left");
+  s = L.applyTextKey(s, "backspace"); // removes the space
+  assert.equal(s.text, "bon🎬");
+  s = L.applyTextKey(s, "home"); s = L.applyTextKey(s, "X");
+  assert.equal(s.text, "Xbon🎬");
+  assert.deepEqual(L.applyTextKey(s, "clear"), { text: "", cursor: 0 });
+});
+
 console.log(`\n${passed} shell-lib tests passed.`);

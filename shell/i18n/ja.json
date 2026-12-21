@@ -117,5 +117,11 @@
   "notifications_dnd": "おやすみモード（通知）",
   "guest_mode": "ゲストモード",
   "guest_session": "ゲストセッション時間",
-  "offline_quota": "オフライン保存容量"
+  "offline_quota": "オフライン保存容量",
+  "virtual_keyboard": "仮想キーボード",
+  "dictation": "音声入力",
+  "dictation_hint": "話してください — 認識はこのPi上でローカル実行され、クラウドには送信されません。",
+  "done": "完了",
+  "cancel": "キャンセル",
+  "wifi_password": "Wi-Fiパスワード"
 }

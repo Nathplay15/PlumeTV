@@ -117,5 +117,11 @@
   "notifications_dnd": "Nerušit (oznámení)",
   "guest_mode": "Režim hosta",
   "guest_session": "Délka relace hosta",
-  "offline_quota": "Kvóta offline stažení"
+  "offline_quota": "Kvóta offline stažení",
+  "virtual_keyboard": "Virtuální klávesnice",
+  "dictation": "Hlasové diktování",
+  "dictation_hint": "Mluvte — rozpoznávání běží lokálně na tomto Pi, nic nejde do cloudu.",
+  "done": "Hotovo",
+  "cancel": "Zrušit",
+  "wifi_password": "Heslo Wi-Fi"
 }

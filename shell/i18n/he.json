@@ -117,5 +117,11 @@
   "notifications_dnd": "נא לא להפריע (התראות)",
   "guest_mode": "מצב אורח",
   "guest_session": "משך הפעלת אורח",
-  "offline_quota": "מכסת הורדות לא מקוונות"
+  "offline_quota": "מכסת הורדות לא מקוונות",
+  "virtual_keyboard": "מקלדת וירטואלית",
+  "dictation": "הכתבה קולית",
+  "dictation_hint": "דברו עכשיו — הזיהוי רץ מקומית על ה-Pi הזה, שום דבר לא נשלח לענן.",
+  "done": "סיום",
+  "cancel": "ביטול",
+  "wifi_password": "סיסמת Wi-Fi"
 }

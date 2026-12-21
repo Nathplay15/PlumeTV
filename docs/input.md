@@ -117,3 +117,38 @@ the mapping before you rely on it in a game.
 - **Vibration** uses the Gamepad API actuator in the shell and SDL
   rumble in games, when the driver exposes it; generic HID pads
   usually have none.
+
+## Virtual keyboard (remote-first text entry)
+
+Most of the time there is no physical keyboard: the on-screen
+keyboard is the primary text entry for search, Wi-Fi passwords,
+PINs and web-app fields, navigable by remote, gamepad, keyboard
+and mouse alike.
+
+- **All 25 interface languages**, each with its own layout:
+  AZERTY (fr), QWERTZ (de, cs), QWERTY variants with national
+  characters (es, it, pt, pl, tr, sv, da, fi, vi…), Cyrillic
+  (ru, uk), Arabic (RTL), Hebrew (RTL), Greek, Devanagari (hi),
+  Thai (th), Japanese kana, Korean hangul jamo, Chinese pinyin.
+  Layouts are pure data in `shell/lib.js`, unit-tested for all
+  25 languages.
+- **Long-press accents** (hold a key: e → è é ê ë…), shift,
+  symbols row, emoji row, and **fast language switching** with
+  the 🌐 key — keyboard language is independent of the interface
+  language, like Fire TV.
+- **Microphone key** for dictation in the chosen keyboard
+  language, through the local voice stack (whisper.cpp/Vosk,
+  [voice-assistant.md](voice-assistant.md)): push-to-talk on
+  Pi Zero, wake word on quad-core models, never cloud.
+- **Phone typing**: the phone-remote page has a text field;
+  typed text lands in search or the open text entry
+  (`POST /api/text`, length-capped) — the fastest way to enter a
+  Wi-Fi password.
+- **Web apps** (Pi 4/5) get the same keyboard injected by the
+  shared kiosk engine when a field takes focus.
+
+CJK honesty: Chinese input is pinyin with a small built-in
+candidate table in the prototype — a full IME dictionary and
+Japanese kanji conversion / Korean jamo composition are
+downloadable data packs on the roadmap, not baked into the lean
+launcher. Kana and jamo insert directly today.

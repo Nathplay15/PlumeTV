@@ -4,7 +4,9 @@
 
 - [x] Remote/keyboard navigable TV interface (home rows, Live TV,
       search, store, settings, profiles)
-- [x] Multilingual interface: 25 languages, 114 keys, RTL, picker
+- [x] Multilingual interface: 25 languages, 125 keys, RTL, picker
+- [x] Virtual keyboard in all 25 languages (layouts, long-press
+  accents, emoji, language switching, dictation key, phone typing)
 - [x] Gamepad/keyboard/mouse navigation (Xbox, PlayStation, Nintendo,
   8BitDo, arcade/hitbox, generic HID), Controllers settings with
   pairing guide, button/vibration test, deadzone, A/B layout preset;

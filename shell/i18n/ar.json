@@ -117,5 +117,11 @@
   "notifications_dnd": "عدم الإزعاج (الإشعارات)",
   "guest_mode": "وضع الضيف",
   "guest_session": "مدة جلسة الضيف",
-  "offline_quota": "حصة التنزيلات دون اتصال"
+  "offline_quota": "حصة التنزيلات دون اتصال",
+  "virtual_keyboard": "لوحة مفاتيح افتراضية",
+  "dictation": "الإملاء الصوتي",
+  "dictation_hint": "تحدث الآن — التعرف يعمل محليًا على هذا الجهاز، لا شيء يذهب إلى السحابة.",
+  "done": "تم",
+  "cancel": "إلغاء",
+  "wifi_password": "كلمة مرور Wi-Fi"
 }

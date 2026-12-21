@@ -117,5 +117,11 @@
   "notifications_dnd": "방해 금지(알림)",
   "guest_mode": "게스트 모드",
   "guest_session": "게스트 세션 길이",
-  "offline_quota": "오프라인 다운로드 할당량"
+  "offline_quota": "오프라인 다운로드 할당량",
+  "virtual_keyboard": "가상 키보드",
+  "dictation": "음성 입력",
+  "dictation_hint": "말씀하세요 — 인식은 이 Pi에서 로컬로 실행되며 클라우드로 전송되지 않습니다.",
+  "done": "완료",
+  "cancel": "취소",
+  "wifi_password": "Wi-Fi 비밀번호"
 }

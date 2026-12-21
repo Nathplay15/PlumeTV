@@ -117,5 +117,11 @@
   "notifications_dnd": "Rahatsız etme (bildirimler)",
   "guest_mode": "Misafir modu",
   "guest_session": "Misafir oturumu süresi",
-  "offline_quota": "Çevrimdışı indirme kotası"
+  "offline_quota": "Çevrimdışı indirme kotası",
+  "virtual_keyboard": "Sanal klavye",
+  "dictation": "Sesli dikte",
+  "dictation_hint": "Şimdi konuşun — tanıma bu Pi'de yerel çalışır, buluta hiçbir şey gitmez.",
+  "done": "Bitti",
+  "cancel": "İptal",
+  "wifi_password": "Wi-Fi parolası"
 }

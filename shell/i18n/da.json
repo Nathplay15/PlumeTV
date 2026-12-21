@@ -117,5 +117,11 @@
   "notifications_dnd": "Forstyr ikke (notifikationer)",
   "guest_mode": "Gæstetilstand",
   "guest_session": "Gæstesessionens længde",
-  "offline_quota": "Kvot for offline-downloads"
+  "offline_quota": "Kvot for offline-downloads",
+  "virtual_keyboard": "Virtuelt tastatur",
+  "dictation": "Stemmediktering",
+  "dictation_hint": "Tal nu — genkendelsen kører lokalt på denne Pi, intet sendes til skyen.",
+  "done": "Færdig",
+  "cancel": "Annuller",
+  "wifi_password": "Wi-Fi-adgangskode"
 }

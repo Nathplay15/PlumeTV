@@ -117,5 +117,11 @@
   "notifications_dnd": "Notifications do-not-disturb",
   "guest_mode": "Guest mode",
   "guest_session": "Guest session length",
-  "offline_quota": "Offline downloads quota"
+  "offline_quota": "Offline downloads quota",
+  "virtual_keyboard": "Virtual keyboard",
+  "dictation": "Dictation",
+  "dictation_hint": "Speak now — recognition runs locally on this Pi, nothing is sent to a cloud.",
+  "done": "Done",
+  "cancel": "Cancel",
+  "wifi_password": "Wi-Fi password"
 }

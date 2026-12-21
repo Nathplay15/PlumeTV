@@ -15,8 +15,17 @@ image backends behind some settings are listed separately.
   (web apps hidden, optional app allow-list, max rating), PIN pad with
   hashed PIN, profile switcher in the header.
 - **Global search**: one search across IPTV channels, Jellyfin/Plex
-  library items and apps, accent-insensitive, on-screen multilingual
-  keyboard.
+  library items and apps, accent-insensitive, with the virtual
+  keyboard below.
+- **Virtual keyboard**: remote/gamepad-first text entry for search,
+  Wi-Fi, PINs and web apps in **all 25 interface languages** —
+  AZERTY/QWERTZ, Cyrillic, Arabic/Hebrew RTL, Greek, Devanagari,
+  Thai, kana, hangul jamo, pinyin with candidates — long-press
+  accents, symbols, emoji, fast language switching, microphone
+  dictation key (local whisper.cpp/Vosk, never cloud) and typing
+  from the phone remote. Layouts/logic unit-tested; full CJK IME
+  dictionaries are downloadable data packs (roadmap). See
+  [input.md](input.md).
 - **Continue watching / resume**, recent apps, favorites row.
 - **Ambient mode / screensaver**: idle clock + date, configurable
   delay, night mode (auto/on/off, dimmed warm filter), sleep timer.

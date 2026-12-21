@@ -73,3 +73,6 @@ body[data-theme="sunset"] .tile:focus, body[data-theme="sunset"] .tab:focus { bo
 body[data-theme="forest"] .tile:focus, body[data-theme="forest"] .tab:focus { border-color: #4ade80; }
 body[data-theme="mono"] .tile:focus, body[data-theme="mono"] .tab:focus { border-color: #e5e5e5; }
 body.no-pointer, body.no-pointer * { cursor: none !important; }
+.kb-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; max-width: 1100px; }
+.key.wide { min-width: 7rem; }
+.key.candidate { min-width: 4.5rem; font-size: 1.3rem; }

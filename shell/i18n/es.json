@@ -117,5 +117,11 @@
   "notifications_dnd": "No molestar (notificaciones)",
   "guest_mode": "Modo invitado",
   "guest_session": "Duración de sesión de invitado",
-  "offline_quota": "Cuota de descargas sin conexión"
+  "offline_quota": "Cuota de descargas sin conexión",
+  "virtual_keyboard": "Teclado virtual",
+  "dictation": "Dictado por voz",
+  "dictation_hint": "Habla ahora: el reconocimiento es local en este Pi, nada va a la nube.",
+  "done": "Listo",
+  "cancel": "Cancelar",
+  "wifi_password": "Contraseña Wi-Fi"
 }

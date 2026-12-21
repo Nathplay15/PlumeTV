@@ -117,5 +117,11 @@
   "notifications_dnd": "Ne pas déranger (notifications)",
   "guest_mode": "Mode invité",
   "guest_session": "Durée de session invité",
-  "offline_quota": "Quota de téléchargements hors ligne"
+  "offline_quota": "Quota de téléchargements hors ligne",
+  "virtual_keyboard": "Clavier virtuel",
+  "dictation": "Dictée vocale",
+  "dictation_hint": "Parlez — la reconnaissance tourne en local sur ce Pi, rien n'est envoyé dans un cloud.",
+  "done": "Terminé",
+  "cancel": "Annuler",
+  "wifi_password": "Mot de passe Wi-Fi"
 }

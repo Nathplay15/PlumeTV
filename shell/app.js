@@ -281,22 +281,179 @@ function scheduleRecording(channel) {
   store.set("recordings", recordings);
 }
 
+/* ---------- virtual keyboard (all 25 languages) ----------
+   Remote/gamepad-first text entry for search, Wi-Fi, PINs and web
+   apps: per-language layouts (AZERTY/QWERTZ, Cyrillic, Arabic RTL,
+   Hebrew, Greek, Devanagari, Thai, kana, hangul jamo, pinyin),
+   long-press accents, symbols/emoji rows, fast language switching
+   and a microphone key for local dictation (whisper.cpp/Vosk via
+   the voice-assistant stack — docs/voice-assistant.md). Text can
+   also arrive from the phone remote (/api/text). */
+let kbLang = null; // defaults to interface language
+let kbMode = "letters"; // letters | symbols | emoji
+let kbShift = false;
+
+function startDictation(onText, hintEl) {
+  if (hintEl) hintEl.textContent = `🎤 ${t("dictation")} — ${t("dictation_hint")}`;
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (Rec) {
+    const rec = new Rec();
+    rec.lang = kbLang || lang;
+    rec.onresult = (e) => onText(e.results[0][0].transcript);
+    rec.onerror = () => {};
+    try { rec.start(); } catch { /* already running */ }
+  }
+  /* On the image there is no browser speech service: the local
+     whisper.cpp/Vosk backend feeds the same onText callback.
+     Push-to-talk on Pi Zero, wake word on quad-core models. */
+}
+
+function renderKeyboard(host, state, onChange, opts = {}) {
+  if (!kbLang) kbLang = lang;
+  host.innerHTML = "";
+  host.dir = (kbLang === "ar" || kbLang === "he") ? "rtl" : "ltr";
+  const rerender = (focusSel) => {
+    renderKeyboard(host, state, onChange, opts);
+    if (focusSel) host.querySelector(focusSel)?.focus();
+  };
+  const apply = (key) => {
+    const next = L.applyTextKey(state, key);
+    state.text = next.text; state.cursor = next.cursor;
+    onChange(state);
+    rerender(`[data-key="${CSS.escape(String(key))}"]`);
+  };
+  /* Pinyin candidates for Chinese input. */
+  if (kbLang === "zh" && kbMode === "letters") {
+    const token = (state.text.slice(0, state.cursor).match(/[a-z]+$/) || [""])[0];
+    const cands = L.pinyinCandidates(token);
+    if (cands.length) {
+      const row = document.createElement("div");
+      row.className = "kb-row";
+      cands.forEach((hanzi) => {
+        const b = document.createElement("button");
+        b.className = "key tile candidate";
+        b.textContent = hanzi;
+        b.addEventListener("click", () => {
+          state.text = state.text.slice(0, state.cursor - token.length) +
+            hanzi + state.text.slice(state.cursor);
+          state.cursor += hanzi.length - token.length;
+          onChange(state); rerender(".key");
+        });
+        row.appendChild(b);
+      });
+      host.appendChild(row);
+    }
+  }
+  L.keyboardRows(kbLang, kbMode).forEach((rowText) => {
+    const row = document.createElement("div");
+    row.className = "kb-row";
+    [...rowText].forEach((ch) => {
+      const label = kbShift && kbMode === "letters" ? ch.toUpperCase() : ch;
+      const b = document.createElement("button");
+      b.className = "key tile";
+      b.dataset.key = label;
+      b.textContent = label;
+      let pressTimer = null, longPressed = false;
+      b.addEventListener("pointerdown", () => {
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+          const variants = L.longPressVariants(ch);
+          if (!variants.length) return;
+          longPressed = true;
+          host.innerHTML = "";
+          const vrow = document.createElement("div");
+          vrow.className = "kb-row";
+          variants.forEach((v) => {
+            const vb = document.createElement("button");
+            vb.className = "key tile";
+            vb.textContent = kbShift ? v.toUpperCase() : v;
+            vb.addEventListener("click", () =>
+              apply(kbShift ? v.toUpperCase() : v));
+            vrow.appendChild(vb);
+          });
+          const back = document.createElement("button");
+          back.className = "key tile wide";
+          back.textContent = "←";
+          back.addEventListener("click", () => rerender(".key"));
+          vrow.appendChild(back);
+          host.appendChild(vrow);
+          vrow.querySelector(".key")?.focus();
+        }, 500);
+      });
+      b.addEventListener("pointerup", () => clearTimeout(pressTimer));
+      b.addEventListener("click", () => { if (!longPressed) apply(label); });
+      row.appendChild(b);
+    });
+    host.appendChild(row);
+  });
+  const controls = document.createElement("div");
+  controls.className = "kb-row";
+  const ctl = (label, fn, wide) => {
+    const b = document.createElement("button");
+    b.className = `key tile${wide ? " wide" : ""}`;
+    b.textContent = label;
+    b.addEventListener("click", fn);
+    controls.appendChild(b);
+    return b;
+  };
+  ctl(`🌐 ${kbLang}`, () => {
+    kbLang = L.nextKeyboardLang(kbLang,
+      languages.length ? languages.map((l) => l.code) : null);
+    rerender(".key");
+  });
+  ctl("🎤", () => startDictation((text) => {
+    const next = L.applyTextKey(state, text);
+    state.text = next.text; state.cursor = next.cursor;
+    onChange(state); rerender(".key");
+  }, opts.hintEl));
+  ctl(kbShift ? "⇪" : "⇧", () => { kbShift = !kbShift; rerender(".key"); });
+  ctl(kbMode === "symbols" ? "ABC" : "123", () => {
+    kbMode = kbMode === "symbols" ? "letters" : "symbols"; rerender(".key");
+  });
+  ctl("😀", () => {
+    kbMode = kbMode === "emoji" ? "letters" : "emoji"; rerender(".key");
+  });
+  ctl("␣", () => apply("space"), true);
+  ctl("⌫", () => apply("backspace"));
+  if (opts.onDone) ctl(`✓ ${t("done")}`, () => opts.onDone(state.text), true);
+  if (opts.onCancel) ctl(`✕ ${t("cancel")}`, () => opts.onCancel(), true);
+  host.appendChild(controls);
+}
+
+/* Generic text entry (Wi-Fi password, names, web-app fields…). */
+let textEntryState = { text: "", cursor: 0 };
+function openTextEntry(title, initial, opts = {}) {
+  textEntryState = { text: initial || "", cursor: (initial || "").length };
+  document.getElementById("textEntryTitle").textContent = title;
+  const hint = document.getElementById("textEntryHint");
+  hint.textContent = t("virtual_keyboard");
+  const paint = () => {
+    document.getElementById("textEntryBox").textContent = opts.password
+      ? "●".repeat(textEntryState.text.length) : textEntryState.text;
+  };
+  paint();
+  renderKeyboard(document.getElementById("textEntryKeyboard"),
+    textEntryState, paint, {
+      hintEl: hint,
+      onDone: (text) => { show(previousView); opts.onDone?.(text); },
+      onCancel: () => show(previousView),
+    });
+  show("textentry");
+}
+
 function renderSearch() {
   document.getElementById("searchBox").textContent = searchQuery || t("search_hint");
-  const kb = document.getElementById("keyboard");
-  kb.innerHTML = "";
-  "abcdefghijklmnopqrstuvwxyz0123456789".split("").concat(["⌫", "␣"]).forEach((ch) => {
-    const b = document.createElement("button");
-    b.className = "key tile";
-    b.textContent = ch;
-    b.addEventListener("click", () => {
-      searchQuery = ch === "⌫" ? searchQuery.slice(0, -1)
-        : searchQuery + (ch === "␣" ? " " : ch);
-      renderSearch();
-      document.querySelector("#keyboard .key")?.focus();
-    });
-    kb.appendChild(b);
-  });
+  const state = { text: searchQuery, cursor: searchQuery.length };
+  renderKeyboard(document.getElementById("keyboard"), state, (s) => {
+    searchQuery = s.text;
+    document.getElementById("searchBox").textContent =
+      searchQuery || t("search_hint");
+    renderSearchResults();
+  }, { hintEl: document.querySelector("#view-search .hint") });
+  renderSearchResults();
+}
+
+function renderSearchResults() {
   const grid = document.getElementById("searchGrid");
   grid.innerHTML = "";
   const results = L.globalSearch(searchQuery, {
@@ -484,7 +641,11 @@ function controlsFor(category) {
       })),
     ];
     case "network": return [
-      { key: "_wifi", label: "Wi-Fi", type: "info", value: t("wifi_desc") },
+      { key: "_wifi", label: "Wi-Fi", type: "action",
+        run: () => openTextEntry(t("wifi_password"), "",
+          { password: true,
+            onDone: () => { document.getElementById("footer").textContent =
+              "Wi-Fi ✓"; } }) },
       { key: "_eth", label: "Ethernet", type: "info", value: t("ethernet_desc") },
       { key: "dns", label: "DNS", type: "cycle", options: ["auto", "1.1.1.1", "9.9.9.9", "custom"] },
       { key: "vpn", label: "VPN", type: "cycle", options: ["off", "wireguard", "openvpn"] },
@@ -985,6 +1146,31 @@ document.addEventListener("mouseover", (e) => {
   const el = e.target.closest?.(".tile, .control, .tab, #profileChip");
   if (el && !el.disabled && document.activeElement !== el) el.focus();
 });
+/* Phone remote: poll queued keys and typed text (tools/
+   remote_server.py). Typed text lands in search or the open text
+   entry — the fastest way to enter a Wi-Fi password. */
+setInterval(async () => {
+  if (!settings.remoteServer) return;
+  try {
+    const r = await fetch("/api/keys");
+    if (!r.ok) return;
+    const { keys = [], texts = [] } = await r.json();
+    keys.forEach((k) => handleAction(L.keyboardAction(k) ||
+      (k === "Home" ? "home" : null)));
+    texts.forEach((text) => {
+      if (currentView === "textentry") {
+        const next = L.applyTextKey(textEntryState, text);
+        textEntryState.text = next.text;
+        textEntryState.cursor = next.cursor;
+        document.getElementById("textEntryBox").textContent = textEntryState.text;
+      } else {
+        searchQuery += text;
+        if (currentView === "search") renderSearch();
+      }
+    });
+  } catch { /* remote server not running in the prototype */ }
+}, 700);
+
 document.addEventListener("wheel", (e) => {
   if (!settings.mousePointer) return;
   armIdle();

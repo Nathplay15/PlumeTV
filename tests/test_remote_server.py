@@ -44,6 +44,16 @@ def main():
         assert status == 400
         print("OK   non-allow-listed key rejected")
 
+        status, _ = request(base, "/api/text", {"text": "bonjour 🎬"})
+        assert status == 200
+        status, body = request(base, "/api/keys")
+        assert json.loads(body)["texts"] == ["bonjour 🎬"], body
+        print("OK   typed text queued for the TV keyboard")
+
+        status, _ = request(base, "/api/text", {"text": "x" * 501})
+        assert status == 400
+        print("OK   oversized text rejected")
+
         status, _ = request(base, "/nope")
         assert status == 404
         print("OK   unknown path 404")

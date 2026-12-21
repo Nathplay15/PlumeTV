@@ -117,5 +117,11 @@
   "notifications_dnd": "ห้ามรบกวน (การแจ้งเตือน)",
   "guest_mode": "โหมดแขก",
   "guest_session": "ระยะเวลาเซสชันแขก",
-  "offline_quota": "โควตาดาวน์โหลดออฟไลน์"
+  "offline_quota": "โควตาดาวน์โหลดออฟไลน์",
+  "virtual_keyboard": "แป้นพิมพ์เสมือน",
+  "dictation": "การป้อนด้วยเสียง",
+  "dictation_hint": "พูดได้เลย — การรู้จำทำงานในเครื่องนี้ ไม่ส่งไปคลาวด์",
+  "done": "เสร็จ",
+  "cancel": "ยกเลิก",
+  "wifi_password": "รหัสผ่าน Wi-Fi"
 }

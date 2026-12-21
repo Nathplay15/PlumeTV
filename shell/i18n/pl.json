@@ -117,5 +117,11 @@
   "notifications_dnd": "Nie przeszkadzać (powiadomienia)",
   "guest_mode": "Tryb gościa",
   "guest_session": "Czas sesji gościa",
-  "offline_quota": "Limit pobrań offline"
+  "offline_quota": "Limit pobrań offline",
+  "virtual_keyboard": "Klawiatura wirtualna",
+  "dictation": "Dyktowanie głosowe",
+  "dictation_hint": "Mów teraz — rozpoznawanie działa lokalnie na tym Pi, nic nie trafia do chmury.",
+  "done": "Gotowe",
+  "cancel": "Anuluj",
+  "wifi_password": "Hasło Wi-Fi"
 }

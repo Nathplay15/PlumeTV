@@ -117,5 +117,11 @@
   "notifications_dnd": "Älä häiritse (ilmoitukset)",
   "guest_mode": "Vierastila",
   "guest_session": "Vierasistunnon kesto",
-  "offline_quota": "Offline-latausten kiintiö"
+  "offline_quota": "Offline-latausten kiintiö",
+  "virtual_keyboard": "Virtuaalinäppäimistö",
+  "dictation": "Äänisanelu",
+  "dictation_hint": "Puhu nyt — tunnistus toimii paikallisesti tällä Pi:llä, mitään ei lähetä pilveen.",
+  "done": "Valmis",
+  "cancel": "Peruuta",
+  "wifi_password": "Wi-Fi-salasana"
 }

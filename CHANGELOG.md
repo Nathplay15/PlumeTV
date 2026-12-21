@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Virtual keyboard** for remote-first text entry (search, Wi-Fi
+  password, PINs, web apps) in all 25 interface languages:
+  AZERTY/QWERTZ/QWERTY variants, Cyrillic, Arabic and Hebrew RTL,
+  Greek, Devanagari, Thai, Japanese kana, Korean hangul jamo,
+  Chinese pinyin with candidates; long-press accents, shift,
+  symbols and emoji rows, fast 🌐 language switching, and a 🎤
+  dictation key backed by the local voice stack (whisper.cpp/Vosk,
+  never cloud). Typing from the phone remote (`/api/text`,
+  length-capped) lands in search or the open text entry. Layouts
+  and text-editing logic unit-tested; full CJK IME dictionaries are
+  downloadable data packs on the roadmap. Interface strings
+  extended to 125 keys in all 25 languages.
+
 - **Ten more downloadable apps** (catalog 251 → 261), launcher still
   lean: Offline Downloads (Jellyfin, quota eviction), PlumeTV Sync
   (profiles/settings between TVs, LAN/NAS, no cloud), local Voice

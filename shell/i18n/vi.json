@@ -117,5 +117,11 @@
   "notifications_dnd": "Không làm phiền (thông báo)",
   "guest_mode": "Chế độ khách",
   "guest_session": "Thời lượng phiên khách",
-  "offline_quota": "Hạn mức tải ngoại tuyến"
+  "offline_quota": "Hạn mức tải ngoại tuyến",
+  "virtual_keyboard": "Bàn phím ảo",
+  "dictation": "Đọc chính tả",
+  "dictation_hint": "Hãy nói — nhận dạng chạy cục bộ trên Pi này, không gửi lên đám mây.",
+  "done": "Xong",
+  "cancel": "Hủy",
+  "wifi_password": "Mật khẩu Wi-Fi"
 }

@@ -17,6 +17,8 @@ ALLOWED_KEYS = {
     "VolumeUp", "VolumeDown", "Mute", "PlayPause", "Home",
 }
 KEY_QUEUE: "queue.Queue[str]" = queue.Queue(maxsize=64)
+TEXT_QUEUE: "queue.Queue[str]" = queue.Queue(maxsize=16)
+MAX_TEXT = 500  # typed text from the phone (search, Wi-Fi password)
 
 PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,9 +35,17 @@ border:0;background:#232b4d;color:#fff}button:active{background:#3b4a7d}
 <button data-k="PlayPause">⏯</button></div>
 <div><button data-k="VolumeDown">Vol −</button><button data-k="Mute">Mute</button>
 <button data-k="VolumeUp">Vol +</button></div>
-<script>document.querySelectorAll('button').forEach(b=>b.onclick=()=>
+<div><input id=t type=text placeholder="Type here, send to TV"
+ style="font-size:1.2rem;padding:.8rem;border-radius:1rem;border:0;width:70%">
+<button id=send>Send text</button></div>
+<script>document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>
 fetch('/api/key',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({key:b.dataset.k})}));</script></body></html>"""
+body:JSON.stringify({key:b.dataset.k})}));
+document.getElementById('send').onclick=()=>{
+const v=document.getElementById('t').value;if(!v)return;
+fetch('/api/text',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({text:v})});document.getElementById('t').value='';};
+</script></body></html>"""
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -54,14 +64,30 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             self._send(200, PAGE, "text/html; charset=utf-8")
         elif self.path == "/api/keys":
-            keys = []
+            keys, texts = [], []
             while not KEY_QUEUE.empty():
                 keys.append(KEY_QUEUE.get_nowait())
-            self._send(200, json.dumps({"keys": keys}))
+            while not TEXT_QUEUE.empty():
+                texts.append(TEXT_QUEUE.get_nowait())
+            self._send(200, json.dumps({"keys": keys, "texts": texts}))
         else:
             self._send(404, json.dumps({"error": "not found"}))
 
     def do_POST(self):
+        if self.path == "/api/text":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                return self._send(400, json.dumps({"error": "bad json"}))
+            text = payload.get("text")
+            if not isinstance(text, str) or not text or len(text) > MAX_TEXT:
+                return self._send(400, json.dumps({"error": "text not allowed"}))
+            try:
+                TEXT_QUEUE.put_nowait(text)
+            except queue.Full:
+                return self._send(429, json.dumps({"error": "queue full"}))
+            return self._send(200, json.dumps({"ok": True}))
         if self.path != "/api/key":
             return self._send(404, json.dumps({"error": "not found"}))
         try:

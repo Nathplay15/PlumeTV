@@ -117,5 +117,11 @@
   "notifications_dnd": "Niet storen (meldingen)",
   "guest_mode": "Gastmodus",
   "guest_session": "Duur gastsessie",
-  "offline_quota": "Quotum offline downloads"
+  "offline_quota": "Quotum offline downloads",
+  "virtual_keyboard": "Virtueel toetsenbord",
+  "dictation": "Spraakdictatie",
+  "dictation_hint": "Spreek nu — herkenning draait lokaal op deze Pi, niets gaat naar een cloud.",
+  "done": "Klaar",
+  "cancel": "Annuleren",
+  "wifi_password": "Wifi-wachtwoord"
 }

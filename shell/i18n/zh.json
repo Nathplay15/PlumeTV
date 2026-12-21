@@ -117,5 +117,11 @@
   "notifications_dnd": "勿扰（通知）",
   "guest_mode": "访客模式",
   "guest_session": "访客会话时长",
-  "offline_quota": "离线下载配额"
+  "offline_quota": "离线下载配额",
+  "virtual_keyboard": "虚拟键盘",
+  "dictation": "语音输入",
+  "dictation_hint": "请说话 — 识别在本机本地运行，不发送到云端。",
+  "done": "完成",
+  "cancel": "取消",
+  "wifi_password": "Wi-Fi 密码"
 }

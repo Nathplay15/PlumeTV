@@ -117,5 +117,11 @@
   "notifications_dnd": "Stör ej (aviseringar)",
   "guest_mode": "Gästläge",
   "guest_session": "Gästsessionens längd",
-  "offline_quota": "Kvot för offline-nedladdningar"
+  "offline_quota": "Kvot för offline-nedladdningar",
+  "virtual_keyboard": "Virtuellt tangentbord",
+  "dictation": "Röstdiktering",
+  "dictation_hint": "Tala nu — igenkänningen körs lokalt på denna Pi, inget skickas till molnet.",
+  "done": "Klart",
+  "cancel": "Avbryt",
+  "wifi_password": "Wi-Fi-lösenord"
 }

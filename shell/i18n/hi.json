@@ -117,5 +117,11 @@
   "notifications_dnd": "परेशान न करें (सूचनाएँ)",
   "guest_mode": "अतिथि मोड",
   "guest_session": "अतिथि सत्र अवधि",
-  "offline_quota": "ऑफ़लाइन डाउनलोड कोटा"
+  "offline_quota": "ऑफ़लाइन डाउनलोड कोटा",
+  "virtual_keyboard": "वर्चुअल कीबोर्ड",
+  "dictation": "वॉयस डिक्टेशन",
+  "dictation_hint": "अब बोलें — पहचान इस Pi पर स्थानीय है, क्लाउड पर कुछ नहीं जाता।",
+  "done": "हो गया",
+  "cancel": "रद्द करें",
+  "wifi_password": "Wi-Fi पासवर्ड"
 }

@@ -117,5 +117,11 @@
   "notifications_dnd": "Nicht stören (Benachrichtigungen)",
   "guest_mode": "Gastmodus",
   "guest_session": "Gastsitzungsdauer",
-  "offline_quota": "Kontingent für Offline-Downloads"
+  "offline_quota": "Kontingent für Offline-Downloads",
+  "virtual_keyboard": "Virtuelle Tastatur",
+  "dictation": "Sprachdiktat",
+  "dictation_hint": "Jetzt sprechen — Erkennung läuft lokal auf diesem Pi, nichts geht in eine Cloud.",
+  "done": "Fertig",
+  "cancel": "Abbrechen",
+  "wifi_password": "WLAN-Passwort"
 }

@@ -117,5 +117,11 @@
   "notifications_dnd": "Jangan ganggu (notifikasi)",
   "guest_mode": "Mode tamu",
   "guest_session": "Durasi sesi tamu",
-  "offline_quota": "Kuota unduhan offline"
+  "offline_quota": "Kuota unduhan offline",
+  "virtual_keyboard": "Keyboard virtual",
+  "dictation": "Dikte suara",
+  "dictation_hint": "Bicara sekarang — pengenalan berjalan lokal di Pi ini, tidak ada yang dikirim ke cloud.",
+  "done": "Selesai",
+  "cancel": "Batal",
+  "wifi_password": "Kata sandi Wi-Fi"
 }

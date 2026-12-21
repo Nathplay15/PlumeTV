@@ -710,6 +710,125 @@ function castSupport(model) {
   };
 }
 
+/* ---- Virtual keyboard: every interface language (25) ----
+   Remote-first text entry for search, Wi-Fi, PINs and web apps.
+   Layouts per language (AZERTY/QWERTZ, Cyrillic, Arabic RTL,
+   Hebrew, Greek, Devanagari, Thai, kana, hangul jamo, pinyin for
+   Chinese), long-press accents, symbols and emoji rows, fast
+   language switching, and a microphone key for local dictation
+   (whisper.cpp/Vosk via the voice-assistant stack, docs/input.md).
+   CJK honesty: Chinese uses pinyin with a small built-in candidate
+   table in the prototype (a full IME dictionary is a downloadable
+   data pack); Japanese kana and Korean jamo insert directly, with
+   composition/kanji conversion in the same data-pack roadmap. */
+const QWERTY = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+const KEYBOARD_LAYOUTS = {
+  en: QWERTY,
+  fr: ["azertyuiop", "qsdfghjklm", "wxcvbn", "àâéèêëîïôùûüÿç"],
+  de: ["qwertzuiopü", "asdfghjklöä", "yxcvbnmß"],
+  es: ["qwertyuiop", "asdfghjklñ", "zxcvbnm", "áéíóúü¡¿"],
+  it: ["qwertyuiop", "asdfghjkl", "zxcvbnm", "àèéìòù"],
+  pt: ["qwertyuiop", "asdfghjklç", "zxcvbnm", "áàâãéêíóôõú"],
+  nl: QWERTY,
+  pl: ["qwertyuiop", "asdfghjkl", "zxcvbnm", "ąćęłńóśźż"],
+  cs: ["qwertzuiop", "asdfghjkl", "yxcvbnm", "áčďéěíňóřšťúůýž"],
+  tr: ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"],
+  sv: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"],
+  da: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"],
+  fi: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"],
+  id: QWERTY,
+  vi: ["qwertyuiop", "asdfghjkl", "zxcvbnm", "ăâđêôơưáàảãạéèẻẽẹíìỉĩịóòỏõọúùủũụýỳỷỹỵ"],
+  ru: ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбюё"],
+  uk: ["йцукенгшщзхї", "фівапролджє", "ячсмитьбюґ"],
+  ar: ["ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرلاىةوزظ"],
+  he: ["קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"],
+  el: ["ςερτυθιοπ", "ασδφγηξκλ", "ζχψωβνμ", "άέήίόύώ"],
+  hi: ["कखगघङचछजझञ", "टठडढणतथदधन", "पफबभमयरलवश", "षसहािीुूेैोौंः"],
+  th: ["ๆไำพะัีรนยบล", "ฟหกดเาสวง", "ผปแอิืทมใฝ", "ูฃชซศษสฬฦ"],
+  ja: ["あいうえおかきくけこ", "さしすせそたちつてと", "なにぬねのはひふへほ", "まみむめもやゆよらり", "るれろわをんー"],
+  ko: ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"],
+  zh: QWERTY, // pinyin input; candidates below
+};
+const KEYBOARD_SYMBOLS = ["1234567890", "-_@#€%&*+=", ".,!?;:'\"()/", "[]{}<>|\\~`^"];
+const KEYBOARD_EMOJI = ["😀😂😍😎🤔😴😢😡👍👎", "❤️🔥⭐🎉🎬🎵🎮⚽🍕☕", "🐶🐱🐉🌍🚀🏠🚗✈️📺🔔"];
+const LONG_PRESS_ACCENTS = {
+  a: "àáâäãåæ", e: "èéêë", i: "ìíîï", o: "òóôöõøœ", u: "ùúûü",
+  y: "ýÿ", c: "çćč", n: "ñńň", s: "śšşß", z: "źżž", l: "ł", d: "ďđ",
+  r: "ř", t: "ť", g: "ğ", ı: "i",
+};
+const PINYIN_CANDIDATES = {
+  ni: "你", hao: "好", xie: "谢", zhong: "中", guo: "国", dian: "电",
+  shi: "视", ying: "影", yin: "音", yue: "乐", ai: "爱", jia: "家",
+  ren: "人", da: "大", xiao: "小", shui: "水", huo: "火", tian: "天",
+  ri: "日", yue2: "月", shan: "山", hai: "海", hua: "花", ma: "马",
+  long: "龙", feng: "风", yu: "雨", xue: "雪", chun: "春", xia: "夏",
+  qiu: "秋", dong: "冬", xin: "新", nian: "年", kuai: "快", le: "乐",
+};
+
+function keyboardLayoutFor(lang) {
+  return KEYBOARD_LAYOUTS[lang] || QWERTY;
+}
+
+function keyboardRows(lang, mode = "letters") {
+  if (mode === "symbols") return KEYBOARD_SYMBOLS;
+  if (mode === "emoji") return KEYBOARD_EMOJI;
+  return keyboardLayoutFor(lang);
+}
+
+function longPressVariants(char) {
+  return (LONG_PRESS_ACCENTS[String(char).toLowerCase()] || "").split("");
+}
+
+function pinyinCandidates(input) {
+  const key = String(input || "").toLowerCase().trim();
+  if (!key) return [];
+  return Object.entries(PINYIN_CANDIDATES)
+    .filter(([pinyin]) => pinyin.startsWith(key))
+    .map(([, hanzi]) => hanzi)
+    .slice(0, 8);
+}
+
+function nextKeyboardLang(current, enabled) {
+  const list = enabled && enabled.length ? enabled : Object.keys(KEYBOARD_LAYOUTS);
+  const i = list.indexOf(current);
+  return list[(i + 1) % list.length];
+}
+
+/* Pure text-editing state for the virtual keyboard: {text, cursor}.
+   Keys: a character string, or "backspace" | "space" | "clear" |
+   "left" | "right" | "home" | "end". */
+function applyTextKey(state, key) {
+  let { text, cursor } = state;
+  cursor = clamp(cursor, 0, text.length);
+  if (key === "backspace") {
+    if (cursor > 0) {
+      // Remove one code point (emoji are two UTF-16 units).
+      const before = [...text.slice(0, cursor)];
+      before.pop();
+      const head = before.join("");
+      text = head + text.slice(cursor);
+      cursor = head.length;
+    }
+  } else if (key === "space") {
+    text = text.slice(0, cursor) + " " + text.slice(cursor); cursor++;
+  } else if (key === "clear") { text = ""; cursor = 0; }
+  else if (key === "left") {
+    const before = [...text.slice(0, cursor)];
+    before.pop();
+    cursor = before.join("").length;
+  } else if (key === "right") {
+    const next = [...text.slice(cursor)][0] || "";
+    cursor = Math.min(text.length, cursor + next.length);
+  }
+  else if (key === "home") cursor = 0;
+  else if (key === "end") cursor = text.length;
+  else if (typeof key === "string" && key.length) {
+    text = text.slice(0, cursor) + key + text.slice(cursor);
+    cursor += key.length;
+  }
+  return { text, cursor };
+}
+
 const PlumeLib = {
   EQ_BANDS, EQ_PRESETS, DEFAULT_SETTINGS, mergeSettings, clamp,
   normalizeEq, applyEqPreset, eqBackendConfig,
@@ -726,6 +845,8 @@ const PlumeLib = {
   makeGuestSession, guestExpired, makeTimer, dueTimers,
   timerRemainingSec, shouldShowNotification, classifyNasService,
   parseShareUrl, parseVoiceCommand, otaBootDecision, castSupport,
+  KEYBOARD_LAYOUTS, keyboardLayoutFor, keyboardRows, longPressVariants,
+  pinyinCandidates, nextKeyboardLang, applyTextKey,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;
