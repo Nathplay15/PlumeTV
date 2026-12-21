@@ -15,5 +15,9 @@
   "permissions": [
     "network"
   ],
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "web",
+  "license": "Proprietary",
+  "source": "https://www.crunchyroll.com"
 }

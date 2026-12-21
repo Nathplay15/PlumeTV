@@ -1,0 +1,23 @@
+{
+  "id": "element-web",
+  "name": "Element (Matrix)",
+  "description": "Matrix chat client: messages and rooms on the TV. Pi 4/5 only.",
+  "icon": "💬",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://app.element.io"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "communication",
+  "license": "AGPL-3.0",
+  "source": "https://element.io"
+}

@@ -18,5 +18,9 @@
   "permissions": [
     "network"
   ],
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "size_kb": 250,
+  "category": "music",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV"
 }

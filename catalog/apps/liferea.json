@@ -1,0 +1,25 @@
+{
+  "id": "liferea",
+  "name": "Liferea RSS",
+  "description": "Graphical RSS reader with folders and offline reading.",
+  "icon": "🗞️",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "liferea"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 30000,
+  "category": "utilities",
+  "license": "GPL-2.0-or-later",
+  "source": "https://lzone.de/liferea/"
+}

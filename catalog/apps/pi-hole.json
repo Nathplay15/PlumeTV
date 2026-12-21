@@ -1,0 +1,26 @@
+{
+  "id": "pi-hole",
+  "name": "Pi-hole",
+  "description": "The classic network ad blocker. Turns the TV Pi into your home DNS filter.",
+  "icon": "🕳️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "pi-hole"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 60000,
+  "category": "system",
+  "license": "EUPL-1.2",
+  "source": "https://pi-hole.net"
+}

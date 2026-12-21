@@ -1,0 +1,23 @@
+{
+  "id": "immich-web",
+  "name": "Immich (web)",
+  "description": "Your self-hosted photo library (Google Photos alternative) full-screen. Point it at your Immich server.",
+  "icon": "🌅",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://immich.app"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "photos",
+  "license": "AGPL-3.0",
+  "source": "https://immich.app"
+}

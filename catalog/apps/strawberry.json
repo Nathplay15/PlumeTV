@@ -1,0 +1,25 @@
+{
+  "id": "strawberry",
+  "name": "Strawberry",
+  "description": "Music library player with tags, playlists and streaming-service support. Pi 3 and up.",
+  "icon": "🍓",
+  "type": "debian",
+  "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "strawberry"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 80000,
+  "category": "music",
+  "license": "GPL-3.0-or-later",
+  "source": "https://www.strawberrymusicplayer.org"
+}

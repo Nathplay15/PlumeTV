@@ -1,0 +1,26 @@
+{
+  "id": "home-cameras",
+  "name": "Home Cameras",
+  "description": "Your home cameras (RTSP/ONVIF) as tiles on the TV, hardware-decoded. One stream at a time on Pi Zero, multi-camera grid on Pi 4/5. Credentials stay on the device.",
+  "icon": "📹",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-home-cameras"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 500,
+  "category": "home",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV"
+}

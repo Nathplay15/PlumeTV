@@ -1,0 +1,25 @@
+{
+  "id": "obs-studio",
+  "name": "OBS Studio",
+  "description": "Streaming and recording studio. Pi 5 for 1080p scenes; Pi 4 for simple captures. Not for Pi Zero.",
+  "icon": "🔴",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "obs-studio"
+  },
+  "permissions": [
+    "network",
+    "files",
+    "microphone"
+  ],
+  "version": "0.1.0",
+  "size_kb": 300000,
+  "category": "media",
+  "license": "GPL-2.0-or-later",
+  "source": "https://obsproject.com"
+}

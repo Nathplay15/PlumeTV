@@ -1,0 +1,24 @@
+{
+  "id": "jitsi-meet-web",
+  "name": "Jitsi Meet (web)",
+  "description": "Open-source video calls in the browser with a USB webcam. Pi 4/5 only.",
+  "icon": "📞",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://meet.jit.si"
+  },
+  "permissions": [
+    "network",
+    "microphone"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "communication",
+  "license": "Apache-2.0",
+  "source": "https://jitsi.org"
+}

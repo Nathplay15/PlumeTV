@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Karaoke — PlumeTV app prototype</title><style>body{margin:0;background:#10131c;color:#f2f4fa;font-family:system-ui,sans-serif}main{padding:4vh 5vw}h1{font-size:6vh}.big{font-size:4vh;line-height:1.5}.sel{outline:.6vh solid #7cc4ff;border-radius:1vh}button{font-size:3.5vh;padding:1.5vh 3vw;margin:1vh;border-radius:1vh;border:0;background:#232a3d;color:#fff}</style><main><h1>🎤 Karaoke</h1><p class=big id=line>Press OK to start the demo song</p><p id=next></p></main><script>const L=[[0,'PlumeTV demo — bring your own songs'],[3,'Lyrics scroll in time with the music'],[6,'Sing into a Bluetooth microphone'],[9,'Your voice mixes over the track'],[12,'Songs and .lrc files live on USB or NAS']];
+let t0=null;addEventListener('keydown',e=>{if(e.key!=='Enter')return;t0=Date.now()});
+setInterval(()=>{if(!t0)return;const t=(Date.now()-t0)/1000;let cur=L[0],nxt='';
+for(let i=0;i<L.length;i++){if(t>=L[i][0]){cur=L[i];nxt=(L[i+1]||[])[1]||''}}
+line.textContent=cur[1];next.textContent=nxt},200)</script>

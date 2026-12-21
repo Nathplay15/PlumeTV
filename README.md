@@ -65,8 +65,13 @@ The full matrix, model by model and service by service, is in
 - **System**: ambient/screensaver mode, night mode, sleep timer,
   phone remote (local web page), cast receiver toggle, settings
   backup, accessibility (subtitles, zoom, contrast).
-- **Catalog**: 12 apps including music & podcasts, USB files, photos
-  and retro gaming on every model (cores adapted per Pi).
+- **Catalog**: **72 apps** — PlumeTV's own (IPTV, Jellyfin/Plex,
+  YouTube lite, karaoke, family games, whiteboard, home cameras,
+  photo frame, retro gaming…) plus well-known open-source projects
+  (Kodi, mpv, VLC, RetroArch, Moonlight, Chiaki, Navidrome, Home
+  Assistant, Firefox, Syncthing, AdGuard Home, Immich, Kavita…),
+  each with license, official source and size. Optional features
+  are downloadable apps; the launcher stays lean.
 
 Full matrix of what works today vs what is roadmap (cast, Bluetooth,
 OTA, recording backend): [docs/features.md](docs/features.md).

@@ -1,0 +1,23 @@
+{
+  "id": "stellarium",
+  "name": "Stellarium",
+  "description": "Planetarium: tonight's sky, planets and constellations on the big screen. Pi 4/5 for smooth rendering.",
+  "icon": "🔭",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "stellarium"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 200000,
+  "category": "education",
+  "license": "GPL-2.0-or-later",
+  "source": "https://stellarium.org"
+}

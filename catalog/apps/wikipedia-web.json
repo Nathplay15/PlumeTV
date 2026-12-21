@@ -1,0 +1,23 @@
+{
+  "id": "wikipedia-web",
+  "name": "Wikipedia (web)",
+  "description": "The free encyclopedia on the TV, big readable text, remote-friendly.",
+  "icon": "📚",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.wikipedia.org"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "web",
+  "license": "CC-BY-SA-4.0",
+  "source": "https://www.wikipedia.org"
+}

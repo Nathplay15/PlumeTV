@@ -1,0 +1,26 @@
+{
+  "id": "scummvm",
+  "name": "ScummVM",
+  "description": "Classic point-and-click adventure games (bring your own legally obtained game files). Runs on every Pi, Zero included.",
+  "icon": "🏝️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "scummvm"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50000,
+  "category": "games",
+  "license": "GPL-3.0-or-later",
+  "source": "https://www.scummvm.org"
+}

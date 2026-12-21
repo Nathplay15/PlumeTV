@@ -1,0 +1,24 @@
+{
+  "id": "chiaki",
+  "name": "Chiaki",
+  "description": "Open-source PlayStation Remote Play client (PS4/PS5 streaming to the TV). Pi 4/5 for 1080p.",
+  "icon": "🎮",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "chiaki"
+  },
+  "permissions": [
+    "network",
+    "bluetooth"
+  ],
+  "version": "0.1.0",
+  "size_kb": 30000,
+  "category": "games",
+  "license": "AGPL-3.0",
+  "source": "https://git.sr.ht/~thestr4ng3r/chiaki"
+}

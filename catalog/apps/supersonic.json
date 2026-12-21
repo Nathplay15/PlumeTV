@@ -1,0 +1,25 @@
+{
+  "id": "supersonic",
+  "name": "Supersonic",
+  "description": "Lightweight desktop client for Navidrome/Subsonic music servers. Your library, streamed from your NAS.",
+  "icon": "🎧",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "supersonic"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 30000,
+  "category": "music",
+  "license": "GPL-3.0",
+  "source": "https://github.com/dweymouth/supersonic"
+}

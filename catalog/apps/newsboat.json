@@ -1,0 +1,26 @@
+{
+  "id": "newsboat",
+  "name": "Newsboat RSS",
+  "description": "Terminal RSS reader: headlines on the TV, keyboard navigation, zero bloat.",
+  "icon": "📰",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "newsboat"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 8000,
+  "category": "utilities",
+  "license": "MIT",
+  "source": "https://newsboat.org"
+}

@@ -15,8 +15,12 @@
       matching), sound with 5-band equalizer, network, accessibility,
       system (ambient, night mode, sleep timer, backup export)
 - [x] Phone remote server with key allow-list
-- [x] App catalog: schema, 12 manifests, validation (web apps blocked
-      on the light profile)
+- [x] App catalog: schema, 72 manifests in 11 categories, license +
+      official source + size per app, validation (web apps blocked
+      on the light profile, Pi Zero size budget), generated index
+      loaded by the store with category filter
+- [x] Downloadable-app prototypes: karaoke, family games, whiteboard,
+      home cameras, photo frame (outside the shell)
 - [x] pi-gen image build skeleton (light/full profiles)
 - [x] CI: catalog + i18n validation, tests, syntax, image builds
 - [x] Honest limits documentation (Widevine, Pi Zero, VRR)
@@ -38,7 +42,10 @@
 9. **OTA updates** — signed, A/B rollback, system and apps.
 10. **Settings import**, VPN client backends, voice search.
 11. **More languages** — community translations, per-app localization.
-12. **First public release** — signed images, release notes,
+12. **Optional Android layer (Waydroid, Pi 4/5 only)** — heavy system
+    add-on for Android-only APKs; never on Pi Zero/3, Widevine L3 SD.
+    No specific APK (e.g. "Media Hub") is promised until identified.
+13. **First public release** — signed images, release notes,
     compatibility matrix verified on every model.
 
 ## Out of scope (by design)

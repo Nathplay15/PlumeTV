@@ -1,0 +1,24 @@
+{
+  "id": "jellyfin-server",
+  "name": "Jellyfin Server",
+  "description": "Turn the Pi into your own media server for the whole home. Pi 4/5 recommended; transcoding is limited, direct play works great.",
+  "icon": "🖥️",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "jellyfin"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 250000,
+  "category": "media",
+  "license": "GPL-2.0",
+  "source": "https://jellyfin.org"
+}

@@ -1,0 +1,1137 @@
+{
+ "apps": [
+  {
+   "id": "element-web",
+   "name": "Element (Matrix)",
+   "icon": "💬",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "communication",
+   "size_kb": 50,
+   "license": "AGPL-3.0",
+   "description": "Matrix chat client: messages and rooms on the TV. Pi 4/5 only."
+  },
+  {
+   "id": "jitsi-meet-web",
+   "name": "Jitsi Meet (web)",
+   "icon": "📞",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "communication",
+   "size_kb": 50,
+   "license": "Apache-2.0",
+   "description": "Open-source video calls in the browser with a USB webcam. Pi 4/5 only."
+  },
+  {
+   "id": "gcompris",
+   "name": "GCompris",
+   "icon": "🧒",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "education",
+   "size_kb": 150000,
+   "license": "AGPL-3.0",
+   "description": "Educational activity suite for children 2–10: reading, maths, logic, in many languages."
+  },
+  {
+   "id": "stellarium",
+   "name": "Stellarium",
+   "icon": "🔭",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "education",
+   "size_kb": 200000,
+   "license": "GPL-2.0-or-later",
+   "description": "Planetarium: tonight's sky, planets and constellations on the big screen. Pi 4/5 for smooth rendering."
+  },
+  {
+   "id": "tux-paint",
+   "name": "Tux Paint",
+   "icon": "🐧",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "education",
+   "size_kb": 60000,
+   "license": "GPL-2.0-or-later",
+   "description": "Drawing program for kids with stamps and sounds. Works with mouse or touchscreen."
+  },
+  {
+   "id": "chiaki",
+   "name": "Chiaki",
+   "icon": "🎮",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 30000,
+   "license": "AGPL-3.0",
+   "description": "Open-source PlayStation Remote Play client (PS4/PS5 streaming to the TV). Pi 4/5 for 1080p."
+  },
+  {
+   "id": "dolphin",
+   "name": "Dolphin",
+   "icon": "🐬",
+   "type": "debian",
+   "models": [
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 80000,
+   "license": "GPL-2.0-or-later",
+   "description": "GameCube/Wii emulator. Pi 5 only, and only lighter titles run full speed — honest expectations. No games included."
+  },
+  {
+   "id": "dosbox",
+   "name": "DOSBox",
+   "icon": "💾",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 15000,
+   "license": "GPL-2.0-or-later",
+   "description": "DOS PC emulator for retro computer games you own. Light models handle early-90s titles."
+  },
+  {
+   "id": "family-games",
+   "name": "Family Games",
+   "icon": "🎲",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 350,
+   "license": "MIT",
+   "description": "Quiz and board-style party games played with the TV remote: trivia rounds, memory, dice and score keeping for the whole family. No phone or account needed."
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "icon": "🌙",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 40000,
+   "license": "GPL-3.0",
+   "description": "Stream games from your PC (Sunshine/GeForce) to the TV with low latency. Hardware decoding keeps even Pi Zero viable at 1080p."
+  },
+  {
+   "id": "pegasus",
+   "name": "Pegasus Frontend",
+   "icon": "🦄",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 50000,
+   "license": "GPL-3.0",
+   "description": "Customizable retro-game frontend with themes. Alternative library view for your own ROM collection."
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "icon": "🎴",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 40000,
+   "license": "GPL-2.0-or-later",
+   "description": "PSP emulator. Pi 4/5 for full speed in most games; no games included."
+  },
+  {
+   "id": "retrogaming",
+   "name": "Retro",
+   "icon": "🕹️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 800,
+   "license": "MIT",
+   "description": "Lightweight retro gaming, simpler than RetroArch: ROM library from USB/folders, box art, Bluetooth/USB gamepads, save states. Emulator cores adapt to your Pi model. No ROMs or BIOS included — bring your own legally obtained games."
+  },
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "icon": "🕹️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 60000,
+   "license": "GPL-3.0",
+   "description": "The reference emulation frontend with hundreds of cores. Powerful but complex — PlumeTV's Retro app is the simple option. No ROMs or BIOS included."
+  },
+  {
+   "id": "scummvm",
+   "name": "ScummVM",
+   "icon": "🏝️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 50000,
+   "license": "GPL-3.0-or-later",
+   "description": "Classic point-and-click adventure games (bring your own legally obtained game files). Runs on every Pi, Zero included."
+  },
+  {
+   "id": "sunshine",
+   "name": "Sunshine",
+   "icon": "☀️",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "size_kb": 60000,
+   "license": "GPL-3.0",
+   "description": "Self-hosted game-stream host (Moonlight protocol): stream this Pi's screen to your other devices."
+  },
+  {
+   "id": "frigate",
+   "name": "Frigate NVR",
+   "icon": "🎥",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 400000,
+   "license": "MIT",
+   "description": "AI-powered camera recorder with object detection. Pi 4/5 and a Coral accelerator recommended; detection on CPU alone is limited."
+  },
+  {
+   "id": "home-assistant-web",
+   "name": "Home Assistant (dashboard)",
+   "icon": "🏠",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 50,
+   "license": "Apache-2.0",
+   "description": "Your Home Assistant dashboard full-screen: lights, sensors, scenes. Point it at your own instance."
+  },
+  {
+   "id": "home-cameras",
+   "name": "Home Cameras",
+   "icon": "📹",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 500,
+   "license": "MIT",
+   "description": "Your home cameras (RTSP/ONVIF) as tiles on the TV, hardware-decoded. One stream at a time on Pi Zero, multi-camera grid on Pi 4/5. Credentials stay on the device."
+  },
+  {
+   "id": "mosquitto",
+   "name": "Mosquitto MQTT",
+   "icon": "📨",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 3000,
+   "license": "EPL-2.0",
+   "description": "Lightweight MQTT broker for home automation. Runs happily on Pi Zero."
+  },
+  {
+   "id": "motioneye",
+   "name": "motionEye",
+   "icon": "👁️",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 50000,
+   "license": "GPL-3.0",
+   "description": "Simple camera surveillance frontend: multiple cameras, motion alerts, recordings."
+  },
+  {
+   "id": "zigbee2mqtt",
+   "name": "Zigbee2MQTT",
+   "icon": "📡",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "size_kb": 80000,
+   "license": "GPL-3.0",
+   "description": "Bridge your Zigbee devices to MQTT/Home Assistant with a USB coordinator."
+  },
+  {
+   "id": "iptv",
+   "name": "IPTV",
+   "icon": "📡",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 450,
+   "license": "MIT",
+   "description": "TV channels from M3U playlists with EPG program guide, recording, catch-up/replay and favorites. Hardware decoding, remote-control zapping."
+  },
+  {
+   "id": "jellyfin",
+   "name": "Jellyfin",
+   "icon": "🎬",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 600,
+   "license": "MIT",
+   "description": "Your Jellyfin media library on the TV. Direct-play H.264 or server transcoding on Pi Zero."
+  },
+  {
+   "id": "jellyfin-media-player",
+   "name": "Jellyfin Media Player",
+   "icon": "🪼",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 120000,
+   "license": "GPL-3.0",
+   "description": "Official Jellyfin desktop/TV client with direct play. Needs Pi 4/5 for smooth 4K; use the lightweight PlumeTV Jellyfin app on Pi Zero."
+  },
+  {
+   "id": "jellyfin-server",
+   "name": "Jellyfin Server",
+   "icon": "🖥️",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 250000,
+   "license": "GPL-2.0",
+   "description": "Turn the Pi into your own media server for the whole home. Pi 4/5 recommended; transcoding is limited, direct play works great."
+  },
+  {
+   "id": "kodi",
+   "name": "Kodi",
+   "icon": "🎬",
+   "type": "debian",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 180000,
+   "license": "GPL-2.0",
+   "description": "The famous open-source media center: local files, network shares, add-ons, hardware decoding. Heavier than the PlumeTV shell, so Pi 3 and up."
+  },
+  {
+   "id": "mpv",
+   "name": "mpv Player",
+   "icon": "▶️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 25000,
+   "license": "GPL-2.0-or-later",
+   "description": "Minimal, fast video player with hardware decoding — the playback engine PlumeTV itself uses. Plays almost anything from USB or network."
+  },
+  {
+   "id": "obs-studio",
+   "name": "OBS Studio",
+   "icon": "🔴",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 300000,
+   "license": "GPL-2.0-or-later",
+   "description": "Streaming and recording studio. Pi 5 for 1080p scenes; Pi 4 for simple captures. Not for Pi Zero."
+  },
+  {
+   "id": "plex",
+   "name": "Plex",
+   "icon": "🍿",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 600,
+   "license": "MIT",
+   "description": "Your Plex media library on the TV. Direct play or server transcoding on Pi Zero."
+  },
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "icon": "🧡",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 90000,
+   "license": "GPL-2.0-or-later",
+   "description": "The universal media player: files, discs, streams, subtitles. Hardware decoding on Pi 4/5, software fallback on older models."
+  },
+  {
+   "id": "youtube-lite",
+   "name": "YouTube (lite)",
+   "icon": "▶️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "size_kb": 500,
+   "license": "MIT",
+   "description": "YouTube without a browser, built for Pi Zero: search, subscriptions, 1080p playback."
+  },
+  {
+   "id": "audacious",
+   "name": "Audacious",
+   "icon": "🎚️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 20000,
+   "license": "BSD-2-Clause",
+   "description": "Classic Winamp-style audio player, very light, skins and plugins."
+  },
+  {
+   "id": "gpodder",
+   "name": "gPodder",
+   "icon": "🎙️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 20000,
+   "license": "GPL-3.0",
+   "description": "Podcast manager: subscribe, download episodes, sync listening position. Light enough for every Pi."
+  },
+  {
+   "id": "karaoke",
+   "name": "Karaoke",
+   "icon": "🎤",
+   "type": "native",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 700,
+   "license": "MIT",
+   "description": "Sing along with synchronized lyrics and a Bluetooth or USB microphone. Bring your own songs (audio + .lrc lyrics) from USB or your network. Microphone mixing needs a quad-core Pi, so the original Pi Zero is not supported."
+  },
+  {
+   "id": "mpd",
+   "name": "MPD Music Player",
+   "icon": "🎼",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 10000,
+   "license": "GPL-2.0-or-later",
+   "description": "Music Player Daemon: background playback controlled from phone apps. Featherweight."
+  },
+  {
+   "id": "music",
+   "name": "Music & Podcasts",
+   "icon": "🎵",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 400,
+   "license": "MIT",
+   "description": "Local music, podcasts and internet radio with a couch-friendly player."
+  },
+  {
+   "id": "navidrome",
+   "name": "Navidrome",
+   "icon": "🎵",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 40000,
+   "license": "GPL-3.0",
+   "description": "Self-hosted music server (Subsonic-compatible): stream your own collection to every device. Runs even on Pi Zero."
+  },
+  {
+   "id": "radio",
+   "name": "Radio",
+   "icon": "📻",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 250,
+   "license": "MIT",
+   "description": "Internet radio and podcasts, remote-first interface."
+  },
+  {
+   "id": "shortwave",
+   "name": "Shortwave Radio",
+   "icon": "📻",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 40000,
+   "license": "GPL-3.0-or-later",
+   "description": "Internet radio with 30,000+ stations from the Radio Browser directory."
+  },
+  {
+   "id": "strawberry",
+   "name": "Strawberry",
+   "icon": "🍓",
+   "type": "debian",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 80000,
+   "license": "GPL-3.0-or-later",
+   "description": "Music library player with tags, playlists and streaming-service support. Pi 3 and up."
+  },
+  {
+   "id": "supersonic",
+   "name": "Supersonic",
+   "icon": "🎧",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "size_kb": 30000,
+   "license": "GPL-3.0",
+   "description": "Lightweight desktop client for Navidrome/Subsonic music servers. Your library, streamed from your NAS."
+  },
+  {
+   "id": "immich-web",
+   "name": "Immich (web)",
+   "icon": "🌅",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "photos",
+   "size_kb": 50,
+   "license": "AGPL-3.0",
+   "description": "Your self-hosted photo library (Google Photos alternative) full-screen. Point it at your Immich server."
+  },
+  {
+   "id": "photo-frame",
+   "name": "Photo Frame",
+   "icon": "🖼️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "photos",
+   "size_kb": 300,
+   "license": "MIT",
+   "description": "Turn the TV into a digital photo frame: slideshow from a NAS, network share or USB folder, with clock, date and gentle transitions. Runs happily on Pi Zero."
+  },
+  {
+   "id": "photos",
+   "name": "Photos",
+   "icon": "🖼️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "photos",
+   "size_kb": 300,
+   "license": "MIT",
+   "description": "Photo viewer and ambient slideshow from local folders or USB."
+  },
+  {
+   "id": "shotwell",
+   "name": "Shotwell",
+   "icon": "📷",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "photos",
+   "size_kb": 60000,
+   "license": "LGPL-2.1-or-later",
+   "description": "Photo manager: import, organize and slideshow local photos."
+  },
+  {
+   "id": "calibre",
+   "name": "Calibre",
+   "icon": "📚",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "reading",
+   "size_kb": 300000,
+   "license": "GPL-3.0",
+   "description": "Ebook library manager and converter. Pi 4/5 recommended for large libraries."
+  },
+  {
+   "id": "foliate",
+   "name": "Foliate",
+   "icon": "📕",
+   "type": "debian",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "reading",
+   "size_kb": 40000,
+   "license": "GPL-3.0-or-later",
+   "description": "Ebook reader (EPUB) with big text and themes. Pi 3 and up."
+  },
+  {
+   "id": "kavita",
+   "name": "Kavita",
+   "icon": "📖",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "reading",
+   "size_kb": 120000,
+   "license": "GPL-3.0",
+   "description": "Self-hosted comics/manga/ebook server with a TV-friendly web reader."
+  },
+  {
+   "id": "komga",
+   "name": "Komga",
+   "icon": "💥",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "reading",
+   "size_kb": 150000,
+   "license": "MIT",
+   "description": "Comics and manga server: browse your collection on the big screen."
+  },
+  {
+   "id": "adguard-home",
+   "name": "AdGuard Home",
+   "icon": "🚫",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 40000,
+   "license": "GPL-3.0",
+   "description": "Network-wide ad/tracker blocking DNS for the whole home, running on the Pi."
+  },
+  {
+   "id": "pi-hole",
+   "name": "Pi-hole",
+   "icon": "🕳️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 60000,
+   "license": "EUPL-1.2",
+   "description": "The classic network ad blocker. Turns the TV Pi into your home DNS filter."
+  },
+  {
+   "id": "syncthing",
+   "name": "Syncthing",
+   "icon": "🔄",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 30000,
+   "license": "MPL-2.0",
+   "description": "Peer-to-peer file sync between your devices — no cloud, no account. Keeps photos/configs in sync with the TV box."
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard",
+   "icon": "🛡️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 5000,
+   "license": "GPL-2.0",
+   "description": "Modern VPN client: route the TV box through your home network or a VPN provider."
+  },
+  {
+   "id": "chromium",
+   "name": "Chromium",
+   "icon": "🌐",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 250000,
+   "license": "BSD-3-Clause",
+   "description": "Open-source browser behind the full-profile web apps, usable directly too. Pi 4/5 only."
+  },
+  {
+   "id": "code-oss",
+   "name": "Code - OSS",
+   "icon": "💻",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 350000,
+   "license": "MIT",
+   "description": "Open-source build of VS Code for tinkering on the TV. Pi 4/5, keyboard and mouse strongly recommended."
+  },
+  {
+   "id": "firefox",
+   "name": "Firefox",
+   "icon": "🦊",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 200000,
+   "license": "MPL-2.0",
+   "description": "Full web browser (Mozilla). Pi 4/5 with enough RAM; not for the light profile."
+  },
+  {
+   "id": "foot-terminal",
+   "name": "Foot Terminal",
+   "icon": "⌨️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 5000,
+   "license": "MIT",
+   "description": "Fast, lightweight Wayland terminal for tinkerers. Keyboard recommended."
+  },
+  {
+   "id": "liferea",
+   "name": "Liferea RSS",
+   "icon": "🗞️",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 30000,
+   "license": "GPL-2.0-or-later",
+   "description": "Graphical RSS reader with folders and offline reading."
+  },
+  {
+   "id": "newsboat",
+   "name": "Newsboat RSS",
+   "icon": "📰",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 8000,
+   "license": "MIT",
+   "description": "Terminal RSS reader: headlines on the TV, keyboard navigation, zero bloat."
+  },
+  {
+   "id": "pcmanfm",
+   "name": "PCManFM Files",
+   "icon": "🗂️",
+   "type": "debian",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 15000,
+   "license": "GPL-2.0-or-later",
+   "description": "Simple graphical file manager for USB drives and network shares."
+  },
+  {
+   "id": "qbittorrent",
+   "name": "qBittorrent",
+   "icon": "⬇️",
+   "type": "debian",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 50000,
+   "license": "GPL-2.0-or-later",
+   "description": "Open-source torrent client with a web UI. For legal downloads (Linux ISOs, public domain media)."
+  },
+  {
+   "id": "usb-files",
+   "name": "USB Files",
+   "icon": "💾",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 200,
+   "license": "MIT",
+   "description": "Browse and play videos, music and photos from USB drives."
+  },
+  {
+   "id": "meteo",
+   "name": "Weather",
+   "icon": "🌤️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 200,
+   "license": "MIT",
+   "description": "Weather forecast in full screen, readable from the couch."
+  },
+  {
+   "id": "whiteboard",
+   "name": "Whiteboard",
+   "icon": "✏️",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "utilities",
+   "size_kb": 300,
+   "license": "MIT",
+   "description": "Draw on your phone or tablet and see it live on the TV: family notes, doodles, homework help. Local network only, nothing leaves your home."
+  },
+  {
+   "id": "bilibili-web",
+   "name": "Bilibili (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Bilibili full screen via the kiosk browser. Pi 4/5 only."
+  },
+  {
+   "id": "crunchyroll-web",
+   "name": "Crunchyroll (web)",
+   "icon": "🍥",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Crunchyroll full screen via the kiosk browser. Pi 4/5 only: impossible on Pi Zero (DRM + browser)."
+  },
+  {
+   "id": "netflix-web",
+   "name": "Netflix (web, SD)",
+   "icon": "🍿",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app."
+  },
+  {
+   "id": "prime-video-web",
+   "name": "Prime Video (web, SD)",
+   "icon": "📦",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only."
+  },
+  {
+   "id": "twitch-web",
+   "name": "Twitch (web)",
+   "icon": "🟣",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Twitch streams in a kiosk browser, chat included. Pi 4/5 only."
+  },
+  {
+   "id": "wikipedia-web",
+   "name": "Wikipedia (web)",
+   "icon": "📚",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "CC-BY-SA-4.0",
+   "description": "The free encyclopedia on the TV, big readable text, remote-friendly."
+  },
+  {
+   "id": "youtube-web",
+   "name": "YouTube (web)",
+   "icon": "📺",
+   "type": "web",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "web",
+   "size_kb": 50,
+   "license": "Proprietary",
+   "description": "Full YouTube website in a kiosk browser. Pi 4/5 only; on Pi Zero use YouTube Lite."
+  }
+ ]
+}

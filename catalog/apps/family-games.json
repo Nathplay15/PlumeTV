@@ -1,0 +1,26 @@
+{
+  "id": "family-games",
+  "name": "Family Games",
+  "description": "Quiz and board-style party games played with the TV remote: trivia rounds, memory, dice and score keeping for the whole family. No phone or account needed.",
+  "icon": "🎲",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-family-games"
+  },
+  "permissions": [
+    "none"
+  ],
+  "version": "0.1.0",
+  "size_kb": 350,
+  "category": "games",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV"
+}

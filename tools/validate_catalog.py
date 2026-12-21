@@ -7,7 +7,11 @@ Checks, with no external dependency:
 - type/model coherence: a "web" app can never target Pi Zero or Pi 3
   (no browser on the light profile);
 - install method coherent with the type;
-- known permissions.
+- known permissions;
+- lean-launcher size budget: every app declares its estimated
+  installed size (size_kb), and a native app targeting Pi Zero must
+  stay within MAX_ZERO_NATIVE_KB — optional features ship as small
+  downloadable catalog apps, never by growing the built-in launcher.
 """
 import json
 import re
@@ -20,9 +24,16 @@ APPS_DIR = ROOT / "catalog" / "apps"
 MODELS = {"zero", "zero2", "pi3", "pi4", "pi5"}
 LIGHT_MODELS = {"zero", "zero2", "pi3"}
 TYPES = {"native", "web", "debian"}
-PERMISSIONS = {"network", "files", "bluetooth", "cast", "recording", "none"}
+PERMISSIONS = {"network", "files", "bluetooth", "cast", "recording", "microphone", "none"}
 METHOD_BY_TYPE = {"native": "plumetv-package", "web": "web-app", "debian": "apt"}
-REQUIRED = ["id", "name", "description", "type", "models", "install", "permissions", "version"]
+CATEGORIES = {"media", "music", "games", "web", "utilities", "home",
+              "photos", "reading", "communication", "education", "system"}
+REQUIRED = ["id", "name", "description", "type", "models", "install", "permissions",
+            "version", "size_kb", "category", "license", "source"]
+# Lean-launcher budget: a downloadable native app that runs on Pi Zero
+# (512 MB RAM, small SD cards) stays under 10 MiB installed. Heavier
+# payloads (emulator cores, media) are separate optional downloads.
+MAX_ZERO_NATIVE_KB = 10240
 
 
 def validate(path: Path) -> list[str]:
@@ -64,6 +75,21 @@ def validate(path: Path) -> list[str]:
         errors.append(f"{path.name}: unknown permissions {sorted(unknown)}")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", m["version"]):
         errors.append(f"{path.name}: invalid version '{m['version']}'")
+    if m["category"] not in CATEGORIES:
+        errors.append(f"{path.name}: unknown category '{m['category']}'")
+    if not str(m["license"]).strip():
+        errors.append(f"{path.name}: license (SPDX id) is required")
+    if not str(m["source"]).startswith("https://"):
+        errors.append(f"{path.name}: source must be the official https project page")
+    size = m["size_kb"]
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        errors.append(f"{path.name}: size_kb must be a positive integer")
+    elif m["type"] == "native" and "zero" in models and size > MAX_ZERO_NATIVE_KB:
+        errors.append(
+            f"{path.name}: {size} KiB exceeds the Pi Zero catalog budget "
+            f"({MAX_ZERO_NATIVE_KB} KiB) — split heavy payloads into "
+            "separate optional downloads"
+        )
     return errors
 
 
@@ -83,6 +109,19 @@ def main() -> int:
             seen.add(app_id)
         except Exception:
             pass
+    # The generated index the shell loads must match the manifests.
+    index_path = ROOT / "catalog" / "index.json"
+    try:
+        index_ids = [a["id"] for a in
+                     json.loads(index_path.read_text(encoding="utf-8"))["apps"]]
+        if sorted(index_ids) != sorted(seen):
+            all_errors.append(
+                "catalog/index.json is stale — run "
+                "python3 tools/build_catalog_index.py")
+    except Exception:
+        all_errors.append(
+            "catalog/index.json missing/unreadable — run "
+            "python3 tools/build_catalog_index.py")
     if all_errors:
         print("Invalid catalog:")
         for e in all_errors:

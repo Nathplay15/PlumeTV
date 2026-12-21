@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Photo Frame — PlumeTV app prototype</title><style>body{margin:0;background:#10131c;color:#f2f4fa;font-family:system-ui,sans-serif}main{padding:4vh 5vw}h1{font-size:6vh}.big{font-size:4vh;line-height:1.5}.sel{outline:.6vh solid #7cc4ff;border-radius:1vh}button{font-size:3.5vh;padding:1.5vh 3vw;margin:1vh;border-radius:1vh;border:0;background:#232a3d;color:#fff}</style><main><div id=f style='height:80vh;border-radius:2vh;display:flex;align-items:end;padding:4vh'><p class=big id=cap></p></div><p>Arrows: previous/next photo. Installed app: your NAS/USB photos.</p></main><script>const S=[['linear-gradient(135deg,#274156,#7cc4ff)','Mountain lake (demo)'],
+['linear-gradient(135deg,#3d2c4e,#e88ca0)','Sunset (demo)'],
+['linear-gradient(135deg,#1d4033,#8fd0a8)','Forest (demo)']];let i=0;
+function show(){f.style.background=S[i][0];cap.textContent=S[i][1]+' — '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')i=(i+1)%S.length;if(e.key==='ArrowLeft')i=(i+S.length-1)%S.length;show()});
+setInterval(()=>{i=(i+1)%S.length;show()},8000);show()</script>

@@ -1,0 +1,26 @@
+{
+  "id": "qbittorrent",
+  "name": "qBittorrent",
+  "description": "Open-source torrent client with a web UI. For legal downloads (Linux ISOs, public domain media).",
+  "icon": "⬇️",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "qbittorrent-nox"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50000,
+  "category": "utilities",
+  "license": "GPL-2.0-or-later",
+  "source": "https://www.qbittorrent.org"
+}

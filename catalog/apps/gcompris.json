@@ -1,0 +1,25 @@
+{
+  "id": "gcompris",
+  "name": "GCompris",
+  "description": "Educational activity suite for children 2–10: reading, maths, logic, in many languages.",
+  "icon": "🧒",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "gcompris-qt"
+  },
+  "permissions": [
+    "none"
+  ],
+  "version": "0.1.0",
+  "size_kb": 150000,
+  "category": "education",
+  "license": "AGPL-3.0",
+  "source": "https://gcompris.net"
+}

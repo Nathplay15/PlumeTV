@@ -1,0 +1,26 @@
+{
+  "id": "vlc",
+  "name": "VLC",
+  "description": "The universal media player: files, discs, streams, subtitles. Hardware decoding on Pi 4/5, software fallback on older models.",
+  "icon": "🧡",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "vlc"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 90000,
+  "category": "media",
+  "license": "GPL-2.0-or-later",
+  "source": "https://www.videolan.org/vlc/"
+}

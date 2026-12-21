@@ -1,0 +1,23 @@
+{
+  "id": "home-assistant-web",
+  "name": "Home Assistant (dashboard)",
+  "description": "Your Home Assistant dashboard full-screen: lights, sensors, scenes. Point it at your own instance.",
+  "icon": "🏠",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.home-assistant.io"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "home",
+  "license": "Apache-2.0",
+  "source": "https://www.home-assistant.io"
+}

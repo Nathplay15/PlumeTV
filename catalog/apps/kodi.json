@@ -1,0 +1,25 @@
+{
+  "id": "kodi",
+  "name": "Kodi",
+  "description": "The famous open-source media center: local files, network shares, add-ons, hardware decoding. Heavier than the PlumeTV shell, so Pi 3 and up.",
+  "icon": "🎬",
+  "type": "debian",
+  "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "kodi"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 180000,
+  "category": "media",
+  "license": "GPL-2.0",
+  "source": "https://kodi.tv"
+}

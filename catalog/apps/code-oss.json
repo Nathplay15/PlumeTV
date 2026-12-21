@@ -1,0 +1,24 @@
+{
+  "id": "code-oss",
+  "name": "Code - OSS",
+  "description": "Open-source build of VS Code for tinkering on the TV. Pi 4/5, keyboard and mouse strongly recommended.",
+  "icon": "💻",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "code-oss"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 350000,
+  "category": "utilities",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/vscode"
+}

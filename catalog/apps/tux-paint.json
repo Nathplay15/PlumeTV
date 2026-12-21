@@ -1,0 +1,26 @@
+{
+  "id": "tux-paint",
+  "name": "Tux Paint",
+  "description": "Drawing program for kids with stamps and sounds. Works with mouse or touchscreen.",
+  "icon": "🐧",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "tuxpaint"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 60000,
+  "category": "education",
+  "license": "GPL-2.0-or-later",
+  "source": "https://tuxpaint.org"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dosbox",
+  "name": "DOSBox",
+  "description": "DOS PC emulator for retro computer games you own. Light models handle early-90s titles.",
+  "icon": "💾",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "dosbox"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 15000,
+  "category": "games",
+  "license": "GPL-2.0-or-later",
+  "source": "https://www.dosbox.com"
+}

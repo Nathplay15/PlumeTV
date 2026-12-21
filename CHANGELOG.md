@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Lean launcher, downloadable apps: karaoke, family games,
+  whiteboard, home cameras and photo frame added as small catalog
+  apps with prototypes in `apps/` (outside the shell); core size
+  budget documented and enforced via manifest `size_kb`.
+- Catalog massively expanded to 72 apps in 11 categories, integrating
+  well-known open-source projects (Kodi, mpv, VLC, RetroArch,
+  Moonlight, Chiaki, Navidrome, Home Assistant, Firefox, Syncthing,
+  AdGuard Home, Pi-hole, Immich, Kavita…) with license, official
+  source, honest Pi models and estimated size per manifest; store
+  loads the generated catalog index and filters by category.
+- Android/APK stance documented: no APKs in the catalog; Waydroid as
+  an optional Pi 4/5-only system add-on is roadmap.
+
 - Android TV-style feature expansion: Live TV EPG (M3U/XMLTV parsing,
   favorites, catch-up, recording scheduling), profiles with PIN and
   parental control, global search, continue watching, ambient mode,

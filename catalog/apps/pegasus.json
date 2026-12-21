@@ -1,0 +1,26 @@
+{
+  "id": "pegasus",
+  "name": "Pegasus Frontend",
+  "description": "Customizable retro-game frontend with themes. Alternative library view for your own ROM collection.",
+  "icon": "🦄",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "pegasus-frontend"
+  },
+  "permissions": [
+    "files",
+    "bluetooth"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50000,
+  "category": "games",
+  "license": "GPL-3.0",
+  "source": "https://pegasus-frontend.org"
+}

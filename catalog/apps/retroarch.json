@@ -1,0 +1,27 @@
+{
+  "id": "retroarch",
+  "name": "RetroArch",
+  "description": "The reference emulation frontend with hundreds of cores. Powerful but complex — PlumeTV's Retro app is the simple option. No ROMs or BIOS included.",
+  "icon": "🕹️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "retroarch"
+  },
+  "permissions": [
+    "files",
+    "bluetooth"
+  ],
+  "version": "0.1.0",
+  "size_kb": 60000,
+  "category": "games",
+  "license": "GPL-3.0",
+  "source": "https://www.retroarch.com"
+}

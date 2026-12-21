@@ -1,0 +1,23 @@
+{
+  "id": "jellyfin-media-player",
+  "name": "Jellyfin Media Player",
+  "description": "Official Jellyfin desktop/TV client with direct play. Needs Pi 4/5 for smooth 4K; use the lightweight PlumeTV Jellyfin app on Pi Zero.",
+  "icon": "🪼",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "jellyfin-media-player"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 120000,
+  "category": "media",
+  "license": "GPL-3.0",
+  "source": "https://github.com/jellyfin/jellyfin-media-player"
+}

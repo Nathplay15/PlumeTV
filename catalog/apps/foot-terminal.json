@@ -1,0 +1,26 @@
+{
+  "id": "foot-terminal",
+  "name": "Foot Terminal",
+  "description": "Fast, lightweight Wayland terminal for tinkerers. Keyboard recommended.",
+  "icon": "⌨️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "foot"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 5000,
+  "category": "utilities",
+  "license": "MIT",
+  "source": "https://codeberg.org/dnkl/foot"
+}

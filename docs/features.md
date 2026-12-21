@@ -39,10 +39,20 @@ image backends behind some settings are listed separately.
   excluded). Import is roadmap.
 - **First-boot wizard**: language first, then settings; full guided
   Wi-Fi/timezone/profile flow is roadmap.
-- **Catalog**: 12 apps — IPTV, Jellyfin, Plex, YouTube lite, radio,
-  music & podcasts, USB files, photos, weather (all Pi Zero-safe),
-  retro gaming (all models, cores adapted per Pi — see [retro.md](retro.md)), Crunchyroll/Bilibili web (Pi 4/5). The
-  validator still rejects web apps on the light profile.
+- **Catalog**: **72 apps** in 11 categories (media, music, games,
+  web, utilities, home, photos, reading, communication, education,
+  system), filterable by category in the store (C key), each with
+  license, official source, permissions and estimated size. PlumeTV's
+  own apps (IPTV, Jellyfin/Plex clients, YouTube lite, radio, music,
+  USB files, photos, weather, Retro, karaoke, family games,
+  whiteboard, home cameras, photo frame) sit next to well-known
+  open-source projects integrated as Debian/web packages (Kodi, mpv,
+  VLC, RetroArch, Moonlight, Chiaki, Navidrome, Home Assistant
+  dashboard, Firefox/Chromium, Syncthing, AdGuard Home, Pi-hole,
+  Immich, Kavita…). The validator rejects web apps on the light
+  profile and oversized Pi Zero native apps. Lean-launcher principle:
+  optional features are downloadable apps, never launcher bloat —
+  see [downloadable-apps.md](downloadable-apps.md).
 
 ## Roadmap (needs hardware or a real backend — technical plan)
 
@@ -62,6 +72,13 @@ image backends behind some settings are listed separately.
   with a size-capped local cache (see personalization.md).
 - **Voice remote / assistant**: push-to-talk search first; no
   always-listening on Pi Zero.
+- **Android apps (optional, Pi 4/5 only)**: an Android APK does not
+  run natively on Linux/Pi, so Android-only apps (for example a
+  "Media Hub" APK — exact app still to be identified, nothing is
+  promised) are **not** catalog entries. The honest optional path is
+  **Waydroid** as a heavy system add-on on Pi 4/5 only: too heavy for
+  Pi Zero/3, Widevine L3 (SD) for DRM video, some apps refuse to run
+  without Google certification. Roadmap, not a catalog app.
 - **Real app installs** from the catalog with permission isolation
   and signed packages; per-app cache/permissions screens.
 - **Import** of settings backup, multi-room sync of profiles.

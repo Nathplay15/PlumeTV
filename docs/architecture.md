@@ -52,6 +52,27 @@ One project, two image profiles, one shared interface:
   (see [i18n.md](i18n.md)).
 - **OTA updates**: planned (see roadmap), not yet implemented.
 
+## Lean launcher, downloadable apps
+
+**The built-in launcher stays minimal; optional features are small
+apps installed from the catalog and uninstallable.** Karaoke, family
+games, whiteboard, home cameras, photo frame and the dozens of
+open-source apps in the catalog must never grow the core image that
+boots on a Pi Zero.
+
+Size budget:
+
+- Shell code (`shell/app.js` + `lib.js` + CSS + HTML): **~51 KiB
+  today, hard budget 250 KiB** (translations and fonts excluded).
+  The catalog itself is data (`catalog/index.json`, generated from
+  manifests), loaded at runtime — adding apps adds zero launcher code.
+- Every manifest declares `size_kb`; the validator rejects a native
+  app targeting Pi Zero over **10 MiB** installed. Heavy payloads
+  (emulator cores, game packs, media) ship as separate optional
+  downloads.
+- If a feature is optional for some households, it is a catalog app,
+  not a launcher feature. See [downloadable-apps.md](downloadable-apps.md).
+
 ## Store
 
 The catalog is a Git repository of JSON manifests (see

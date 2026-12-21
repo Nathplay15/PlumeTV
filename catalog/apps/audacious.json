@@ -1,0 +1,26 @@
+{
+  "id": "audacious",
+  "name": "Audacious",
+  "description": "Classic Winamp-style audio player, very light, skins and plugins.",
+  "icon": "🎚️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "audacious"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 20000,
+  "category": "music",
+  "license": "BSD-2-Clause",
+  "source": "https://audacious-media-player.org"
+}

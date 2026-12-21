@@ -1,0 +1,25 @@
+{
+  "id": "shotwell",
+  "name": "Shotwell",
+  "description": "Photo manager: import, organize and slideshow local photos.",
+  "icon": "📷",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "shotwell"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 60000,
+  "category": "photos",
+  "license": "LGPL-2.1-or-later",
+  "source": "https://wiki.gnome.org/Apps/Shotwell"
+}

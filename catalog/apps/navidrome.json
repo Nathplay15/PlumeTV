@@ -1,0 +1,27 @@
+{
+  "id": "navidrome",
+  "name": "Navidrome",
+  "description": "Self-hosted music server (Subsonic-compatible): stream your own collection to every device. Runs even on Pi Zero.",
+  "icon": "🎵",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "navidrome"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 40000,
+  "category": "music",
+  "license": "GPL-3.0",
+  "source": "https://www.navidrome.org"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "netflix-web",
+  "name": "Netflix (web, SD)",
+  "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app.",
+  "icon": "🍿",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.netflix.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "web",
+  "license": "Proprietary",
+  "source": "https://www.netflix.com"
+}

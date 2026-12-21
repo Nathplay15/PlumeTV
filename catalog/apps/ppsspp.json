@@ -1,0 +1,24 @@
+{
+  "id": "ppsspp",
+  "name": "PPSSPP",
+  "description": "PSP emulator. Pi 4/5 for full speed in most games; no games included.",
+  "icon": "🎴",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "ppsspp"
+  },
+  "permissions": [
+    "files",
+    "bluetooth"
+  ],
+  "version": "0.1.0",
+  "size_kb": 40000,
+  "category": "games",
+  "license": "GPL-2.0-or-later",
+  "source": "https://www.ppsspp.org"
+}

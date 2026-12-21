@@ -1,0 +1,27 @@
+{
+  "id": "gpodder",
+  "name": "gPodder",
+  "description": "Podcast manager: subscribe, download episodes, sync listening position. Light enough for every Pi.",
+  "icon": "🎙️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "gpodder"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 20000,
+  "category": "music",
+  "license": "GPL-3.0",
+  "source": "https://gpodder.github.io"
+}

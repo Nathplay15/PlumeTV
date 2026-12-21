@@ -2,6 +2,22 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "category": {
+      "enum": [
+        "media",
+        "music",
+        "games",
+        "web",
+        "utilities",
+        "home",
+        "photos",
+        "reading",
+        "communication",
+        "education",
+        "system"
+      ],
+      "type": "string"
+    },
     "description": {
       "minLength": 10,
       "type": "string"
@@ -35,6 +51,11 @@
       ],
       "type": "object"
     },
+    "license": {
+      "description": "SPDX license id of the app (e.g. GPL-3.0, MIT, Apache-2.0). PlumeTV's own apps are MIT.",
+      "minLength": 2,
+      "type": "string"
+    },
     "models": {
       "items": {
         "enum": [
@@ -61,11 +82,23 @@
           "bluetooth",
           "cast",
           "recording",
-          "none"
+          "none",
+          "microphone"
         ]
       },
       "type": "array",
       "uniqueItems": true
+    },
+    "size_kb": {
+      "description": "Estimated installed size in KiB. Lean-launcher rule: downloadable apps stay small; a native app targeting Pi Zero must fit the catalog size budget.",
+      "maximum": 10240,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "source": {
+      "description": "Official upstream project page/repository.",
+      "pattern": "^https://",
+      "type": "string"
     },
     "type": {
       "enum": [
@@ -87,7 +120,11 @@
     "models",
     "install",
     "permissions",
-    "version"
+    "version",
+    "size_kb",
+    "category",
+    "license",
+    "source"
   ],
   "title": "PlumeTV app manifest",
   "type": "object"

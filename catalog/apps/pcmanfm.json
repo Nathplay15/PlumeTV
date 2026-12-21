@@ -1,0 +1,27 @@
+{
+  "id": "pcmanfm",
+  "name": "PCManFM Files",
+  "description": "Simple graphical file manager for USB drives and network shares.",
+  "icon": "🗂️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "pcmanfm"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 15000,
+  "category": "utilities",
+  "license": "GPL-2.0-or-later",
+  "source": "https://github.com/lxde/pcmanfm"
+}

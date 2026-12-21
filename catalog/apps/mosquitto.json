@@ -1,0 +1,26 @@
+{
+  "id": "mosquitto",
+  "name": "Mosquitto MQTT",
+  "description": "Lightweight MQTT broker for home automation. Runs happily on Pi Zero.",
+  "icon": "📨",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "mosquitto"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 3000,
+  "category": "home",
+  "license": "EPL-2.0",
+  "source": "https://mosquitto.org"
+}

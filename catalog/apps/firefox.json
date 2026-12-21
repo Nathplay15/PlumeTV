@@ -1,0 +1,24 @@
+{
+  "id": "firefox",
+  "name": "Firefox",
+  "description": "Full web browser (Mozilla). Pi 4/5 with enough RAM; not for the light profile.",
+  "icon": "🦊",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "firefox-esr"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0",
+  "size_kb": 200000,
+  "category": "utilities",
+  "license": "MPL-2.0",
+  "source": "https://www.mozilla.org/firefox/"
+}

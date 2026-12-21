@@ -1,0 +1,26 @@
+{
+  "id": "wireguard",
+  "name": "WireGuard",
+  "description": "Modern VPN client: route the TV box through your home network or a VPN provider.",
+  "icon": "🛡️",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "wireguard"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 5000,
+  "category": "system",
+  "license": "GPL-2.0",
+  "source": "https://www.wireguard.com"
+}

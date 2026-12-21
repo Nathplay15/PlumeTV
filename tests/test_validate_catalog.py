@@ -12,7 +12,9 @@ BASE = {
     "id": "test-app", "name": "Test", "description": "Test application.",
     "type": "native", "models": ["zero", "pi5"],
     "install": {"method": "plumetv-package", "package": "plumetv-test"},
-    "permissions": ["network"], "version": "0.1.0",
+    "permissions": ["network"], "version": "0.1.0", "size_kb": 300,
+    "category": "media", "license": "MIT",
+    "source": "https://github.com/Nathplay15/PlumeTV",
 }
 
 
@@ -41,6 +43,18 @@ def main():
               True, "unknown permission rejected"),
         check({**BASE, "version": "1.0"},
               True, "invalid version rejected"),
+        check({k: v for k, v in BASE.items() if k != "size_kb"},
+              True, "missing size_kb rejected (lean-launcher budget)"),
+        check({**BASE, "size_kb": 99999},
+              True, "oversized Pi Zero native app rejected"),
+        check({**BASE, "permissions": ["microphone", "bluetooth"]},
+              False, "microphone permission accepted"),
+        check({**BASE, "category": "pirate-streams"},
+              True, "unknown category rejected"),
+        check({k: v for k, v in BASE.items() if k != "license"},
+              True, "missing license rejected"),
+        check({**BASE, "source": "http://example.com"},
+              True, "non-https source rejected"),
     ]
     real = vc.main()
     results.append(real == 0)

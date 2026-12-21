@@ -21,7 +21,10 @@ let lang = params.get("lang") || localStorage.getItem("plumetv-lang") || "en";
 let strings = {};
 let languages = [];
 
-const CATALOG = [
+/* Fallback core catalog; the full catalog loads from
+   catalog/index.json so the launcher code stays lean while the
+   store grows (see docs/downloadable-apps.md). */
+let CATALOG = [
   { id: "iptv", name: "IPTV", icon: "📡", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "TV channels from M3U playlists with EPG guide, recording and catch-up." },
   { id: "jellyfin", name: "Jellyfin", icon: "🎬", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Jellyfin media library on the TV." },
   { id: "plex", name: "Plex", icon: "🍿", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Plex media library on the TV." },
@@ -127,6 +130,19 @@ async function loadLanguage(code) {
 function compatibleApps() {
   return CATALOG.filter((a) => a.models.includes(model) &&
     L.profileCanUse(activeProfile(), a));
+}
+
+let storeCategory = "all";
+async function loadCatalog() {
+  try {
+    const r = await fetch("../catalog/index.json");
+    if (!r.ok) return;
+    const data = await r.json();
+    if (Array.isArray(data.apps) && data.apps.length) {
+      CATALOG = data.apps;
+      render();
+    }
+  } catch { /* offline prototype: keep the fallback catalog */ }
 }
 
 /* ---------- rendering helpers ---------- */
@@ -287,11 +303,13 @@ function renderSearch() {
 function renderStore() {
   const grid = document.getElementById("storeGrid");
   grid.innerHTML = "";
-  compatibleApps().forEach((a) => grid.appendChild(
-    tile(a, installed.has(a.id) ? t("installed") : t("install"))));
-  document.getElementById("storeHint").textContent = t("store_hint", {
-    model: MODELS[model].label, profile,
-  });
+  compatibleApps()
+    .filter((a) => storeCategory === "all" || a.category === storeCategory)
+    .forEach((a) => grid.appendChild(tile(a,
+      installed.has(a.id) ? t("installed")
+        : `${t("install")}${a.size_kb ? ` · ${Math.max(1, Math.round(a.size_kb / 1024))} MB` : ""}`)));
+  document.getElementById("storeHint").textContent =
+    `${t("store_hint", { model: MODELS[model].label, profile })} [${storeCategory}]`;
 }
 
 function renderProfiles() {
@@ -681,6 +699,13 @@ document.addEventListener("keydown", (e) => {
     if (id) toggleFav(id);
     return;
   }
+  if (e.key.toLowerCase() === "c" && currentView === "store") {
+    const cats = ["all", ...new Set(compatibleApps().map((a) => a.category).filter(Boolean))];
+    storeCategory = cats[(cats.indexOf(storeCategory) + 1) % cats.length];
+    renderStore();
+    document.querySelector("#view-store .tile")?.focus();
+    return;
+  }
   if (e.key.toLowerCase() === "r" && currentView === "live") {
     const c = channels.find((ch) => ch.id === document.activeElement?.dataset?.id);
     if (c) scheduleRecording(c);
@@ -730,6 +755,7 @@ function maybeFirstBoot() {
   } catch { languages = [{ code: "en", name: "English" }]; }
   await loadLanguage(lang);
   render();
+  loadCatalog();
   show("home");
   maybeFirstBoot();
   tickClock();

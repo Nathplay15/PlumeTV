@@ -1,0 +1,23 @@
+{
+  "id": "prime-video-web",
+  "name": "Prime Video (web, SD)",
+  "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only.",
+  "icon": "📦",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.primevideo.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 50,
+  "category": "web",
+  "license": "Proprietary",
+  "source": "https://www.primevideo.com"
+}

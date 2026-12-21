@@ -1,0 +1,24 @@
+{
+  "id": "calibre",
+  "name": "Calibre",
+  "description": "Ebook library manager and converter. Pi 4/5 recommended for large libraries.",
+  "icon": "📚",
+  "type": "debian",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "calibre"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 300000,
+  "category": "reading",
+  "license": "GPL-3.0",
+  "source": "https://calibre-ebook.com"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "shortwave",
+  "name": "Shortwave Radio",
+  "description": "Internet radio with 30,000+ stations from the Radio Browser directory.",
+  "icon": "📻",
+  "type": "debian",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "shortwave"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 40000,
+  "category": "music",
+  "license": "GPL-3.0-or-later",
+  "source": "https://gitlab.gnome.org/World/Shortwave"
+}

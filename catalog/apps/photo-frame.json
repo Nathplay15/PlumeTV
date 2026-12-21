@@ -1,0 +1,27 @@
+{
+  "id": "photo-frame",
+  "name": "Photo Frame",
+  "description": "Turn the TV into a digital photo frame: slideshow from a NAS, network share or USB folder, with clock, date and gentle transitions. Runs happily on Pi Zero.",
+  "icon": "🖼️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-photo-frame"
+  },
+  "permissions": [
+    "files",
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 300,
+  "category": "photos",
+  "license": "MIT",
+  "source": "https://github.com/Nathplay15/PlumeTV"
+}

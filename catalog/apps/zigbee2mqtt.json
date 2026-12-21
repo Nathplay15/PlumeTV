@@ -1,0 +1,26 @@
+{
+  "id": "zigbee2mqtt",
+  "name": "Zigbee2MQTT",
+  "description": "Bridge your Zigbee devices to MQTT/Home Assistant with a USB coordinator.",
+  "icon": "📡",
+  "type": "debian",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "apt",
+    "package": "zigbee2mqtt"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 80000,
+  "category": "home",
+  "license": "GPL-3.0",
+  "source": "https://www.zigbee2mqtt.io"
+}
