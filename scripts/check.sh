@@ -12,6 +12,7 @@ python3 tools/validate_i18n.py
 echo "== Tests =="
 python3 tests/test_validate_catalog.py
 python3 tests/test_remote_server.py
+python3 tests/test_ui_qa.py
 
 echo "== JavaScript syntax =="
 if command -v node >/dev/null 2>&1; then

@@ -191,6 +191,11 @@ function applyAppearance() {
   document.body.classList.toggle("high-contrast", settings.highContrast);
   document.body.classList.toggle("reduce-motion", settings.reduceMotion);
   document.body.style.fontSize = `${settings.uiZoom}%`;
+  // TV safe area: base margin + user overscan compensation, so
+  // nothing is ever clipped by the TV bezel (docs/ui-qa.md).
+  const root = document.documentElement.style;
+  root.setProperty("--safe-x", `${3.5 + settings.overscan * 0.5}vw`);
+  root.setProperty("--safe-y", `${3 + settings.overscan * 0.5}vh`);
   const night = settings.nightMode === "on" ||
     (settings.nightMode === "auto" && (new Date().getHours() >= 22 || new Date().getHours() < 7));
   document.body.classList.toggle("night", night);
@@ -1041,6 +1046,22 @@ function handleAction(action) {
   }
   moveFocus(action);
 }
+
+/* Focus QA: focused element always scrolled into the safe area,
+   and focus is never lost to <body> when a view re-renders —
+   remote/gamepad/keyboard navigation stays coherent. */
+document.addEventListener("focusin", (e) => {
+  e.target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+});
+document.addEventListener("focusout", () => {
+  setTimeout(() => {
+    if (document.activeElement === document.body) {
+      document.querySelector(
+        `#view-${currentView} .tile, #view-${currentView} .control, ` +
+        `#view-${currentView} .key`)?.focus();
+    }
+  }, 0);
+});
 
 document.addEventListener("keydown", (e) => {
   armIdle();

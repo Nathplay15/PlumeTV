@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **UI/UX QA pass**: TV safe area against overscan (the overscan
+  setting is now actually applied), no horizontal overflow, fluid
+  type scale 720p→4K, ellipsis truncation with expansion on focus
+  for long titles (German/Russian/Finnish), RTL-safe logical
+  properties, focus always visible and never lost, accessibility
+  text sizes reflow without clipping. Guard tests in
+  `tests/test_ui_qa.py`, rules in `docs/ui-qa.md`.
 - **Optional cloud AI assistants** (catalog 261 → 262): local
   assistant stays the default; ChatGPT, Claude, Gemini, Mistral,
   Ollama/LM Studio (LAN) and custom OpenAI-compatible endpoints are
