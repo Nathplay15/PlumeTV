@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate the app catalog
+        run: python3 tools/validate_catalog.py
+      - name: Validate translations
+        run: python3 tools/validate_i18n.py
+      - name: Validator tests
+        run: python3 tests/test_validate_catalog.py
+      - name: Interface JavaScript syntax
+        run: node --check shell/app.js
+      - name: ShellCheck
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          shellcheck image/build.sh scripts/check.sh \
+            image/stage-plumetv/prerun.sh \
+            image/stage-plumetv/00-plumetv/01-run.sh
