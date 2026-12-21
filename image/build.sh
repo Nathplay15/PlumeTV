@@ -151,6 +151,19 @@ if [ "$MODE" = "direct" ]; then
     set -x
     $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update
     set +x
+    # Candidate version of a package, empty when it has none.
+    # apt-cache policy exits 100 for unknown/virtual-only names on
+    # recent apt (CI run 50849351192: silent exit 100 right after
+    # apt-get update); with pipefail that failure propagated
+    # through the command substitution and set -e killed the
+    # script before any diagnostic could name the package.
+    # The "|| true" makes "no candidate" a value, not a death.
+    apt_candidate() {
+      local version
+      version="$(apt-cache policy "$1" 2>/dev/null \
+        | awk '/Candidate:/ {print $2; exit}' || true)"
+      printf '%s' "$version"
+    }
     # qemu user-mode emulation, package layout by release:
     #   - Recent Debian/Ubuntu (qemu >= 10): qemu-user-static was
     #     removed and is only a virtual package provided by
@@ -170,8 +183,8 @@ if [ "$MODE" = "direct" ]; then
     QEMU_PACKAGE=""
     for candidate in qemu-user-binfmt qemu-user-static \
         qemu-user-binfmt-hwe; do
-      candidate_version="$(apt-cache policy "$candidate" 2>/dev/null \
-        | awk '/Candidate:/ {print $2; exit}')"
+      candidate_version="$(apt_candidate "$candidate")"
+      echo "  ${candidate}: candidate ${candidate_version:-none}"
       if [ -n "$candidate_version" ] \
           && [ "$candidate_version" != "(none)" ]; then
         QEMU_PACKAGE="$candidate"
@@ -192,8 +205,7 @@ if [ "$MODE" = "direct" ]; then
     MISSING_PACKAGES=""
     # shellcheck disable=SC2086 # package list is intentionally split
     for package in $HOST_PACKAGES "$QEMU_PACKAGE"; do
-      candidate_version="$(apt-cache policy "$package" 2>/dev/null \
-        | awk '/Candidate:/ {print $2; exit}')"
+      candidate_version="$(apt_candidate "$package")"
       echo "  ${package}: candidate ${candidate_version:-none}"
       if [ -z "$candidate_version" ] \
           || [ "$candidate_version" = "(none)" ]; then
@@ -212,8 +224,7 @@ if [ "$MODE" = "direct" ]; then
     # bmap-tools only adds optional .bmap output; skip it with a
     # warning where the release no longer ships it.
     OPTIONAL_PACKAGES=""
-    bmap_candidate="$(apt-cache policy bmap-tools 2>/dev/null \
-      | awk '/Candidate:/ {print $2; exit}')"
+    bmap_candidate="$(apt_candidate bmap-tools)"
     if [ -n "$bmap_candidate" ] && [ "$bmap_candidate" != "(none)" ]; then
       OPTIONAL_PACKAGES="bmap-tools"
     else
