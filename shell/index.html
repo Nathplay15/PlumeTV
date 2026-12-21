@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlumeTV</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">🪶 PlumeTV</div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="model" id="modelLabel"></div>
+</header>
+
+<nav id="tabs" aria-label="Sections">
+  <button data-view="home" class="tab" data-i18n="home">Home</button>
+  <button data-view="store" class="tab" data-i18n="store">App Store</button>
+  <button data-view="settings" class="tab" data-i18n="settings">Settings</button>
+</nav>
+
+<main>
+  <section id="view-home" class="view">
+    <h1 data-i18n="greeting">Good evening</h1>
+    <p class="hint" data-i18n="hint"></p>
+    <div class="grid" id="homeGrid"></div>
+  </section>
+
+  <section id="view-store" class="view hidden">
+    <h1 data-i18n="store">App Store</h1>
+    <p class="hint" id="storeHint"></p>
+    <div class="grid" id="storeGrid"></div>
+  </section>
+
+  <section id="view-settings" class="view hidden">
+    <h1 data-i18n="settings">Settings</h1>
+    <div class="grid" id="settingsGrid"></div>
+    <div class="grid hidden" id="languageGrid"></div>
+  </section>
+
+  <section id="view-app" class="view hidden">
+    <h1 id="appTitle"></h1>
+    <p id="appDesc" class="app-desc"></p>
+    <p class="hint" data-i18n="prototype_note"></p>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<script src="app.js"></script>
+</body>
+</html>

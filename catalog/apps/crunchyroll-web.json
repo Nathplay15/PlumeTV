@@ -1,0 +1,19 @@
+{
+  "id": "crunchyroll-web",
+  "name": "Crunchyroll (web)",
+  "description": "Crunchyroll full screen via the kiosk browser. Pi 4/5 only: impossible on Pi Zero (DRM + browser).",
+  "icon": "🍥",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.crunchyroll.com"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0"
+}

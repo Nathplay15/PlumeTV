@@ -1,0 +1,23 @@
+{
+  "id": "iptv",
+  "name": "IPTV",
+  "description": "TV channels from M3U playlists with EPG program guide. Hardware decoding, remote-control zapping.",
+  "icon": "📡",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-iptv"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,12 @@
+# PlumeTV — light profile: Pi Zero, Pi Zero 2 W, Pi 3
+# Minimal Debian base, no browser, native interface.
+IMG_NAME="plumetv-lite"
+RELEASE="bookworm"
+DEPLOY_COMPRESSION="xz"
+LOCALE_DEFAULT="en_GB.UTF-8"
+TARGET_HOSTNAME="plumetv"
+KEYBOARD_KEYMAP="us"
+TIMEZONE_DEFAULT="Etc/UTC"
+ENABLE_SSH=0
+# Stages: pi-gen minimal base + PlumeTV stage, no desktop.
+STAGE_LIST="stage0 stage1 stage2 stage-plumetv"

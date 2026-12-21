@@ -1,0 +1,14 @@
+[Unit]
+Description=PlumeTV — first-boot wizard
+Before=plumetv-shell.service
+ConditionPathExists=!/var/lib/plumetv/firstboot-done
+
+[Service]
+Type=oneshot
+# The wizard (language, Wi-Fi/Ethernet, timezone) is being written;
+# this service sets the marker so it runs only once.
+ExecStart=/bin/sh -c "mkdir -p /var/lib/plumetv && touch /var/lib/plumetv/firstboot-done"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

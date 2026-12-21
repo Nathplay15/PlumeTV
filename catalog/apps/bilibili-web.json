@@ -1,0 +1,19 @@
+{
+  "id": "bilibili-web",
+  "name": "Bilibili (web)",
+  "description": "Bilibili full screen via the kiosk browser. Pi 4/5 only.",
+  "icon": "📺",
+  "type": "web",
+  "models": [
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "web-app",
+    "url": "https://www.bilibili.tv"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,40 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans CJK SC",
+    "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", sans-serif;
+  background: linear-gradient(160deg, #10131f 0%, #1b2138 60%, #232b4d 100%);
+  color: #f2f4ff; min-height: 100vh; padding: 2.5rem 3.5rem;
+}
+header { display: flex; align-items: baseline; gap: 2rem; }
+.logo { font-size: 2rem; font-weight: 700; }
+.clock { font-size: 1.4rem; opacity: .85; }
+.model { margin-inline-start: auto; opacity: .7; }
+nav { display: flex; gap: 1rem; margin: 2rem 0; }
+.tab {
+  background: rgba(255,255,255,.08); color: inherit; border: 2px solid transparent;
+  border-radius: 999px; padding: .6rem 1.6rem; font-size: 1.1rem; cursor: pointer;
+}
+.tab.active { background: rgba(255,255,255,.18); }
+h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+.hint { opacity: .75; margin-bottom: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; }
+.tile {
+  text-align: start;
+  background: rgba(255,255,255,.07); border: 3px solid transparent; border-radius: 18px;
+  padding: 1.6rem 1.2rem; color: inherit; cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.tile .icon { font-size: 2.6rem; display: block; margin-bottom: .8rem; }
+.tile .name { font-size: 1.25rem; font-weight: 600; display: block; }
+.tile .desc { opacity: .75; font-size: .95rem; display: block; margin-top: .4rem; }
+.tile .badge {
+  display: inline-block; margin-top: .8rem; font-size: .8rem; padding: .15rem .6rem;
+  border-radius: 999px; background: rgba(120,200,255,.25);
+}
+.tile:focus, .tab:focus {
+  outline: none; border-color: #7cc4ff; background: rgba(124,196,255,.18);
+  transform: scale(1.04);
+}
+.hidden { display: none; }
+.app-desc { font-size: 1.2rem; max-width: 60ch; margin: 1rem 0; }
+footer { margin-top: 3rem; opacity: .55; font-size: .9rem; }

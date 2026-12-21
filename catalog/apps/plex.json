@@ -1,0 +1,22 @@
+{
+  "id": "plex",
+  "name": "Plex",
+  "description": "Your Plex media library on the TV. Direct play or server transcoding on Pi Zero.",
+  "icon": "🍿",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-plex"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,11 @@
+# PlumeTV — full profile: Pi 4, Pi 5
+# Debian base + kiosk browser for full-screen web apps.
+IMG_NAME="plumetv-full"
+RELEASE="bookworm"
+DEPLOY_COMPRESSION="xz"
+LOCALE_DEFAULT="en_GB.UTF-8"
+TARGET_HOSTNAME="plumetv"
+KEYBOARD_KEYMAP="us"
+TIMEZONE_DEFAULT="Etc/UTC"
+ENABLE_SSH=0
+STAGE_LIST="stage0 stage1 stage2 stage-plumetv"

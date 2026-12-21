@@ -1,0 +1,11 @@
+# Image builds
+image/pi-gen/
+image/work-*/
+*.img
+*.img.xz
+*.zip
+
+# Misc
+__pycache__/
+*.pyc
+.DS_Store

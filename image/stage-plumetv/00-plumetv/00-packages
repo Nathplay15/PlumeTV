@@ -1,0 +1,12 @@
+# Base profile packages (shared light/full).
+# The full profile's kiosk browser is added by 01-run.sh based on
+# PLUMETV_PROFILE, so it is never installed on Pi Zero.
+# Noto fonts cover Latin, Cyrillic, Greek, Arabic, Hebrew,
+# Devanagari, Thai and CJK scripts for the multilingual interface.
+cage
+mpv
+cec-utils
+python3
+fonts-noto-core
+fonts-noto-cjk
+fonts-noto-color-emoji

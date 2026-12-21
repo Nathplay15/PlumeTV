@@ -1,0 +1,22 @@
+{
+  "id": "meteo",
+  "name": "Weather",
+  "description": "Weather forecast in full screen, readable from the couch.",
+  "icon": "🌤️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-meteo"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0"
+}

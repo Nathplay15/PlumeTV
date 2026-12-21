@@ -1,0 +1,15 @@
+[Unit]
+Description=PlumeTV — TV interface
+After=network.target systemd-user-sessions.service
+Wants=network.target
+
+[Service]
+Type=simple
+# Minimal Wayland (cage): the interface starts directly, no desktop.
+# On the light profile, the native launcher will replace the local server.
+ExecStart=/usr/bin/cage -- /usr/bin/python3 -m http.server 8080 --directory /opt/plumetv/shell
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
