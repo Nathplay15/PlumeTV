@@ -58,6 +58,9 @@
         "enum": [
           "network",
           "files",
+          "bluetooth",
+          "cast",
+          "recording",
           "none"
         ]
       },

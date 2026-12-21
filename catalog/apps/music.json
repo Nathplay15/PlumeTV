@@ -1,0 +1,23 @@
+{
+  "id": "music",
+  "name": "Music & Podcasts",
+  "description": "Local music, podcasts and internet radio with a couch-friendly player.",
+  "icon": "🎵",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-music"
+  },
+  "permissions": [
+    "network",
+    "files"
+  ],
+  "version": "0.1.0"
+}

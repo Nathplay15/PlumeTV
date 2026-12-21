@@ -11,10 +11,13 @@ python3 tools/validate_i18n.py
 
 echo "== Tests =="
 python3 tests/test_validate_catalog.py
+python3 tests/test_remote_server.py
 
 echo "== JavaScript syntax =="
 if command -v node >/dev/null 2>&1; then
   node --check shell/app.js
+  node --check shell/lib.js
+  node tests/test_shell_lib.js
 else
   echo "(node not found, skipped)"
 fi

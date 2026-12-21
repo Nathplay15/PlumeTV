@@ -46,6 +46,31 @@ Honest up front, rather than discovered after installing:
 The full matrix, model by model and service by service, is in
 [docs/compatibility.md](docs/compatibility.md).
 
+## Features (Android TV-style, Pi Zero-first)
+
+- **Live TV with EPG guide**: M3U + XMLTV, now/next, favorites,
+  catch-up/replay, recording scheduling.
+- **Profiles & parental control**: kids profile, PIN, app allow-list.
+- **Global search** across channels, Jellyfin/Plex and apps, with an
+  on-screen keyboard; continue watching and recents on the home rows.
+- **Personalization**: themes, wallpaper gallery, tile size,
+  clock/weather, configurable rows, **free app reordering and pinning**
+  (Fire TV-style).
+- **Display**: all EDID resolutions, refresh-rate (Hz) selection,
+  automatic frame-rate matching (24/25/50/60), HDR, overscan,
+  HDMI-CEC; VRR status documented honestly in
+  [docs/display.md](docs/display.md).
+- **Sound**: output selection, passthrough, audio delay and a
+  **5-band equalizer** with presets (PipeWire / ALSA backends).
+- **System**: ambient/screensaver mode, night mode, sleep timer,
+  phone remote (local web page), cast receiver toggle, settings
+  backup, accessibility (subtitles, zoom, contrast).
+- **Catalog**: 12 apps including music & podcasts, USB files, photos
+  and retro gaming on every model (cores adapted per Pi).
+
+Full matrix of what works today vs what is roadmap (cast, Bluetooth,
+OTA, recording backend): [docs/features.md](docs/features.md).
+
 ## App store
 
 PlumeTV ships its own store, fed by a **Git catalog**

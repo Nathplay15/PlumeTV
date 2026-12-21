@@ -1,0 +1,23 @@
+{
+  "id": "retrogaming",
+  "name": "Retro",
+  "description": "Lightweight retro gaming, simpler than RetroArch: ROM library from USB/folders, box art, Bluetooth/USB gamepads, save states. Emulator cores adapt to your Pi model. No ROMs or BIOS included — bring your own legally obtained games.",
+  "icon": "🕹️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-retrogaming"
+  },
+  "permissions": [
+    "files",
+    "bluetooth"
+  ],
+  "version": "0.1.0"
+}

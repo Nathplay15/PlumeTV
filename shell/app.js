@@ -1,54 +1,107 @@
 "use strict";
-/* PlumeTV — TV interface prototype.
-   Remote-first navigation: arrow keys + Enter (OK) + Esc (back).
-   Interface strings live in i18n/<code>.json (25 languages, RTL aware);
-   the app catalog below mirrors catalog/apps/*.json in this repository.
-   On the real image both are read from the installed system. */
+/* PlumeTV — TV interface.
+   Remote-first navigation: arrows + Enter (OK) + Esc (back).
+   Strings in i18n/<code>.json (25 languages, RTL aware); pure logic in
+   lib.js (settings, profiles/PIN, EPG parsing, search, equalizer,
+   personalization, display modes). State persists in localStorage in
+   this prototype; on the image it lives in ~/.config/plumetv/. */
 
+const L = window.PlumeLib;
 const MODELS = {
-  zero:  { label: "Raspberry Pi Zero",    profile: "light" },
+  zero:  { label: "Raspberry Pi Zero",     profile: "light" },
   zero2: { label: "Raspberry Pi Zero 2 W", profile: "light" },
-  pi3:   { label: "Raspberry Pi 3",       profile: "light" },
-  pi4:   { label: "Raspberry Pi 4",       profile: "full" },
-  pi5:   { label: "Raspberry Pi 5",       profile: "full" },
+  pi3:   { label: "Raspberry Pi 3",        profile: "light" },
+  pi4:   { label: "Raspberry Pi 4",        profile: "full" },
+  pi5:   { label: "Raspberry Pi 5",        profile: "full" },
 };
-
 const params = new URLSearchParams(location.search);
 const model = MODELS[params.get("model")] ? params.get("model") : "zero";
+const profile = MODELS[model].profile;
 let lang = params.get("lang") || localStorage.getItem("plumetv-lang") || "en";
 let strings = {};
 let languages = [];
 
 const CATALOG = [
-  { id: "iptv", name: "IPTV", icon: "📡", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "TV channels from M3U playlists with EPG guide." },
-  { id: "jellyfin", name: "Jellyfin", icon: "🎬", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "Your Jellyfin media library on the TV." },
-  { id: "plex", name: "Plex", icon: "🍿", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "Your Plex media library on the TV." },
-  { id: "youtube-lite", name: "YouTube (lite)", icon: "▶️", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "YouTube without a browser, built for Pi Zero." },
-  { id: "radio", name: "Radio", icon: "📻", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "Internet radio and podcasts." },
-  { id: "meteo", name: "Weather", icon: "🌤️", type: "native",
-    models: ["zero", "zero2", "pi3", "pi4", "pi5"],
-    description: "Forecast readable from the couch." },
-  { id: "crunchyroll-web", name: "Crunchyroll (web)", icon: "🍥", type: "web",
-    models: ["pi4", "pi5"],
-    description: "Full-screen web app. Pi 4/5 only." },
-  { id: "bilibili-web", name: "Bilibili (web)", icon: "📺", type: "web",
-    models: ["pi4", "pi5"],
-    description: "Full-screen web app. Pi 4/5 only." },
+  { id: "iptv", name: "IPTV", icon: "📡", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "TV channels from M3U playlists with EPG guide, recording and catch-up." },
+  { id: "jellyfin", name: "Jellyfin", icon: "🎬", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Jellyfin media library on the TV." },
+  { id: "plex", name: "Plex", icon: "🍿", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Plex media library on the TV." },
+  { id: "youtube-lite", name: "YouTube (lite)", icon: "▶️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "YouTube without a browser, built for Pi Zero." },
+  { id: "radio", name: "Radio", icon: "📻", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Internet radio and podcasts." },
+  { id: "music", name: "Music & Podcasts", icon: "🎵", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Local music, podcasts and internet radio." },
+  { id: "usb-files", name: "USB Files", icon: "💾", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Browse and play files from USB drives." },
+  { id: "photos", name: "Photos", icon: "🖼️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Photo viewer and ambient slideshow." },
+  { id: "meteo", name: "Weather", icon: "🌤️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Forecast readable from the couch." },
+  { id: "retrogaming", name: "Retro", icon: "🕹️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Retro games with cores adapted to your Pi. Bring your own ROMs." },
+  { id: "crunchyroll-web", name: "Crunchyroll (web)", icon: "🍥", type: "web", models: ["pi4", "pi5"], description: "Full-screen web app. Pi 4/5 only." },
+  { id: "bilibili-web", name: "Bilibili (web)", icon: "📺", type: "web", models: ["pi4", "pi5"], description: "Full-screen web app. Pi 4/5 only." },
 ];
 
-const installed = new Set(["iptv", "jellyfin", "youtube-lite", "meteo"]);
+/* Demo live-TV data: on the image this comes from the user's M3U
+   playlist + XMLTV EPG, parsed by lib.js exactly like here. */
+const now = Date.now();
+const iso = (ms) => new Date(ms).toISOString().replace(/[-:T]/g, "").slice(0, 14);
+const DEMO_M3U = `#EXTM3U
+#EXTINF:-1 tvg-id="demo1" group-title="General" catchup="default" catchup-days="7",Demo One
+https://example.invalid/demo1.m3u8
+#EXTINF:-1 tvg-id="demo2" group-title="Movies",Demo Movies
+https://example.invalid/demo2.m3u8
+#EXTINF:-1 tvg-id="demo3" group-title="Kids",Demo Kids
+https://example.invalid/demo3.m3u8`;
+const DEMO_XMLTV = `<tv>
+<programme start="${iso(now - 1800e3)}" stop="${iso(now + 1800e3)}" channel="demo1"><title>Morning Show</title></programme>
+<programme start="${iso(now + 1800e3)}" stop="${iso(now + 5400e3)}" channel="demo1"><title>News at Noon</title></programme>
+<programme start="${iso(now - 3600e3)}" stop="${iso(now + 3600e3)}" channel="demo2"><title>The Great Film</title></programme>
+<programme start="${iso(now - 900e3)}" stop="${iso(now + 2700e3)}" channel="demo3"><title>Cartoon Time</title></programme>
+</tv>`;
+const channels = L.parseM3U(DEMO_M3U);
+const programmes = L.parseXMLTV(DEMO_XMLTV);
+
+/* Built-in wallpaper gallery: CSS gradients (zero download, Pi Zero
+   friendly). Searchable free sources (Openverse / Wikimedia Commons)
+   are wired in docs/personalization.md with a local cache; applying a
+   searched image stores its URL in settings.wallpaperUrl. */
+const WALLPAPERS = [
+  { id: "gradient", name: "Midnight", css: "linear-gradient(160deg,#10131f,#1b2138 60%,#232b4d)" },
+  { id: "ocean", name: "Ocean", css: "linear-gradient(160deg,#062a3a,#0a4d68 60%,#088f8f)" },
+  { id: "sunset", name: "Sunset", css: "linear-gradient(160deg,#2b1055,#7597de 55%,#ff7e5f)" },
+  { id: "forest", name: "Forest", css: "linear-gradient(160deg,#0b2417,#14532d 60%,#3f6212)" },
+  { id: "ember", name: "Ember", css: "linear-gradient(160deg,#1a0a0a,#571c1c 60%,#b45309)" },
+  { id: "mono", name: "Mono", css: "linear-gradient(160deg,#0a0a0a,#262626 60%,#404040)" },
+  { id: "plum", name: "Plum", css: "linear-gradient(160deg,#1e1033,#4c1d95 60%,#9d4edd)" },
+  { id: "sand", name: "Sand", css: "linear-gradient(160deg,#292018,#57534e 60%,#a8a29e)" },
+];
+const THEMES = ["midnight", "ocean", "sunset", "forest", "mono"];
+
+/* ---------- persistent state ---------- */
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(`plumetv-${key}`)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) { localStorage.setItem(`plumetv-${key}`, JSON.stringify(value)); },
+};
+let settings = L.mergeSettings(store.get("settings", null));
+let installed = new Set(store.get("installed", ["iptv", "jellyfin", "youtube-lite", "meteo", "music", "photos"]));
+let favorites = store.get("favorites", ["demo1"]);
+let recents = store.get("recents", []);
+let continueWatching = store.get("continue", [
+  { id: "demo-film", title: "The Great Film", app: "jellyfin", positionSec: 2400, durationSec: 7200, updatedAt: now },
+]);
+let profiles = store.get("profiles", null) || [
+  L.makeProfile("Family", { id: "family" }),
+  L.makeProfile("Kids", { id: "kids", kids: true, pin: "1234" }),
+];
+let activeProfileId = store.get("activeProfile", "family");
+let recordings = store.get("recordings", []);
 let currentView = "home";
 let previousView = "home";
+let searchQuery = "";
+let reorderMode = false;
+let idleTimer = null;
+let sleepTimer = null;
+
+const activeProfile = () => profiles.find((p) => p.id === activeProfileId) || profiles[0];
+const saveSettings = () => store.set("settings", settings);
 
 function t(key, vars = {}) {
   let s = strings[key] || key;
@@ -63,8 +116,7 @@ async function loadLanguage(code) {
     strings = await res.json();
     lang = code;
   } catch {
-    const res = await fetch("i18n/en.json");
-    strings = await res.json();
+    strings = await (await fetch("i18n/en.json")).json();
     lang = "en";
   }
   localStorage.setItem("plumetv-lang", lang);
@@ -73,108 +125,570 @@ async function loadLanguage(code) {
 }
 
 function compatibleApps() {
-  return CATALOG.filter((a) => a.models.includes(model));
+  return CATALOG.filter((a) => a.models.includes(model) &&
+    L.profileCanUse(activeProfile(), a));
 }
 
-function tile(app, badge, onClick) {
+/* ---------- rendering helpers ---------- */
+function tile(item, badge, onClick) {
   const b = document.createElement("button");
   b.className = "tile";
-  b.dataset.appId = app.id;
-  b.innerHTML = `<span class="icon">${app.icon}</span>
-    <span class="name">${app.name}</span>
-    <span class="desc">${app.description || ""}</span>
+  b.dataset.id = item.id;
+  b.innerHTML = `<span class="icon">${item.icon || "📺"}</span>
+    <span class="name"></span><span class="desc"></span>
     ${badge ? `<span class="badge">${badge}</span>` : ""}`;
-  b.addEventListener("click", onClick || (() => openApp(app)));
+  b.querySelector(".name").textContent = item.name || item.title || "";
+  b.querySelector(".desc").textContent = item.description || item.desc || "";
+  b.addEventListener("click", onClick || (() => openApp(item)));
   return b;
 }
 
+function row(titleKey, items, badgeFn) {
+  if (!items.length) return null;
+  const wrap = document.createElement("div");
+  wrap.className = "row";
+  const h = document.createElement("h2");
+  h.textContent = t(titleKey);
+  const grid = document.createElement("div");
+  grid.className = `grid tiles-${settings.tileSize}`;
+  items.forEach((item) => grid.appendChild(
+    tile(item, badgeFn ? badgeFn(item) : null, item.onClick)));
+  wrap.append(h, grid);
+  return wrap;
+}
+
+function applyAppearance() {
+  const wp = WALLPAPERS.find((w) => w.id === settings.wallpaper);
+  document.body.style.background = settings.wallpaperUrl
+    ? `center/cover url("${settings.wallpaperUrl}")`
+    : (wp ? wp.css : "");
+  document.body.dataset.theme = settings.theme;
+  document.body.classList.toggle("high-contrast", settings.highContrast);
+  document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+  document.body.style.fontSize = `${settings.uiZoom}%`;
+  const night = settings.nightMode === "on" ||
+    (settings.nightMode === "auto" && (new Date().getHours() >= 22 || new Date().getHours() < 7));
+  document.body.classList.toggle("night", night);
+  document.getElementById("weather").textContent =
+    settings.showWeather ? "🌤️ 18°" : "";
+  document.getElementById("clock").style.visibility =
+    settings.showClock ? "visible" : "hidden";
+}
+
+function renderHome() {
+  const host = document.getElementById("homeRows");
+  host.innerHTML = "";
+  const apps = L.orderApps(compatibleApps().filter((a) => installed.has(a.id)), settings);
+  const favChannels = channels.filter((c) => favorites.includes(c.id))
+    .map((c) => ({ ...c, icon: "⭐", description: channelDesc(c) }));
+  const recentApps = recents.map((id) => CATALOG.find((a) => a.id === id))
+    .filter((a) => a && compatibleApps().includes(a));
+  const cont = continueWatching.map((i) => ({
+    id: i.id, name: i.title, icon: "▶️",
+    description: `${t("resume")} · ${L.resumeLabel(i)} ${t("left")}`,
+  }));
+  const rows = {
+    favorites: () => row("favorites", favChannels),
+    continue: () => row("continue_watching", cont),
+    recent: () => row("recent", recentApps),
+    apps: () => row(reorderMode ? "reorder_hint" : "apps",
+      apps.map((a, i) => ({
+        ...a,
+        description: reorderMode ? `#${i + 1} · ${a.description}` : a.description,
+        onClick: reorderMode ? () => moveFocusedApp(a.id) : undefined,
+      }))),
+  };
+  settings.rows.forEach((r) => {
+    const el = rows[r] && rows[r]();
+    if (el) host.appendChild(el);
+  });
+}
+
+function channelDesc(channel) {
+  const { now: cur, next } = L.nowNext(programmes, channel.id, Date.now());
+  if (!cur) return channel.group || "";
+  const pct = L.progressPercent(cur, Date.now());
+  return `${cur.title} · ${pct}%${next ? ` → ${next.title}` : ""}`;
+}
+
+function renderLive() {
+  const grid = document.getElementById("liveGrid");
+  grid.innerHTML = "";
+  channels.forEach((c) => {
+    const fav = favorites.includes(c.id);
+    const el = tile(
+      { ...c, icon: fav ? "⭐" : "📡", description: channelDesc(c) },
+      c.catchup ? t("catchup") : null,
+      () => openChannel(c));
+    el.addEventListener("contextmenu", (e) => { e.preventDefault(); toggleFav(c.id); });
+    grid.appendChild(el);
+  });
+}
+
+function toggleFav(id) {
+  favorites = L.toggleFavorite(favorites, id);
+  store.set("favorites", favorites);
+  render();
+  show(currentView);
+}
+
+function openChannel(channel) {
+  recents = L.pushRecent(recents, "iptv");
+  store.set("recents", recents);
+  const { now: cur } = L.nowNext(programmes, channel.id, Date.now());
+  document.getElementById("appTitle").textContent = `📡 ${channel.name}`;
+  document.getElementById("appDesc").textContent =
+    `${cur ? cur.title : ""} — ${t("record_hint")}`;
+  show("app");
+}
+
+/* Long-press / R key on a live channel schedules a recording;
+   the backend plan (ffmpeg capture to USB/NAS) is in docs/features.md. */
+function scheduleRecording(channel) {
+  const { now: cur, next } = L.nowNext(programmes, channel.id, Date.now());
+  const target = next || cur;
+  if (!target) return;
+  recordings = [...recordings, {
+    channel: channel.id, title: target.title,
+    start: target.start, stop: target.stop,
+  }];
+  store.set("recordings", recordings);
+}
+
+function renderSearch() {
+  document.getElementById("searchBox").textContent = searchQuery || t("search_hint");
+  const kb = document.getElementById("keyboard");
+  kb.innerHTML = "";
+  "abcdefghijklmnopqrstuvwxyz0123456789".split("").concat(["⌫", "␣"]).forEach((ch) => {
+    const b = document.createElement("button");
+    b.className = "key tile";
+    b.textContent = ch;
+    b.addEventListener("click", () => {
+      searchQuery = ch === "⌫" ? searchQuery.slice(0, -1)
+        : searchQuery + (ch === "␣" ? " " : ch);
+      renderSearch();
+      document.querySelector("#keyboard .key")?.focus();
+    });
+    kb.appendChild(b);
+  });
+  const grid = document.getElementById("searchGrid");
+  grid.innerHTML = "";
+  const results = L.globalSearch(searchQuery, {
+    iptv: channels.map((c) => ({ ...c, title: c.name })),
+    jellyfin: continueWatching.map((i) => ({ ...i, name: i.title })),
+    apps: compatibleApps(),
+  });
+  results.forEach((r) => grid.appendChild(tile(
+    { id: r.id, name: r.title || r.name, icon: r.icon || "🔎",
+      description: r.source },
+    r.source, () => openApp(CATALOG.find((a) => a.id === r.id) || r))));
+}
+
+function renderStore() {
+  const grid = document.getElementById("storeGrid");
+  grid.innerHTML = "";
+  compatibleApps().forEach((a) => grid.appendChild(
+    tile(a, installed.has(a.id) ? t("installed") : t("install"))));
+  document.getElementById("storeHint").textContent = t("store_hint", {
+    model: MODELS[model].label, profile,
+  });
+}
+
+function renderProfiles() {
+  const grid = document.getElementById("profilesGrid");
+  grid.innerHTML = "";
+  profiles.forEach((p) => grid.appendChild(tile(
+    { id: p.id, name: p.name, icon: p.kids ? "🧒" : "👤",
+      description: p.kids ? t("kids_profile") : t("standard_profile") },
+    p.id === activeProfileId ? "✓" : (p.pinHash ? "🔒" : null),
+    () => selectProfile(p))));
+  grid.appendChild(tile(
+    { id: "add-profile", name: t("add_profile"), icon: "➕", description: "" },
+    null, addProfile));
+}
+
+function selectProfile(p) {
+  if (p.pinHash && p.id !== activeProfileId) return askPin(p, () => activate(p));
+  activate(p);
+}
+
+function activate(p) {
+  activeProfileId = p.id;
+  store.set("activeProfile", activeProfileId);
+  render();
+  show("home");
+}
+
+function addProfile() {
+  const name = `${t("profile")} ${profiles.length + 1}`;
+  profiles = [...profiles, L.makeProfile(name)];
+  store.set("profiles", profiles);
+  renderProfiles();
+  show("profiles");
+}
+
+function askPin(p, onOk) {
+  const pad = document.getElementById("pinPad");
+  pad.classList.remove("hidden");
+  pad.innerHTML = `<p class="hint">${t("enter_pin")} — ${p.name}</p>`;
+  let entered = "";
+  const display = document.createElement("div");
+  display.className = "pin-display";
+  pad.appendChild(display);
+  "1234567890".split("").concat(["⌫", "OK"]).forEach((k) => {
+    const b = document.createElement("button");
+    b.className = "key tile";
+    b.textContent = k;
+    b.addEventListener("click", () => {
+      if (k === "⌫") entered = entered.slice(0, -1);
+      else if (k === "OK") {
+        if (L.checkPin(p, entered)) { pad.classList.add("hidden"); onOk(); }
+        else { entered = ""; display.textContent = "✗"; return; }
+      } else if (entered.length < 8) entered += k;
+      display.textContent = "●".repeat(entered.length);
+    });
+    pad.appendChild(b);
+  });
+  pad.querySelector(".key")?.focus();
+}
+
+/* ---------- settings ---------- */
+const SETTINGS_CATEGORIES = [
+  { id: "personalize", icon: "🎨", key: "personalize", descKey: "personalize_desc" },
+  { id: "display", icon: "🖥️", key: "display", descKey: "display_desc" },
+  { id: "sound", icon: "🔊", key: "sound", descKey: "sound_desc" },
+  { id: "network", icon: "🛜", key: "wifi", descKey: "wifi_desc" },
+  { id: "profiles", icon: "👤", key: "profiles", descKey: "profiles_hint" },
+  { id: "accessibility", icon: "♿", key: "accessibility", descKey: "accessibility_desc" },
+  { id: "system", icon: "⚙️", key: "system", descKey: "system_desc" },
+  { id: "language", icon: "🌐", key: "language", descKey: "language_desc" },
+  { id: "updates", icon: "🔄", key: "updates", descKey: "updates_desc" },
+  { id: "about", icon: "ℹ️", key: "about", descKey: "about_desc" },
+];
+
+/* Control schema: cycle = pick from list, toggle = on/off,
+   range = numeric step. Left/Right on the remote adjusts. */
+function controlsFor(category) {
+  const modes = ["auto", ...L.DEMO_MODES];
+  const resolutions = ["auto", ...new Set(L.DEMO_MODES.map((m) => m.split("@")[0]))];
+  const rates = ["auto", "24", "25", "30", "50", "60"];
+  switch (category) {
+    case "display": return [
+      { key: "resolution", label: t("resolution"), type: "cycle", options: resolutions },
+      { key: "refreshRate", label: t("refresh_rate"), type: "cycle", options: rates },
+      { key: "frameRateMatch", label: t("frame_rate_match"), type: "toggle" },
+      { key: "vrr", label: `${t("vrr")}${L.VRR_SUPPORT[model] ? "" : ` (${t("not_supported")})`}`, type: "toggle", disabled: !L.VRR_SUPPORT[model] },
+      { key: "hdr", label: "HDR", type: "toggle" },
+      { key: "overscan", label: t("overscan"), type: "range", min: 0, max: 10, step: 1, unit: "%" },
+      { key: "cecWake", label: t("cec_wake"), type: "toggle" },
+      { key: "cecSleep", label: t("cec_sleep"), type: "toggle" },
+      { key: "cecVolume", label: t("cec_volume"), type: "toggle" },
+      { key: "_modes", label: t("detected_modes"), type: "info", value: modes.slice(1).join("  ") },
+    ];
+    case "sound": return [
+      { key: "audioOutput", label: t("audio_output"), type: "cycle", options: ["hdmi", "analog", "bluetooth", "usb"] },
+      { key: "volume", label: t("volume"), type: "range", min: 0, max: 100, step: 5, unit: "%" },
+      { key: "passthrough", label: t("passthrough"), type: "toggle" },
+      { key: "audioDelayMs", label: t("audio_delay"), type: "range", min: -500, max: 500, step: 25, unit: " ms" },
+      { key: "eqPreset", label: t("equalizer"), type: "cycle", options: Object.keys(L.EQ_PRESETS),
+        onChange: (v) => { settings.eqBands = L.applyEqPreset(v); } },
+      ...L.EQ_BANDS.map((freq, i) => ({
+        key: `_eq${i}`, label: `${freq >= 1000 ? `${freq / 1000} kHz` : `${freq} Hz`}`,
+        type: "range", min: -12, max: 12, step: 1, unit: " dB",
+        get: () => settings.eqBands[i],
+        set: (v) => { settings.eqBands[i] = v; settings.eqPreset = "custom"; },
+      })),
+    ];
+    case "network": return [
+      { key: "_wifi", label: "Wi-Fi", type: "info", value: t("wifi_desc") },
+      { key: "_eth", label: "Ethernet", type: "info", value: t("ethernet_desc") },
+      { key: "dns", label: "DNS", type: "cycle", options: ["auto", "1.1.1.1", "9.9.9.9", "custom"] },
+      { key: "vpn", label: "VPN", type: "cycle", options: ["off", "wireguard", "openvpn"] },
+      { key: "proxy", label: t("proxy"), type: "info", value: settings.proxy || "—" },
+      { key: "bluetooth", label: "Bluetooth", type: "toggle" },
+    ];
+    case "accessibility": return [
+      { key: "subtitles", label: t("subtitles"), type: "toggle" },
+      { key: "subtitleSize", label: t("subtitle_size"), type: "cycle", options: ["small", "medium", "large", "xlarge"] },
+      { key: "subtitleColor", label: t("subtitle_color"), type: "cycle", options: ["white", "yellow", "cyan", "green"] },
+      { key: "uiZoom", label: t("ui_zoom"), type: "range", min: 80, max: 150, step: 5, unit: "%" },
+      { key: "highContrast", label: t("high_contrast"), type: "toggle" },
+      { key: "reduceMotion", label: t("reduce_motion"), type: "toggle" },
+    ];
+    case "personalize": return [
+      { key: "theme", label: t("theme"), type: "cycle", options: THEMES },
+      { key: "tileSize", label: t("tile_size"), type: "cycle", options: ["small", "medium", "large"] },
+      { key: "showClock", label: t("show_clock"), type: "toggle" },
+      { key: "showWeather", label: t("show_weather"), type: "toggle" },
+      { key: "_reorder", label: t("reorder_apps"), type: "action",
+        run: () => { reorderMode = true; settings.appOrder = L.orderApps(
+          compatibleApps().filter((a) => installed.has(a.id)), settings).map((a) => a.id);
+          saveSettings(); render(); show("home"); } },
+      { key: "_wallpapers", label: t("wallpaper_gallery"), type: "action", run: renderWallpapers },
+    ];
+    case "system": return [
+      { key: "screensaverMin", label: t("screensaver"), type: "cycle", options: [0, 5, 10, 15, 30], unit: " min" },
+      { key: "ambient", label: t("ambient_mode"), type: "toggle" },
+      { key: "nightMode", label: t("night_mode"), type: "cycle", options: ["auto", "on", "off"] },
+      { key: "sleepTimerMin", label: t("sleep_timer"), type: "cycle", options: [0, 15, 30, 60, 90, 120], unit: " min",
+        onChange: armSleepTimer },
+      { key: "remoteServer", label: t("phone_remote"), type: "toggle" },
+      { key: "castReceiver", label: t("cast_receiver"), type: "toggle" },
+      { key: "timeFormat", label: t("time_format"), type: "cycle", options: ["24h", "12h"] },
+      { key: "_backup", label: t("backup_settings"), type: "action", run: exportSettings },
+      { key: "_storage", label: t("storage"), type: "info", value: t("storage_desc") },
+      { key: "_apps", label: t("apps_permissions"), type: "info", value: t("apps_permissions_desc") },
+    ];
+    default: return [];
+  }
+}
+
+function renderSettings() {
+  const grid = document.getElementById("settingsGrid");
+  grid.innerHTML = "";
+  SETTINGS_CATEGORIES.forEach((c) => grid.appendChild(tile(
+    { id: c.id, name: t(c.key), icon: c.icon,
+      description: t(c.descKey, { model: MODELS[model].label }) },
+    null, () => openSettingsCategory(c.id))));
+  const picker = document.getElementById("languageGrid");
+  picker.innerHTML = "";
+  languages.forEach((l) => picker.appendChild(tile(
+    { id: `lang-${l.code}`, name: l.name, icon: "🌐", description: l.code },
+    l.code === lang ? "✓" : null,
+    async () => { await loadLanguage(l.code); render(); show("settings"); })));
+}
+
+function openSettingsCategory(category) {
+  if (category === "language") return toggleLanguagePicker();
+  if (category === "profiles") { renderProfiles(); return show("profiles"); }
+  if (category === "updates" || category === "about") {
+    return openApp({ name: t(category), icon: "ℹ️",
+      description: t(category === "updates" ? "updates_desc" : "about_desc",
+        { model: MODELS[model].label }) });
+  }
+  const panel = document.getElementById("settingsPanel");
+  panel.innerHTML = "";
+  const h = document.createElement("h2");
+  h.textContent = t(SETTINGS_CATEGORIES.find((c) => c.id === category).key);
+  panel.appendChild(h);
+  const list = document.createElement("div");
+  list.className = "control-list";
+  controlsFor(category).forEach((ctl) => list.appendChild(controlRow(ctl, category)));
+  panel.appendChild(list);
+  list.querySelector(".control")?.focus();
+}
+
+function controlValue(ctl) {
+  if (ctl.type === "info") return ctl.value;
+  const v = ctl.get ? ctl.get() : settings[ctl.key];
+  if (ctl.type === "toggle") return v ? t("on") : t("off");
+  return `${v}${ctl.unit || ""}`;
+}
+
+function controlRow(ctl, category) {
+  const b = document.createElement("button");
+  b.className = "control tile";
+  b.disabled = Boolean(ctl.disabled);
+  b.innerHTML = `<span class="name"></span><span class="value"></span>`;
+  b.querySelector(".name").textContent = ctl.label;
+  b.querySelector(".value").textContent = controlValue(ctl);
+  const adjust = (delta) => {
+    if (ctl.type === "action") return ctl.run();
+    if (ctl.type === "info" || ctl.disabled) return;
+    if (ctl.type === "toggle") settings[ctl.key] = !settings[ctl.key];
+    else if (ctl.type === "cycle") {
+      const i = ctl.options.indexOf(settings[ctl.key]);
+      settings[ctl.key] = ctl.options[
+        (i + delta + ctl.options.length) % ctl.options.length];
+    } else if (ctl.type === "range") {
+      const cur = ctl.get ? ctl.get() : settings[ctl.key];
+      const next = L.clamp(cur + delta * ctl.step, ctl.min, ctl.max);
+      if (ctl.set) ctl.set(next); else settings[ctl.key] = next;
+    }
+    if (ctl.onChange) ctl.onChange(settings[ctl.key]);
+    saveSettings();
+    applyAppearance();
+    b.querySelector(".value").textContent = controlValue(ctl);
+    if (category === "sound") renderEqNote();
+  };
+  b.addEventListener("click", () => adjust(1));
+  b.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); adjust(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); adjust(1); }
+  });
+  return b;
+}
+
+function renderEqNote() {
+  // Backend summary for the sound panel (PipeWire full / ALSA light).
+  const cfg = L.eqBackendConfig(settings, profile);
+  document.getElementById("footer").textContent =
+    `${t("equalizer")}: ${cfg.backend} · ${cfg.bands.map((b) => `${b.freq}Hz ${b.gainDb}dB`).join(" · ")}`;
+}
+
+function renderWallpapers() {
+  const panel = document.getElementById("settingsPanel");
+  panel.innerHTML = `<h2>${t("wallpaper_gallery")}</h2>
+    <p class="hint">${t("wallpaper_hint")}</p>`;
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  WALLPAPERS.forEach((w) => {
+    const b = tile({ id: w.id, name: w.name, icon: "🖼️", description: "" },
+      settings.wallpaper === w.id && !settings.wallpaperUrl ? "✓" : null,
+      () => {
+        settings.wallpaper = w.id;
+        settings.wallpaperUrl = "";
+        saveSettings(); applyAppearance(); renderWallpapers();
+        document.querySelector("#settingsPanel .tile")?.focus();
+      });
+    b.style.background = w.css;
+    grid.appendChild(b);
+  });
+  panel.appendChild(grid);
+  grid.querySelector(".tile")?.focus();
+}
+
+function exportSettings() {
+  const blob = new Blob([JSON.stringify(
+    { settings, profiles: profiles.map(({ pinHash, ...p }) => p),
+      favorites, installed: [...installed] }, null, 2)],
+    { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "plumetv-backup.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function toggleLanguagePicker() {
+  const picker = document.getElementById("languageGrid");
+  picker.classList.toggle("hidden");
+  if (!picker.classList.contains("hidden")) picker.querySelector(".tile")?.focus();
+}
+
+/* Fire Stick-style free reordering: in reorder mode, Left/Right moves
+   the focused app, Enter/Esc leaves the mode. Order persists. */
+function moveFocusedApp(id) {
+  // Clicking in reorder mode pins/unpins; arrows do the moving.
+  settings.pinned = settings.pinned.includes(id)
+    ? settings.pinned.filter((p) => p !== id)
+    : [...settings.pinned, id];
+  saveSettings();
+  renderHome();
+  document.querySelector(`#homeRows [data-id="${id}"]`)?.focus();
+}
+
+function reorderByArrow(delta) {
+  const id = document.activeElement?.dataset?.id;
+  if (!id || !settings.appOrder.includes(id)) return false;
+  settings.appOrder = L.moveApp(settings.appOrder, id, delta);
+  settings.pinned = settings.pinned.filter((p) => settings.appOrder.includes(p));
+  saveSettings();
+  renderHome();
+  document.querySelector(`#homeRows [data-id="${id}"]`)?.focus();
+  return true;
+}
+
+/* ---------- ambient / screensaver / sleep ---------- */
+function armIdle() {
+  clearTimeout(idleTimer);
+  document.getElementById("ambient").classList.add("hidden");
+  if (!settings.screensaverMin) return;
+  idleTimer = setTimeout(() => {
+    if (settings.ambient) {
+      document.getElementById("ambient").classList.remove("hidden");
+      tickClock();
+    }
+  }, settings.screensaverMin * 60000);
+}
+
+function armSleepTimer() {
+  clearTimeout(sleepTimer);
+  if (!settings.sleepTimerMin) return;
+  sleepTimer = setTimeout(() => {
+    document.getElementById("ambient").classList.remove("hidden");
+    tickClock();
+  }, settings.sleepTimerMin * 60000);
+}
+
+/* ---------- navigation ---------- */
 function render() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
   document.getElementById("modelLabel").textContent = MODELS[model].label;
   document.getElementById("footer").textContent =
-    t("footer", { profile: MODELS[model].profile });
-
-  const home = document.getElementById("homeGrid");
-  home.innerHTML = "";
-  compatibleApps().filter((a) => installed.has(a.id))
-    .forEach((a) => home.appendChild(tile(a)));
-
-  const store = document.getElementById("storeGrid");
-  store.innerHTML = "";
-  compatibleApps().forEach((a) => store.appendChild(
-    tile(a, installed.has(a.id) ? t("installed") : t("install"))));
-  document.getElementById("storeHint").textContent = t("store_hint", {
-    model: MODELS[model].label, profile: MODELS[model].profile,
-  });
-
-  const settings = document.getElementById("settingsGrid");
-  settings.innerHTML = "";
-  [
-    { id: "wifi", name: t("wifi"), icon: "🛜", description: t("wifi_desc") },
-    { id: "display", name: t("display"), icon: "🖥️", description: t("display_desc") },
-    { id: "language", name: t("language"), icon: "🌐", description: t("language_desc") },
-    { id: "updates", name: t("updates"), icon: "🔄", description: t("updates_desc") },
-    { id: "about", name: t("about"), icon: "ℹ️",
-      description: t("about_desc", { model: MODELS[model].label }) },
-  ].forEach((a) => settings.appendChild(tile(a, null, () => {
-    if (a.id === "language") toggleLanguagePicker();
-    else openApp(a);
-  })));
-
-  const picker = document.getElementById("languageGrid");
-  picker.innerHTML = "";
-  languages.forEach((l) => picker.appendChild(tile(
-    { id: `lang-${l.code}`, name: l.name, icon: "🌐", description: l.code },
-    l.code === lang ? "✓" : null,
-    async () => { await loadLanguage(l.code); render(); show("settings"); },
-  )));
-}
-
-function toggleLanguagePicker() {
-  const picker = document.getElementById("languageGrid");
-  picker.classList.toggle("hidden");
-  const first = picker.querySelector(".tile");
-  if (first && !picker.classList.contains("hidden")) first.focus();
+    t("footer", { profile });
+  document.getElementById("profileChip").textContent =
+    `${activeProfile().kids ? "🧒" : "👤"} ${activeProfile().name}`;
+  applyAppearance();
+  renderHome();
+  renderLive();
+  renderSearch();
+  renderStore();
+  renderSettings();
+  renderProfiles();
 }
 
 function show(view) {
-  previousView = currentView;
+  if (view !== currentView) previousView = currentView;
   currentView = view;
   document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
   document.getElementById(`view-${view}`).classList.remove("hidden");
   document.querySelectorAll(".tab").forEach((tab) =>
     tab.classList.toggle("active", tab.dataset.view === view));
-  const first = document.querySelector(`#view-${view} .tile`);
-  if (first) first.focus();
+  document.querySelector(`#view-${view} .tile, #view-${view} .control`)?.focus();
+  armIdle();
 }
 
 function openApp(app) {
+  if (!app) return;
   if (currentView === "store" && !installed.has(app.id)) {
     installed.add(app.id);
+    store.set("installed", [...installed]);
     render();
     show("store");
     return;
   }
-  document.getElementById("appTitle").textContent = `${app.icon} ${app.name}`;
+  if (app.id) {
+    recents = L.pushRecent(recents, app.id);
+    store.set("recents", recents);
+  }
+  document.getElementById("appTitle").textContent = `${app.icon || ""} ${app.name || app.title || ""}`;
   document.getElementById("appDesc").textContent = app.description || "";
   show("app");
 }
 
 document.querySelectorAll(".tab").forEach((tab) =>
   tab.addEventListener("click", () => show(tab.dataset.view)));
+document.getElementById("profileChip").addEventListener("click", () => show("profiles"));
 
-/* Simple spatial navigation: arrows move through the grid,
-   Esc/Backspace goes back, like a TV remote. */
 document.addEventListener("keydown", (e) => {
+  armIdle();
   if (e.key === "Escape" || e.key === "Backspace") {
+    if (reorderMode) { reorderMode = false; renderHome(); show("home"); return; }
     if (currentView === "app") show(previousView === "app" ? "home" : previousView);
     else if (currentView !== "home") show("home");
     return;
   }
+  if (reorderMode && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    reorderByArrow(e.key === "ArrowRight" ? 1 : -1);
+    return;
+  }
+  if (e.key.toLowerCase() === "f" && currentView === "live") {
+    const id = document.activeElement?.dataset?.id;
+    if (id) toggleFav(id);
+    return;
+  }
+  if (e.key.toLowerCase() === "r" && currentView === "live") {
+    const c = channels.find((ch) => ch.id === document.activeElement?.dataset?.id);
+    if (c) scheduleRecording(c);
+    return;
+  }
   const focusables = [...document.querySelectorAll(
-    `#view-${currentView} .tile, nav .tab`)].filter((el) => el.offsetParent !== null);
+    `#view-${currentView} .tile, #view-${currentView} .control, nav .tab, #profileChip`)]
+    .filter((el) => el.offsetParent !== null && !el.disabled);
   const idx = focusables.indexOf(document.activeElement);
   if (idx === -1) return;
   const grid = document.querySelector(`#view-${currentView} .grid:not(.hidden)`);
@@ -191,18 +705,34 @@ document.addEventListener("keydown", (e) => {
 });
 
 function tickClock() {
-  document.getElementById("clock").textContent =
-    new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  const d = new Date();
+  const opts = { hour: "2-digit", minute: "2-digit",
+    hour12: settings.timeFormat === "12h" };
+  document.getElementById("clock").textContent = d.toLocaleTimeString(lang, opts);
+  document.getElementById("ambientClock").textContent =
+    d.toLocaleTimeString(lang, opts);
+  document.getElementById("ambientDate").textContent =
+    d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+}
+
+/* First-boot wizard (guided): language -> network -> profile.
+   Shown once; the full flow and Wi-Fi backend are in docs/features.md. */
+function maybeFirstBoot() {
+  if (store.get("firstBootDone", false)) return;
+  store.set("firstBootDone", true);
+  openSettingsCategory("language");
+  show("settings");
 }
 
 (async () => {
   try {
-    const res = await fetch("i18n/index.json");
-    languages = (await res.json()).languages;
+    languages = (await (await fetch("i18n/index.json")).json()).languages;
   } catch { languages = [{ code: "en", name: "English" }]; }
   await loadLanguage(lang);
   render();
   show("home");
+  maybeFirstBoot();
   tickClock();
   setInterval(tickClock, 30000);
+  armSleepTimer();
 })();

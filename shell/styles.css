@@ -38,3 +38,37 @@ h1 { font-size: 2.2rem; margin-bottom: .5rem; }
 .hidden { display: none; }
 .app-desc { font-size: 1.2rem; max-width: 60ch; margin: 1rem 0; }
 footer { margin-top: 3rem; opacity: .55; font-size: .9rem; }
+
+/* Rows, controls, keyboard, ambient, themes, accessibility */
+.row { margin-bottom: 2rem; }
+.row h2, #settingsPanel h2 { font-size: 1.4rem; margin: 1.2rem 0 .8rem; }
+.grid.tiles-small { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.grid.tiles-large { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.profile-chip { background: rgba(255,255,255,.1); color: inherit; border: 2px solid transparent;
+  border-radius: 999px; padding: .4rem 1rem; font-size: 1rem; cursor: pointer; }
+.profile-chip:focus { outline: none; border-color: #7cc4ff; }
+.weather { opacity: .85; }
+.control-list { display: flex; flex-direction: column; gap: .6rem; max-width: 760px; }
+.control { display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.2rem; }
+.control .value { opacity: .85; font-variant-numeric: tabular-nums; text-align: end; }
+.control:disabled { opacity: .45; }
+.keyboard { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; max-width: 900px; }
+.key { padding: .7rem 1rem; min-width: 3.2rem; text-align: center; }
+.search-box { font-size: 1.6rem; min-height: 2.4rem; border-bottom: 2px solid rgba(255,255,255,.3);
+  max-width: 760px; padding-bottom: .4rem; }
+.pin-display { font-size: 1.8rem; letter-spacing: .5rem; min-height: 2.6rem; margin: .6rem 0; }
+#pinPad { max-width: 420px; }
+#ambient { position: fixed; inset: 0; background: #000; color: #e8ecff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+#ambient.hidden { display: none; }
+.ambient-clock { font-size: 7rem; font-weight: 200; }
+.ambient-date { font-size: 1.6rem; opacity: .7; }
+body.night { filter: brightness(.72) sepia(.25); }
+body.high-contrast { background: #000 !important; color: #fff; }
+body.high-contrast .tile, body.high-contrast .tab { background: #111; border-color: #fff; }
+body.reduce-motion * { transition: none !important; }
+body[data-theme="ocean"] .tile:focus, body[data-theme="ocean"] .tab:focus { border-color: #2dd4bf; }
+body[data-theme="sunset"] .tile:focus, body[data-theme="sunset"] .tab:focus { border-color: #fb923c; }
+body[data-theme="forest"] .tile:focus, body[data-theme="forest"] .tab:focus { border-color: #4ade80; }
+body[data-theme="mono"] .tile:focus, body[data-theme="mono"] .tab:focus { border-color: #e5e5e5; }

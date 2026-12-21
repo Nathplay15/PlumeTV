@@ -10,11 +10,15 @@
 <header>
   <div class="logo">🪶 PlumeTV</div>
   <div class="clock" id="clock">--:--</div>
+  <div class="weather" id="weather"></div>
+  <button class="profile-chip" id="profileChip"></button>
   <div class="model" id="modelLabel"></div>
 </header>
 
 <nav id="tabs" aria-label="Sections">
   <button data-view="home" class="tab" data-i18n="home">Home</button>
+  <button data-view="live" class="tab" data-i18n="live_tv">Live TV</button>
+  <button data-view="search" class="tab" data-i18n="search">Search</button>
   <button data-view="store" class="tab" data-i18n="store">App Store</button>
   <button data-view="settings" class="tab" data-i18n="settings">Settings</button>
 </nav>
@@ -23,7 +27,21 @@
   <section id="view-home" class="view">
     <h1 data-i18n="greeting">Good evening</h1>
     <p class="hint" data-i18n="hint"></p>
-    <div class="grid" id="homeGrid"></div>
+    <div id="homeRows"></div>
+  </section>
+
+  <section id="view-live" class="view hidden">
+    <h1 data-i18n="live_tv">Live TV</h1>
+    <p class="hint" data-i18n="epg_hint"></p>
+    <div class="grid" id="liveGrid"></div>
+  </section>
+
+  <section id="view-search" class="view hidden">
+    <h1 data-i18n="search">Search</h1>
+    <p class="hint" data-i18n="search_hint"></p>
+    <div class="search-box" id="searchBox"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="grid" id="searchGrid"></div>
   </section>
 
   <section id="view-store" class="view hidden">
@@ -35,7 +53,15 @@
   <section id="view-settings" class="view hidden">
     <h1 data-i18n="settings">Settings</h1>
     <div class="grid" id="settingsGrid"></div>
+    <div id="settingsPanel"></div>
     <div class="grid hidden" id="languageGrid"></div>
+  </section>
+
+  <section id="view-profiles" class="view hidden">
+    <h1 data-i18n="profiles">Profiles</h1>
+    <p class="hint" data-i18n="profiles_hint"></p>
+    <div class="grid" id="profilesGrid"></div>
+    <div id="pinPad" class="hidden"></div>
   </section>
 
   <section id="view-app" class="view hidden">
@@ -45,7 +71,13 @@
   </section>
 </main>
 
+<div id="ambient" class="hidden">
+  <div class="ambient-clock" id="ambientClock"></div>
+  <div class="ambient-date" id="ambientDate"></div>
+</div>
+
 <footer id="footer"></footer>
+<script src="lib.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

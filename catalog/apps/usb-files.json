@@ -1,0 +1,22 @@
+{
+  "id": "usb-files",
+  "name": "USB Files",
+  "description": "Browse and play videos, music and photos from USB drives.",
+  "icon": "💾",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-usb-files"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0"
+}

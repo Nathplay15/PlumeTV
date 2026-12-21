@@ -1,0 +1,74 @@
+# PlumeTV features — implemented vs roadmap
+
+Goal: everything Android TV offers, adapted to a Pi Zero-first Linux
+system, with honest limits. "Implemented" means working in the shell
+prototype today and covered by tests where logic is involved; the
+image backends behind some settings are listed separately.
+
+## Implemented in the shell (tested logic in `shell/lib.js`)
+
+- **Live TV / EPG**: M3U playlist parsing (groups, logos, catch-up
+  attributes), XMLTV guide parsing, now/next with progress, favorites
+  (F key), recent channels, catch-up/replay URL building, recording
+  scheduling (R key, stored list).
+- **Profiles & parental control**: multiple profiles, kids profile
+  (web apps hidden, optional app allow-list, max rating), PIN pad with
+  hashed PIN, profile switcher in the header.
+- **Global search**: one search across IPTV channels, Jellyfin/Plex
+  library items and apps, accent-insensitive, on-screen multilingual
+  keyboard.
+- **Continue watching / resume**, recent apps, favorites row.
+- **Ambient mode / screensaver**: idle clock + date, configurable
+  delay, night mode (auto/on/off, dimmed warm filter), sleep timer.
+- **Settings, Android TV-style**: display, sound, network,
+  accessibility, system, language — all persisted, remote-adjustable
+  with Left/Right. See [settings.md](settings.md).
+- **Equalizer**: 5 bands (60 Hz–14 kHz), presets (flat, movie, music,
+  voice, night, bass), per-band gain −12…+12 dB, backend config
+  generated for PipeWire (full) / ALSA + mpv (light).
+- **Launcher personalization**: themes, wallpaper gallery, tile size,
+  clock/weather toggles, configurable home rows, app pinning and
+  **free reordering** (Fire TV-style). See
+  [personalization.md](personalization.md).
+- **Display**: resolution and refresh-rate (Hz) selection from the
+  detected HDMI mode list, frame-rate matching, HDR toggle, overscan,
+  HDMI-CEC wake/sleep/volume toggles. See [display.md](display.md).
+- **Phone remote**: `tools/remote_server.py`, a stdlib-only local web
+  server with a strict key allow-list; the shell polls queued keys.
+- **Backup**: settings/profiles/favorites export as JSON (PIN hashes
+  excluded). Import is roadmap.
+- **First-boot wizard**: language first, then settings; full guided
+  Wi-Fi/timezone/profile flow is roadmap.
+- **Catalog**: 12 apps — IPTV, Jellyfin, Plex, YouTube lite, radio,
+  music & podcasts, USB files, photos, weather (all Pi Zero-safe),
+  retro gaming (all models, cores adapted per Pi — see [retro.md](retro.md)), Crunchyroll/Bilibili web (Pi 4/5). The
+  validator still rejects web apps on the light profile.
+
+## Roadmap (needs hardware or a real backend — technical plan)
+
+- **Recording backend**: capture the selected stream with ffmpeg to
+  USB/NAS storage, EPG-driven timers, disk-space guard. Scheduling UI
+  and storage format already exist.
+- **Cast receiver**: DLNA renderer (gmediarender/upmpdcli) on both
+  profiles; AirPlay via shairport-sync (audio) and UxPlay (video,
+  full profile only — too heavy for Pi Zero). Toggle exists.
+- **Bluetooth**: BlueZ pairing UI for headphones/gamepads; audio
+  routing through PipeWire (full) / ALSA (light). Toggle exists.
+- **OTA updates**: signed image/app updates with A/B rollback
+  (RAUC-style), update channel setting. Menu entry exists.
+- **VPN/proxy backends**: WireGuard/OpenVPN client config import,
+  per-app or system-wide; DNS choice already in settings.
+- **Wallpaper online search**: Openverse/Wikimedia Commons API search
+  with a size-capped local cache (see personalization.md).
+- **Voice remote / assistant**: push-to-talk search first; no
+  always-listening on Pi Zero.
+- **Real app installs** from the catalog with permission isolation
+  and signed packages; per-app cache/permissions screens.
+- **Import** of settings backup, multi-room sync of profiles.
+
+## Explicitly not planned
+
+- A StrataOS status companion app (decided against).
+- Netflix/Prime Video/Crunchyroll on Pi Zero, HD/4K DRM streaming
+  anywhere: Widevine limits, see [compatibility.md](compatibility.md).
+- DRM circumvention of any kind.

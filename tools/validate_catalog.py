@@ -20,7 +20,7 @@ APPS_DIR = ROOT / "catalog" / "apps"
 MODELS = {"zero", "zero2", "pi3", "pi4", "pi5"}
 LIGHT_MODELS = {"zero", "zero2", "pi3"}
 TYPES = {"native", "web", "debian"}
-PERMISSIONS = {"network", "files", "none"}
+PERMISSIONS = {"network", "files", "bluetooth", "cast", "recording", "none"}
 METHOD_BY_TYPE = {"native": "plumetv-package", "web": "web-app", "debian": "apt"}
 REQUIRED = ["id", "name", "description", "type", "models", "install", "permissions", "version"]
 

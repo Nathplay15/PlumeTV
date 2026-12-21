@@ -1,0 +1,22 @@
+{
+  "id": "photos",
+  "name": "Photos",
+  "description": "Photo viewer and ambient slideshow from local folders or USB.",
+  "icon": "🖼️",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-photos"
+  },
+  "permissions": [
+    "files"
+  ],
+  "version": "0.1.0"
+}

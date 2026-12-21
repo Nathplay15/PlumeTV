@@ -2,29 +2,50 @@
 
 ## Done
 
-- [x] Remote/keyboard navigable TV interface prototype
-- [x] Multilingual interface: 25 languages, RTL, language picker
-- [x] App catalog: schema, example manifests, validation
+- [x] Remote/keyboard navigable TV interface (home rows, Live TV,
+      search, store, settings, profiles)
+- [x] Multilingual interface: 25 languages, 94 keys, RTL, picker
+- [x] Live TV logic: M3U/XMLTV parsing, EPG now/next, favorites,
+      catch-up URLs, recording scheduling
+- [x] Profiles, PIN, parental control (kids profile, allow-list)
+- [x] Global search, continue watching, recents
+- [x] Launcher personalization: themes, wallpaper gallery, tile
+      size, configurable rows, free app reorder + pinning
+- [x] Extended settings: display (resolutions, Hz, frame-rate
+      matching), sound with 5-band equalizer, network, accessibility,
+      system (ambient, night mode, sleep timer, backup export)
+- [x] Phone remote server with key allow-list
+- [x] App catalog: schema, 12 manifests, validation (web apps blocked
+      on the light profile)
 - [x] pi-gen image build skeleton (light/full profiles)
-- [x] CI: catalog validation, syntax checks, image builds
-- [x] Honest limits documentation (Widevine, Pi Zero)
+- [x] CI: catalog + i18n validation, tests, syntax, image builds
+- [x] Honest limits documentation (Widevine, Pi Zero, VRR)
 
 ## Next steps
 
 1. **Real-hardware validation** — Pi Zero first (project requirement),
-   then Pi 3, 4, 5: boot, smoothness, hardware decoding, HDMI-CEC.
-2. **Native IPTV player** — M3U playlists, EPG guide, remote zapping.
+   then Pi 3, 4, 5: boot, smoothness, hardware decoding, HDMI-CEC,
+   real EDID mode lists and frame-rate switching.
+2. **Native IPTV player** — hardware-decoded playback, zapping,
+   recording backend (ffmpeg capture to USB/NAS).
 3. **Lightweight Jellyfin/Plex clients** — direct-play H.264, resume.
-4. **Complete first-boot wizard** — language, Wi-Fi, timezone.
-5. **Working store** — real installs from the catalog, permission
-   isolation, package signing.
-6. **More languages** — community translations, per-app localization.
-7. **OTA updates** — system and apps, with rollback.
-8. **First public release** — signed images, release notes,
-   compatibility matrix verified on every model.
+4. **Complete first-boot wizard** — language, Wi-Fi, timezone, profile.
+5. **Working store** — real installs, permission isolation, signing,
+   per-app cache/permissions screens.
+6. **Cast receiver** — DLNA both profiles, AirPlay (UxPlay full only).
+7. **Bluetooth pairing UI** — headphones/gamepads via BlueZ.
+8. **Wallpaper online search** — Openverse/Wikimedia, capped cache.
+9. **OTA updates** — signed, A/B rollback, system and apps.
+10. **Settings import**, VPN client backends, voice search.
+11. **More languages** — community translations, per-app localization.
+12. **First public release** — signed images, release notes,
+    compatibility matrix verified on every model.
 
 ## Out of scope (by design)
 
-- Netflix/Prime Video in HD/4K: impossible without Widevine L1 certification.
-- Android / Play Store: PlumeTV is a Linux system, not an Android TV port.
+- Netflix/Prime Video in HD/4K: impossible without Widevine L1.
+- Netflix/Prime/Crunchyroll on Pi Zero: no browser, no Widevine.
+- VRR until the vc4 driver and HDMI hardware allow it (display.md).
+- Android / Play Store: PlumeTV is Linux, not an Android TV port.
+- A StrataOS status companion app.
 - DRM circumvention: never.
