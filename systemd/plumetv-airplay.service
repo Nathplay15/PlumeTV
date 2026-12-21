@@ -1,0 +1,13 @@
+[Unit]
+Description=PlumeTV — AirPlay audio receiver (shairport-sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/shairport-sync -a PlumeTV
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

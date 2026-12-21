@@ -12,7 +12,7 @@
   "display": "Anzeige",
   "display_desc": "Auflösung, HDMI-CEC",
   "updates": "Updates",
-  "updates_desc": "System und Apps (OTA demnächst)",
+  "updates_desc": "System und Apps",
   "about": "Info",
   "about_desc": "PlumeTV-Prototyp · {model}",
   "prototype_note": "Prototyp: Die echte App startet hier. Esc zurück.",
@@ -145,5 +145,16 @@
   "tour_search": "Suche: Film, Sender oder App finden.",
   "tour_store": "Store: Apps installieren, beliebte Ihres Landes zuerst.",
   "tour_settings": "Einstellungen: Bild, Ton, Netzwerk, Profile.",
-  "tour_remote": "Handy-Fernbedienung: QR scannen zum Steuern und Tippen."
+  "tour_remote": "Handy-Fernbedienung: QR scannen zum Steuern und Tippen.",
+  "update_channel": "Update-Kanal",
+  "auto_updates": "Automatische Update-Prüfung",
+  "check_updates": "Jetzt nach Updates suchen",
+  "up_to_date": "PlumeTV ist aktuell",
+  "update_available": "Update verfügbar: {version}",
+  "current_version": "Aktuelle Version: {version}",
+  "import_settings": "Einstellungen importieren",
+  "timezone": "Zeitzone",
+  "ob_timezone_q": "Deine Zeitzone?",
+  "online_wallpapers": "Online-Hintergründe suchen",
+  "voice_search": "Sprachsuche"
 }

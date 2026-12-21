@@ -12,7 +12,7 @@
   "display": "Displej",
   "display_desc": "Rozlišení, HDMI-CEC",
   "updates": "Aktualizace",
-  "updates_desc": "Systém a aplikace (OTA brzy)",
+  "updates_desc": "Systém a aplikace",
   "about": "O systému",
   "about_desc": "Prototyp PlumeTV · {model}",
   "prototype_note": "Prototyp: skutečná aplikace se spustí zde. Esc zpět.",
@@ -145,5 +145,16 @@
   "tour_search": "Hledat: film, kanál nebo aplikaci.",
   "tour_store": "Obchod: instalujte aplikace, populární ve vaší zemi první.",
   "tour_settings": "Nastavení: obraz, zvuk, síť, profily.",
-  "tour_remote": "Ovladač v telefonu: QR pro ovládání a psaní."
+  "tour_remote": "Ovladač v telefonu: QR pro ovládání a psaní.",
+  "update_channel": "Aktualizační kanál",
+  "auto_updates": "Automatická kontrola aktualizací",
+  "check_updates": "Zkontrolovat aktualizace nyní",
+  "up_to_date": "PlumeTV je aktuální",
+  "update_available": "Aktualizace k dispozici: {version}",
+  "current_version": "Aktuální verze: {version}",
+  "import_settings": "Importovat nastavení",
+  "timezone": "Časové pásmo",
+  "ob_timezone_q": "Tvoje časové pásmo?",
+  "online_wallpapers": "Hledat tapety online",
+  "voice_search": "Hlasové vyhledávání"
 }

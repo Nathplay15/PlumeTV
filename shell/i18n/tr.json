@@ -12,7 +12,7 @@
   "display": "Ekran",
   "display_desc": "Çözünürlük, HDMI-CEC",
   "updates": "Güncellemeler",
-  "updates_desc": "Sistem ve uygulamalar (OTA yakında)",
+  "updates_desc": "Sistem ve uygulamalar",
   "about": "Hakkında",
   "about_desc": "PlumeTV prototipi · {model}",
   "prototype_note": "Prototip: gerçek uygulama burada açılacak. Geri için Esc.",
@@ -145,5 +145,16 @@
   "tour_search": "Ara: film, kanal veya uygulama bulun.",
   "tour_store": "Mağaza: uygulama kurun, önce ülkenizde popüler olanlar.",
   "tour_settings": "Ayarlar: görüntü, ses, ağ, profiller.",
-  "tour_remote": "Telefon kumandası: kontrol ve yazmak için QR okutun."
+  "tour_remote": "Telefon kumandası: kontrol ve yazmak için QR okutun.",
+  "update_channel": "Güncelleme kanalı",
+  "auto_updates": "Otomatik güncelleme denetimi",
+  "check_updates": "Şimdi güncelleme denetle",
+  "up_to_date": "PlumeTV güncel",
+  "update_available": "Güncelleme mevcut: {version}",
+  "current_version": "Geçerli sürüm: {version}",
+  "import_settings": "Ayarları içe aktar",
+  "timezone": "Saat dilimi",
+  "ob_timezone_q": "Saat dilimin?",
+  "online_wallpapers": "Çevrimiçi duvar kağıdı ara",
+  "voice_search": "Sesli arama"
 }

@@ -12,7 +12,7 @@
   "display": "Wyświetlacz",
   "display_desc": "Rozdzielczość, HDMI-CEC",
   "updates": "Aktualizacje",
-  "updates_desc": "System i aplikacje (OTA wkrótce)",
+  "updates_desc": "System i aplikacje",
   "about": "O systemie",
   "about_desc": "Prototyp PlumeTV · {model}",
   "prototype_note": "Prototyp: prawdziwa aplikacja uruchomi się tutaj. Esc wraca.",
@@ -145,5 +145,16 @@
   "tour_search": "Szukaj: znajdź film, kanał lub aplikację.",
   "tour_store": "Sklep: instaluj aplikacje, najpierw popularne w kraju.",
   "tour_settings": "Ustawienia: obraz, dźwięk, sieć, profile.",
-  "tour_remote": "Pilot w telefonie: zeskanuj QR, aby sterować i pisać."
+  "tour_remote": "Pilot w telefonie: zeskanuj QR, aby sterować i pisać.",
+  "update_channel": "Kanał aktualizacji",
+  "auto_updates": "Automatyczne sprawdzanie aktualizacji",
+  "check_updates": "Sprawdź aktualizacje teraz",
+  "up_to_date": "PlumeTV jest aktualny",
+  "update_available": "Dostępna aktualizacja: {version}",
+  "current_version": "Obecna wersja: {version}",
+  "import_settings": "Importuj ustawienia",
+  "timezone": "Strefa czasowa",
+  "ob_timezone_q": "Twoja strefa czasowa?",
+  "online_wallpapers": "Szukaj tapet online",
+  "voice_search": "Wyszukiwanie głosowe"
 }

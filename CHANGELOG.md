@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — OTA + roadmap backends
+
+- OTA updates from GitHub Releases: stable/prerelease channels,
+  mandatory SHA-256 checksum, OpenSSL signature when a pubkey is
+  installed, backup + atomic swap + rollback, boot-health repair
+  mode, daily check timer, Settings → Updates screen (docs/ota.md).
+- System backends (`system/`, stdlib only, unit-tested): native
+  IPTV player commands (mpv hardware decode, zapping, ffmpeg
+  recording), Jellyfin/Plex clients, working store (install/
+  uninstall, permissions, isolated web profiles), cast receivers
+  (DLNA/AirPlay units), Bluetooth pairing helpers, online
+  wallpapers (Openverse, capped cache), settings import, VPN,
+  voice search, offline/sync/NAS/notification logic.
+- First-boot wizard gained a timezone step; 4 partial community
+  locales (ms/ro/hu/no) with English fallback; Waydroid catalog
+  entry (Pi 4/5 only). Catalog: 263 apps. i18n: 158 keys.
+- Image: ffmpeg, gmediarender, shairport-sync, Avahi, WireGuard,
+  OpenVPN packages; OTA/cast/AirPlay/health systemd units.
+
 ## Unreleased
 - **UI/UX QA pass**: TV safe area against overscan (the overscan
   setting is now actually applied), no horizontal overflow, fluid

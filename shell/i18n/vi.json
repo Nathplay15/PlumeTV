@@ -12,7 +12,7 @@
   "display": "Màn hình",
   "display_desc": "Độ phân giải, HDMI-CEC",
   "updates": "Cập nhật",
-  "updates_desc": "Hệ thống và ứng dụng (OTA sắp ra mắt)",
+  "updates_desc": "Hệ thống và ứng dụng",
   "about": "Giới thiệu",
   "about_desc": "Nguyên mẫu PlumeTV · {model}",
   "prototype_note": "Nguyên mẫu: ứng dụng thật sẽ mở tại đây. Esc để quay lại.",
@@ -145,5 +145,16 @@
   "tour_search": "Tìm kiếm: phim, kênh hoặc ứng dụng.",
   "tour_store": "Cửa hàng: cài ứng dụng, phổ biến ở nước bạn trước.",
   "tour_settings": "Cài đặt: hình ảnh, âm thanh, mạng, hồ sơ.",
-  "tour_remote": "Điều khiển điện thoại: quét QR để điều khiển và nhập."
+  "tour_remote": "Điều khiển điện thoại: quét QR để điều khiển và nhập.",
+  "update_channel": "Kênh cập nhật",
+  "auto_updates": "Kiểm tra cập nhật tự động",
+  "check_updates": "Kiểm tra cập nhật ngay",
+  "up_to_date": "PlumeTV đã cập nhật",
+  "update_available": "Có bản cập nhật: {version}",
+  "current_version": "Phiên bản hiện tại: {version}",
+  "import_settings": "Nhập cài đặt",
+  "timezone": "Múi giờ",
+  "ob_timezone_q": "Múi giờ của bạn?",
+  "online_wallpapers": "Tìm hình nền trực tuyến",
+  "voice_search": "Tìm kiếm bằng giọng nói"
 }

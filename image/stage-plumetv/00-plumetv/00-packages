@@ -20,3 +20,16 @@ bluez
 evtest
 joystick
 libsdl2-2.0-0
+# Playback + cast + system backends (docs/ota.md, docs/features.md):
+# ffmpeg recording (stream copy), DLNA/AirPlay-audio receivers on
+# every model, Avahi NAS discovery, WireGuard/OpenVPN clients,
+# OTA download/verify tools.
+ffmpeg
+gmediarender
+shairport-sync
+avahi-utils
+wireguard-tools
+openvpn
+curl
+ca-certificates
+openssl

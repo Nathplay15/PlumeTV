@@ -12,7 +12,7 @@
   "display": "תצוגה",
   "display_desc": "רזולוציה, HDMI-CEC",
   "updates": "עדכונים",
-  "updates_desc": "מערכת ואפליקציות (OTA בקרוב)",
+  "updates_desc": "מערכת ואפליקציות",
   "about": "אודות",
   "about_desc": "אב־טיפוס PlumeTV · {model}",
   "prototype_note": "אב־טיפוס: האפליקציה האמיתית תיפתח כאן. Esc לחזרה.",
@@ -145,5 +145,16 @@
   "tour_search": "חיפוש: סרט, ערוץ או אפליקציה.",
   "tour_store": "חנות: התקנת אפליקציות, פופולריות במדינתך קודם.",
   "tour_settings": "הגדרות: תמונה, צליל, רשת, פרופילים.",
-  "tour_remote": "שלט בטלפון: סרוק QR לשליטה והקלדה."
+  "tour_remote": "שלט בטלפון: סרוק QR לשליטה והקלדה.",
+  "update_channel": "ערוץ עדכון",
+  "auto_updates": "בדיקת עדכונים אוטומטית",
+  "check_updates": "בדוק עדכונים עכשיו",
+  "up_to_date": "PlumeTV מעודכן",
+  "update_available": "עדכון זמין: {version}",
+  "current_version": "גרסה נוכחית: {version}",
+  "import_settings": "ייבוא הגדרות",
+  "timezone": "אזור זמן",
+  "ob_timezone_q": "אזור הזמן שלך?",
+  "online_wallpapers": "חיפוש רקעים מקוונים",
+  "voice_search": "חיפוש קולי"
 }

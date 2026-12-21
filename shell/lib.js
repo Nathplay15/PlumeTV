@@ -41,6 +41,8 @@ const DEFAULT_SETTINGS = {
   // lives in a separate encrypted local store (docs/ai-assistants.md).
   aiProvider: "local", aiModel: "", aiEndpoint: "", aiConsent: false,
   offlineQuotaGb: 8, guestSessionMin: 120,
+  // OTA updates (docs/ota.md): stable ignores pre-releases.
+  updateChannel: "stable", autoUpdates: true,
   // Launcher personalization
   theme: "midnight", wallpaper: "gradient", wallpaperUrl: "", tileSize: "medium",
   showClock: true, showWeather: true,
@@ -72,6 +74,9 @@ function mergeSettings(saved) {
   out.guestSessionMin = clamp(out.guestSessionMin, 15, 1440);
   if (!["off", "night", "always"].includes(out.notificationsDnd)) {
     out.notificationsDnd = "off";
+  }
+  if (!["stable", "prerelease"].includes(out.updateChannel)) {
+    out.updateChannel = "stable";
   }
   if (out.country !== "auto" && !/^[A-Z]{2}$/.test(out.country)) {
     out.country = "auto";
@@ -960,8 +965,8 @@ function redactAiRequest(request) {
    apps of the country -> short skippable tour -> home. The tour is
    replayable from Settings. A single default profile means zero
    friction for people who never touch profiles. */
-const ONBOARDING_STEPS = ["language", "country", "wifi", "profile",
-  "apps", "tour"];
+const ONBOARDING_STEPS = ["language", "country", "wifi", "timezone",
+  "profile", "apps", "tour"];
 const TOUR_CARDS = ["tour_home", "tour_search", "tour_store",
   "tour_settings", "tour_remote"];
 
@@ -974,6 +979,77 @@ function onboardingNext(step, action) {
   if (action === "back") return ONBOARDING_STEPS[Math.max(0, i - 1)];
   // "next" and "later" both advance; later just keeps defaults.
   return ONBOARDING_STEPS[i + 1] || "home";
+}
+
+
+/* ---- OTA update decision (mirrors system/ota.py) ---- */
+function parseVersion(text) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
+    .exec(String(text || "").trim());
+  if (!m) return null;
+  return { nums: [Number(m[1]), Number(m[2]), Number(m[3])],
+           pre: m[4] ? m[4].split(".") : [] };
+}
+function compareVersions(a, b) {
+  const pa = parseVersion(a), pb = parseVersion(b);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < 3; i++) {
+    if (pa.nums[i] !== pb.nums[i]) return pa.nums[i] < pb.nums[i] ? -1 : 1;
+  }
+  if (!pa.pre.length && !pb.pre.length) return 0;
+  if (!pa.pre.length) return 1;   // release beats pre-release
+  if (!pb.pre.length) return -1;
+  return pa.pre.join(".") < pb.pre.join(".") ? -1 : 1;
+}
+/* Newest GitHub release with a bundle + SHA256SUMS, channel-aware.
+   Downgrades are never offered. */
+function pickRelease(releases, current, channel = "stable") {
+  let best = null;
+  for (const rel of releases || []) {
+    if (rel.draft) continue;
+    if (channel === "stable" && rel.prerelease) continue;
+    const version = String(rel.tag_name || "").replace(/^v/, "");
+    if (!parseVersion(version) || compareVersions(version, current) <= 0) {
+      continue;
+    }
+    const names = (rel.assets || []).map((a) => a.name);
+    if (!names.includes(`plumetv-bundle-${version}.tar.gz`) ||
+        !names.includes("SHA256SUMS")) continue;
+    if (!best || compareVersions(version, best.version) > 0) {
+      best = { version, prerelease: Boolean(rel.prerelease),
+               notes: rel.body || "" };
+    }
+  }
+  return best;
+}
+
+/* ---- Online wallpapers (Openverse, free licenses) ---- */
+function openverseSearchUrl(query) {
+  const params = new URLSearchParams({ q: query, license_type: "all",
+    size: "large", page_size: "24" });
+  return `https://api.openverse.org/v1/images/?${params}`;
+}
+function parseOpenverse(data) {
+  return ((data && data.results) || [])
+    .filter((i) => i.url && (i.width || 0) >= 1280)
+    .map((i) => ({ id: i.id, title: i.title || "", url: i.url,
+                   license: i.license || "", creator: i.creator || "" }));
+}
+function wallpaperCacheEvictions(entries, capMb = 50) {
+  let total = entries.reduce((sum, e) => sum + e.sizeMb, 0);
+  const evict = [];
+  for (const e of [...entries].sort((a, b) => a.lastUsed - b.lastUsed)) {
+    if (total <= capMb) break;
+    evict.push(e.id); total -= e.sizeMb;
+  }
+  return evict;
+}
+
+/* Voice search transcript -> query (local recognition, no cloud). */
+function voiceSearchQuery(transcript) {
+  const cmd = parseVoiceCommand(transcript || "");
+  if (cmd.intent === "search") return cmd.query;
+  return normalizeText(transcript || "").trim();
 }
 
 const PlumeLib = {
@@ -997,6 +1073,9 @@ const PlumeLib = {
   AI_PROVIDERS, aiMinimalContext, validateAiConfig,
   buildAiRequest, redactAiRequest,
   ONBOARDING_STEPS, TOUR_CARDS, onboardingNext,
+  parseVersion, compareVersions, pickRelease,
+  openverseSearchUrl, parseOpenverse, wallpaperCacheEvictions,
+  voiceSearchQuery,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = PlumeLib;

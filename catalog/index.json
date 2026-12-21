@@ -5302,6 +5302,26 @@
    ]
   },
   {
+   "id": "waydroid",
+   "name": "Waydroid (Android layer)",
+   "icon": "🤖",
+   "type": "debian",
+   "models": [
+    "pi4",
+    "pi5"
+   ],
+   "category": "system",
+   "size_kb": 900000,
+   "license": "GPL-3.0",
+   "description": "Optional heavy Android container for Android-only APKs. Pi 4/5 only, never Pi Zero/3. Widevine L3 means protected video stays SD; no Google certification. No specific APK is promised until identified.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ]
+  },
+  {
    "id": "wireguard",
    "name": "WireGuard",
    "icon": "🛡️",

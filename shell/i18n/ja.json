@@ -12,7 +12,7 @@
   "display": "ディスプレイ",
   "display_desc": "解像度、HDMI-CEC",
   "updates": "アップデート",
-  "updates_desc": "システムとアプリ（OTA近日公開）",
+  "updates_desc": "システムとアプリ",
   "about": "情報",
   "about_desc": "PlumeTV プロトタイプ · {model}",
   "prototype_note": "プロトタイプ：実際のアプリがここで起動します。Escで戻る。",
@@ -145,5 +145,16 @@
   "tour_search": "検索：映画・チャンネル・アプリを探せます。",
   "tour_store": "ストア：アプリを追加、国の人気順に表示。",
   "tour_settings": "設定：映像・音声・ネットワーク・プロフィール。",
-  "tour_remote": "スマホリモコン：QRで操作と入力ができます。"
+  "tour_remote": "スマホリモコン：QRで操作と入力ができます。",
+  "update_channel": "更新チャンネル",
+  "auto_updates": "自動更新チェック",
+  "check_updates": "今すぐ更新を確認",
+  "up_to_date": "PlumeTV は最新です",
+  "update_available": "更新があります: {version}",
+  "current_version": "現在のバージョン: {version}",
+  "import_settings": "設定をインポート",
+  "timezone": "タイムゾーン",
+  "ob_timezone_q": "タイムゾーンは？",
+  "online_wallpapers": "オンライン壁紙を検索",
+  "voice_search": "音声検索"
 }

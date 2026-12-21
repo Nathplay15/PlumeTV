@@ -13,6 +13,8 @@ echo "== Tests =="
 python3 tests/test_validate_catalog.py
 python3 tests/test_remote_server.py
 python3 tests/test_ui_qa.py
+python3 tests/test_system.py
+python3 -m py_compile system/*.py tools/make_ota_bundle.py
 
 echo "== JavaScript syntax =="
 if command -v node >/dev/null 2>&1; then

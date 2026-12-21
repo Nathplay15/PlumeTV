@@ -12,7 +12,7 @@
   "display": "จอแสดงผล",
   "display_desc": "ความละเอียด, HDMI-CEC",
   "updates": "อัปเดต",
-  "updates_desc": "ระบบและแอป (OTA เร็ว ๆ นี้)",
+  "updates_desc": "ระบบและแอป",
   "about": "เกี่ยวกับ",
   "about_desc": "ต้นแบบ PlumeTV · {model}",
   "prototype_note": "ต้นแบบ: แอปจริงจะเปิดที่นี่ กด Esc เพื่อกลับ",
@@ -145,5 +145,16 @@
   "tour_search": "ค้นหา: ภาพยนตร์ ช่อง หรือแอป",
   "tour_store": "ร้านค้า: ติดตั้งแอป ยอดนิยมในประเทศก่อน",
   "tour_settings": "การตั้งค่า: ภาพ เสียง เครือข่าย โปรไฟล์",
-  "tour_remote": "รีโมทโทรศัพท์: สแกน QR เพื่อควบคุมและพิมพ์"
+  "tour_remote": "รีโมทโทรศัพท์: สแกน QR เพื่อควบคุมและพิมพ์",
+  "update_channel": "ช่องอัปเดต",
+  "auto_updates": "ตรวจอัปเดตอัตโนมัติ",
+  "check_updates": "ตรวจหาอัปเดตตอนนี้",
+  "up_to_date": "PlumeTV เป็นเวอร์ชันล่าสุด",
+  "update_available": "มีอัปเดต: {version}",
+  "current_version": "เวอร์ชันปัจจุบัน: {version}",
+  "import_settings": "นำเข้าการตั้งค่า",
+  "timezone": "เขตเวลา",
+  "ob_timezone_q": "เขตเวลาของคุณ?",
+  "online_wallpapers": "ค้นหาวอลเปเปอร์ออนไลน์",
+  "voice_search": "ค้นหาด้วยเสียง"
 }

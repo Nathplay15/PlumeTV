@@ -6,14 +6,25 @@
 PROFILE="${PLUMETV_PROFILE:-lite}"
 SRC="$(cd "$(dirname "$0")/../../.." && pwd)"
 
-install -d "${ROOTFS_DIR}/opt/plumetv/shell" "${ROOTFS_DIR}/opt/plumetv/catalog"
-cp -r "${SRC}/shell/." "${ROOTFS_DIR}/opt/plumetv/shell/"
-cp -r "${SRC}/catalog/." "${ROOTFS_DIR}/opt/plumetv/catalog/"
+# OTA bundle layout: shell/catalog/apps/system/tools + VERSION are
+# replaced atomically by system/ota.py with backup + rollback.
+for comp in shell catalog apps system tools; do
+  install -d "${ROOTFS_DIR}/opt/plumetv/${comp}"
+  cp -r "${SRC}/${comp}/." "${ROOTFS_DIR}/opt/plumetv/${comp}/"
+done
+install -m 644 "${SRC}/VERSION" "${ROOTFS_DIR}/opt/plumetv/VERSION"
+install -d "${ROOTFS_DIR}/var/lib/plumetv/ota" "${ROOTFS_DIR}/var/lib/plumetv/apps"
 
 install -m 644 "${SRC}/systemd/plumetv-shell.service" \
   "${ROOTFS_DIR}/etc/systemd/system/plumetv-shell.service"
 install -m 644 "${SRC}/systemd/plumetv-firstboot.service" \
   "${ROOTFS_DIR}/etc/systemd/system/plumetv-firstboot.service"
+for unit in plumetv-ota-check.service plumetv-ota-check.timer \
+            plumetv-health.service plumetv-cast.service \
+            plumetv-airplay.service; do
+  install -m 644 "${SRC}/systemd/${unit}" \
+    "${ROOTFS_DIR}/etc/systemd/system/${unit}"
+done
 
 # Input: udev rules for gamepads/arcade sticks/keyboards/mice and the
 # SDL gamecontrollerdb used to normalize pad mappings (docs/input.md).
@@ -38,6 +49,9 @@ apt-get install -y --no-install-recommends chromium
 # hid-nintendo, hid-generic + BlueZ — wired pads and Bluetooth
 # pairing already work on Pi Zero.
 apt-get install -y --no-install-recommends dkms
+# AirPlay video receiver when the Debian archive provides it
+# (full profile only; never blocks the build when absent).
+apt-get install -y --no-install-recommends uxplay || true
 CHROOT
 fi
 
@@ -45,4 +59,8 @@ on_chroot <<'CHROOT'
 systemctl enable plumetv-shell.service
 systemctl enable plumetv-firstboot.service
 systemctl enable bluetooth.service
+systemctl enable plumetv-ota-check.timer
+systemctl enable plumetv-health.service
+systemctl enable plumetv-cast.service
+systemctl enable plumetv-airplay.service
 CHROOT

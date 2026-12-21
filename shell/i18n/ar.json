@@ -12,7 +12,7 @@
   "display": "الشاشة",
   "display_desc": "الدقة، HDMI-CEC",
   "updates": "التحديثات",
-  "updates_desc": "النظام والتطبيقات (OTA قريبًا)",
+  "updates_desc": "النظام والتطبيقات",
   "about": "حول",
   "about_desc": "نموذج PlumeTV · {model}",
   "prototype_note": "نموذج أولي: سيُفتح التطبيق الحقيقي هنا. Esc للعودة.",
@@ -145,5 +145,16 @@
   "tour_search": "البحث: اعثر على فيلم أو قناة أو تطبيق.",
   "tour_store": "المتجر: ثبّت التطبيقات، الشائعة في بلدك أولًا.",
   "tour_settings": "الإعدادات: الصورة والصوت والشبكة والملفات.",
-  "tour_remote": "ريموت الهاتف: امسح QR للتحكم والكتابة."
+  "tour_remote": "ريموت الهاتف: امسح QR للتحكم والكتابة.",
+  "update_channel": "قناة التحديث",
+  "auto_updates": "التحقق التلقائي من التحديثات",
+  "check_updates": "التحقق من التحديثات الآن",
+  "up_to_date": "PlumeTV محدّث",
+  "update_available": "تحديث متاح: {version}",
+  "current_version": "الإصدار الحالي: {version}",
+  "import_settings": "استيراد الإعدادات",
+  "timezone": "المنطقة الزمنية",
+  "ob_timezone_q": "منطقتك الزمنية؟",
+  "online_wallpapers": "بحث خلفيات عبر الإنترنت",
+  "voice_search": "البحث الصوتي"
 }

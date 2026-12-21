@@ -12,7 +12,7 @@
   "display": "Skärm",
   "display_desc": "Upplösning, HDMI-CEC",
   "updates": "Uppdateringar",
-  "updates_desc": "System och appar (OTA snart)",
+  "updates_desc": "System och appar",
   "about": "Om",
   "about_desc": "PlumeTV-prototyp · {model}",
   "prototype_note": "Prototyp: den riktiga appen startar här. Esc tillbaka.",
@@ -145,5 +145,16 @@
   "tour_search": "Sök: hitta film, kanal eller app.",
   "tour_store": "Butik: installera appar, populära i ditt land först.",
   "tour_settings": "Inställningar: bild, ljud, nätverk, profiler.",
-  "tour_remote": "Mobilfjärr: skanna QR för att styra och skriva."
+  "tour_remote": "Mobilfjärr: skanna QR för att styra och skriva.",
+  "update_channel": "Uppdateringskanal",
+  "auto_updates": "Automatisk uppdateringskontroll",
+  "check_updates": "Sök efter uppdateringar nu",
+  "up_to_date": "PlumeTV är uppdaterat",
+  "update_available": "Uppdatering tillgänglig: {version}",
+  "current_version": "Nuvarande version: {version}",
+  "import_settings": "Importera inställningar",
+  "timezone": "Tidszon",
+  "ob_timezone_q": "Din tidszon?",
+  "online_wallpapers": "Sök onlinebakgrunder",
+  "voice_search": "Röstök"
 }

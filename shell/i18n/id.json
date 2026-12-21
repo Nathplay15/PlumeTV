@@ -12,7 +12,7 @@
   "display": "Tampilan",
   "display_desc": "Resolusi, HDMI-CEC",
   "updates": "Pembaruan",
-  "updates_desc": "Sistem dan aplikasi (OTA segera)",
+  "updates_desc": "Sistem dan aplikasi",
   "about": "Tentang",
   "about_desc": "Prototipe PlumeTV · {model}",
   "prototype_note": "Prototipe: aplikasi asli akan terbuka di sini. Esc untuk kembali.",
@@ -145,5 +145,16 @@
   "tour_search": "Cari: temukan film, saluran, atau aplikasi.",
   "tour_store": "Toko: pasang aplikasi, populer di negara Anda dulu.",
   "tour_settings": "Pengaturan: gambar, suara, jaringan, profil.",
-  "tour_remote": "Remote ponsel: pindai QR untuk kontrol dan mengetik."
+  "tour_remote": "Remote ponsel: pindai QR untuk kontrol dan mengetik.",
+  "update_channel": "Saluran pembaruan",
+  "auto_updates": "Pemeriksaan pembaruan otomatis",
+  "check_updates": "Periksa pembaruan sekarang",
+  "up_to_date": "PlumeTV sudah terbaru",
+  "update_available": "Pembaruan tersedia: {version}",
+  "current_version": "Versi saat ini: {version}",
+  "import_settings": "Impor pengaturan",
+  "timezone": "Zona waktu",
+  "ob_timezone_q": "Zona waktumu?",
+  "online_wallpapers": "Cari wallpaper online",
+  "voice_search": "Penelusuran suara"
 }

@@ -118,7 +118,12 @@ async function loadLanguage(code) {
   try {
     const res = await fetch(`i18n/${code}.json`);
     if (!res.ok) throw new Error(res.status);
-    strings = await res.json();
+    const data = await res.json();
+    // Partial community translations fall back to English per key.
+    if (code !== "en") {
+      const en = await (await fetch("i18n/en.json")).json();
+      strings = { ...en, ...data };
+    } else strings = data;
     lang = code;
   } catch {
     strings = await (await fetch("i18n/en.json")).json();
@@ -730,11 +735,44 @@ function controlsFor(category) {
       { key: "_tour", label: t("replay_tour"), type: "action",
         run: () => startOnboarding("tour") },
       { key: "_backup", label: t("backup_settings"), type: "action", run: exportSettings },
+      { key: "_import", label: t("import_settings"), type: "action",
+        run: importSettings },
       { key: "_storage", label: t("storage"), type: "info", value: t("storage_desc") },
       { key: "_apps", label: t("apps_permissions"), type: "info", value: t("apps_permissions_desc") },
     ];
+    case "updates": return [
+      { key: "_version", label: t("current_version",
+          { version: PLUMETV_VERSION }), type: "info",
+        value: updateStatus },
+      { key: "updateChannel", label: t("update_channel"), type: "cycle",
+        options: ["stable", "prerelease"] },
+      { key: "autoUpdates", label: t("auto_updates"), type: "toggle" },
+      { key: "_check", label: t("check_updates"), type: "action",
+        run: checkForUpdates },
+    ];
     default: return [];
   }
+}
+
+/* OTA: the shell checks GitHub Releases; the image-side
+   system/ota.py downloads, verifies checksum/signature, backs up,
+   swaps and rolls back on unhealthy boots (docs/ota.md). */
+const PLUMETV_VERSION = "0.2.0";
+let updateStatus = "";
+async function checkForUpdates() {
+  updateStatus = "…";
+  openSettingsCategory("updates");
+  try {
+    const res = await fetch(
+      "https://api.github.com/repos/Nathplay15/PlumeTV/releases?per_page=20");
+    const found = L.pickRelease(await res.json(), PLUMETV_VERSION,
+      settings.updateChannel);
+    updateStatus = found
+      ? t("update_available", { version: found.version })
+      : t("up_to_date");
+  } catch { updateStatus = t("up_to_date"); }
+  openSettingsCategory("updates");
+  document.querySelector("#settingsPanel .control")?.focus();
 }
 
 function renderSettings() {
@@ -778,10 +816,10 @@ function openSettingsCategory(category) {
   openCategory = category;
   if (category === "language") return toggleLanguagePicker();
   if (category === "profiles") { renderProfiles(); return show("profiles"); }
-  if (category === "updates" || category === "about") {
+  if (category === "about") {
     return openApp({ name: t(category), icon: "ℹ️",
-      description: t(category === "updates" ? "updates_desc" : "about_desc",
-        { model: MODELS[model].label }) });
+      description: `${t("about_desc", { model: MODELS[model].label })} · ` +
+        t("current_version", { version: PLUMETV_VERSION }) });
   }
   const panel = document.getElementById("settingsPanel");
   panel.innerHTML = "";
@@ -861,6 +899,37 @@ function renderWallpapers() {
     b.style.background = w.css;
     grid.appendChild(b);
   });
+  const online = tile({ id: "online", name: t("online_wallpapers"),
+    icon: "🌐", description: "Openverse" }, null,
+    () => openTextEntry(t("online_wallpapers"), "mountain", {
+      onDone: async (query) => {
+        show("settings");
+        try {
+          const data = await (await fetch(
+            L.openverseSearchUrl(query || "nature"))).json();
+          const results = L.parseOpenverse(data).slice(0, 24);
+          // Capped local cache index (50 MB budget, oldest evicted).
+          const cache = store.get("wallpaperCache", []);
+          results.forEach((r) => cache.push(
+            { id: r.id, sizeMb: 2, lastUsed: Date.now() }));
+          const evict = new Set(L.wallpaperCacheEvictions(cache));
+          store.set("wallpaperCache",
+            cache.filter((e) => !evict.has(e.id)));
+          renderWallpapers();
+          const grid2 = document.querySelector("#settingsPanel .grid");
+          results.forEach((r) => {
+            const b = tile({ id: `wp-${r.id}`, name: r.title || r.id,
+              icon: "🖼️", description: r.license }, null, () => {
+              settings.wallpaperUrl = r.url;
+              saveSettings(); applyAppearance(); renderWallpapers();
+            });
+            b.style.backgroundImage = `url(${r.url})`;
+            b.style.backgroundSize = "cover";
+            grid2.appendChild(b);
+          });
+        } catch { renderWallpapers(); }
+      } }));
+  grid.appendChild(online);
   panel.appendChild(grid);
   grid.querySelector(".tile")?.focus();
 }
@@ -875,6 +944,21 @@ function exportSettings() {
   a.download = "plumetv-backup.json";
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function importSettings() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/json";
+  input.addEventListener("change", async () => {
+    try {
+      const payload = JSON.parse(await input.files[0].text());
+      settings = L.mergeSettings(payload.settings || payload);
+      saveSettings(); applyAppearance(); render();
+      show("settings"); renderSettings();
+    } catch { /* invalid backup file: keep current settings */ }
+  });
+  input.click();
 }
 
 function toggleLanguagePicker() {
@@ -1299,6 +1383,16 @@ function renderOnboarding() {
             show("onboarding"); go("next");
           } });
       } })));
+  } else if (onboardingStep === "timezone") {
+    title.textContent = t("ob_timezone_q");
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zones = [...new Set([detected, "Europe/Paris", "Europe/London",
+      "America/New_York", "America/Sao_Paulo", "Asia/Tokyo",
+      "Asia/Shanghai", "Australia/Sydney", "UTC"])];
+    zones.forEach((zone) => grid.appendChild(tile(
+      { id: zone, name: zone, icon: "🕐" },
+      zone === detected ? "✓" : null,
+      () => { settings.timezone = zone; saveSettings(); go("next"); })));
   } else if (onboardingStep === "profile") {
     title.textContent = t("ob_profile_q");
     hint.textContent = t("profiles_hint");

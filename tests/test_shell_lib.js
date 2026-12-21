@@ -369,7 +369,7 @@ check("AI requests use official APIs, minimal context only with consent", () => 
 
 check("onboarding flow: order, Later skips, Back always possible", () => {
   assert.deepEqual(L.ONBOARDING_STEPS,
-    ["language", "country", "wifi", "profile", "apps", "tour"]);
+    ["language", "country", "wifi", "timezone", "profile", "apps", "tour"]);
   let step = "language";
   const seen = [step];
   while (step !== "home") {
@@ -380,6 +380,27 @@ check("onboarding flow: order, Later skips, Back always possible", () => {
   assert.equal(L.onboardingNext("wifi", "back"), "country");
   assert.equal(L.onboardingNext("language", "back"), "language");
   assert.equal(L.TOUR_CARDS.length, 5);
+});
+
+check("OTA pickRelease: channel, bundle required, no downgrade", () => {
+  const rel = (tag, pre) => ({ tag_name: tag, prerelease: pre, draft: false,
+    assets: [{ name: `plumetv-bundle-${tag.replace("v", "")}.tar.gz` },
+             { name: "SHA256SUMS" }] });
+  assert.equal(L.compareVersions("1.0.0-beta", "1.0.0"), -1);
+  assert.equal(L.pickRelease([rel("v0.3.0", true)], "0.2.0", "stable"), null);
+  assert.equal(L.pickRelease([rel("v0.3.0", true)], "0.2.0", "prerelease").version, "0.3.0");
+  assert.equal(L.pickRelease([rel("v0.1.0", false)], "0.2.0", "stable"), null);
+  const noBundle = { tag_name: "v9.9.9", prerelease: false, assets: [] };
+  assert.equal(L.pickRelease([noBundle], "0.2.0", "stable"), null);
+});
+
+check("online wallpapers + voice search", () => {
+  assert.match(L.openverseSearchUrl("sea"), /api\.openverse\.org/);
+  const parsed = L.parseOpenverse({ results: [
+    { id: 1, url: "https://x/a.jpg", width: 1920, license: "cc0" },
+    { id: 2, url: "https://x/b.jpg", width: 640 }] });
+  assert.equal(parsed.length, 1);
+  assert.equal(L.voiceSearchQuery("recherche Dune"), "dune");
 });
 
 console.log(`\n${passed} shell-lib tests passed.`);

@@ -1,0 +1,17 @@
+{
+  "id": "waydroid",
+  "name": "Waydroid (Android layer)",
+  "description": "Optional heavy Android container for Android-only APKs. Pi 4/5 only, never Pi Zero/3. Widevine L3 means protected video stays SD; no Google certification. No specific APK is promised until identified.",
+  "icon": "🤖",
+  "type": "debian",
+  "models": ["pi4", "pi5"],
+  "install": { "method": "apt", "package": "waydroid" },
+  "permissions": ["network", "files"],
+  "version": "0.1.0",
+  "size_kb": 900000,
+  "category": "system",
+  "license": "GPL-3.0",
+  "source": "https://waydro.id",
+  "countries": ["*"],
+  "languages": ["en"]
+}

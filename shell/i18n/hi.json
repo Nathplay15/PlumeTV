@@ -12,7 +12,7 @@
   "display": "डिस्प्ले",
   "display_desc": "रिज़ॉल्यूशन, HDMI-CEC",
   "updates": "अपडेट",
-  "updates_desc": "सिस्टम और ऐप्स (OTA जल्द आ रहा है)",
+  "updates_desc": "सिस्टम और ऐप्स",
   "about": "परिचय",
   "about_desc": "PlumeTV प्रोटोटाइप · {model}",
   "prototype_note": "प्रोटोटाइप: असली ऐप यहाँ खुलेगा। वापस के लिए Esc।",
@@ -145,5 +145,16 @@
   "tour_search": "खोज: फिल्म, चैनल या ऐप खोजें।",
   "tour_store": "स्टोर: ऐप इंस्टॉल करें, देश के लोकप्रिय पहले।",
   "tour_settings": "सेटिंग्स: तस्वीर, आवाज़, नेटवर्क, प्रोफ़ाइल।",
-  "tour_remote": "फोन रिमोट: QR स्कैन करके नियंत्रण और टाइप करें।"
+  "tour_remote": "फोन रिमोट: QR स्कैन करके नियंत्रण और टाइप करें।",
+  "update_channel": "अपडेट चैनल",
+  "auto_updates": "स्वचालित अपडेट जांच",
+  "check_updates": "अभी अपडेट जांचें",
+  "up_to_date": "PlumeTV अद्यतन है",
+  "update_available": "अपडेट उपलब्ध: {version}",
+  "current_version": "वर्तमान संस्करण: {version}",
+  "import_settings": "सेटिंग्स आयात करें",
+  "timezone": "समय क्षेत्र",
+  "ob_timezone_q": "आपका समय क्षेत्र?",
+  "online_wallpapers": "ऑनलाइन वॉलपेपर खोजें",
+  "voice_search": "वॉयस खोज"
 }

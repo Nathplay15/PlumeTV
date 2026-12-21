@@ -1,0 +1,13 @@
+[Unit]
+Description=PlumeTV — DLNA cast receiver (gmediarender)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/gmediarender -f PlumeTV --gstout-audiosink=alsasink
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

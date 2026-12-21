@@ -4,7 +4,7 @@
 
 - [x] Remote/keyboard navigable TV interface (home rows, Live TV,
       search, store, settings, profiles)
-- [x] Multilingual interface: 25 languages, 147 keys, RTL, picker
+- [x] Multilingual interface: 25 full languages + 4 partial community locales, 158 keys, RTL, picker
 - [x] Virtual keyboard in all 25 languages (layouts, long-press
   accents, emoji, language switching, dictation key, phone typing)
 - [x] Gamepad/keyboard/mouse navigation (Xbox, PlayStation, Nintendo,
@@ -22,7 +22,7 @@
       matching), sound with 5-band equalizer, network, accessibility,
       system (ambient, night mode, sleep timer, backup export)
 - [x] Phone remote server with key allow-list
-- [x] App catalog: schema, 262 manifests in 11 categories, license +
+- [x] App catalog: schema, 263 manifests in 11 categories, license +
       official source + size + countries/languages per app, validation
       (web apps blocked on the light profile, Pi Zero size budget,
       Widevine note required on proprietary video web apps), generated
@@ -38,33 +38,54 @@
 
 1. **Real-hardware validation** — Pi Zero first (project requirement),
    then Pi 3, 4, 5: boot, smoothness, hardware decoding, HDMI-CEC,
-   real EDID mode lists and frame-rate switching.
-2. **Native IPTV player** — hardware-decoded playback, zapping,
-   recording backend (ffmpeg capture to USB/NAS).
-3. **Lightweight Jellyfin/Plex clients** — direct-play H.264, resume.
-4. **Complete first-boot wizard** — language, Wi-Fi, timezone, profile.
-5. **Working store** — real installs, permission isolation, signing,
-   per-app cache/permissions screens.
-6. **Cast receivers** — DLNA both profiles, AirPlay (UxPlay full
-   only), Miracast sink (Pi 3+); experimental unofficial Google
-   Cast-style receiver measured per sender app (never an official
-   Chromecast, no DRM).
-7. **Bluetooth pairing backend** — BlueZ scan/agent behind the
-   guided UI; xpadneo/xone DKMS on the full profile; press-to-bind
-   remapping screen. Hardware validation of the pad matrix.
-8. **Wallpaper online search** — Openverse/Wikimedia, capped cache.
-9. **OTA updates + repair mode** — signed, A/B rollback with
-   boot-health checks and automatic return to the previous slot,
-   system and apps. Extras backends: offline-download transfers,
-   sync transport, voice stack (openWakeWord/whisper/Vosk/Piper),
-   NAS discovery (Avahi), phone-notification companion.
-10. **Settings import**, VPN client backends, voice search.
-11. **More languages** — community translations, per-app localization.
-12. **Optional Android layer (Waydroid, Pi 4/5 only)** — heavy system
-    add-on for Android-only APKs; never on Pi Zero/3, Widevine L3 SD.
-    No specific APK (e.g. "Media Hub") is promised until identified.
-13. **First public release** — signed images, release notes,
-    compatibility matrix verified on every model.
+   real EDID mode lists and frame-rate switching. Everything below
+   is implemented and unit-tested, but none of it is proven on a
+   real Pi yet.
+2. ~~Native IPTV player~~ — done in code: `system/player.py`
+   (mpv hardware decode per model, IPC zapping, ffmpeg stream-copy
+   recording). Hardware decode/zapping latency to validate (1).
+3. ~~Lightweight Jellyfin/Plex clients~~ — done in code:
+   `system/player.py` (auth, resume/on-deck, direct play,
+   transcode profile for Pi Zero/3). Real servers to validate (1).
+4. ~~Complete first-boot wizard~~ — done: language, country, Wi-Fi,
+   timezone, profile, popular apps, guided tour (docs/first-boot.md).
+   Wi-Fi association backend on the image remains (1).
+5. ~~Working store~~ — done in code: `system/store.py` (web tile +
+   isolated profile, bundled native apps, apt installs, recorded
+   permissions, cache size/clear, uninstall). Permission isolation
+   enforcement (sandboxing) remains.
+6. ~~Cast receivers~~ — DLNA (gmediarender) + AirPlay audio
+   (shairport-sync) as systemd units on every model, AirPlay video
+   (UxPlay) attempted on the full profile, Miracast command builder
+   Pi 3+. Sender compatibility to validate (1); official Google
+   Cast stays impossible (experimental app only, no DRM).
+7. ~~Bluetooth pairing backend~~ — BlueZ in the image, pairing
+   command builders + device parsing in `system/extras.py`, guided
+   UI. xpadneo/xone DKMS post-install (full), press-to-bind screen
+   and pad matrix validation remain (1).
+8. ~~Wallpaper online search~~ — Openverse search + capped cache
+   in the shell (50 MB budget, oldest evicted).
+9. ~~OTA updates + repair mode~~ — done in code: GitHub Releases
+   channel (stable/prerelease), mandatory checksum, signature when
+   a pubkey is installed, backup + atomic swap + rollback, boot
+   health with automatic restore, daily timer, Settings screen
+   (docs/ota.md). Remaining: signing-key ceremony, release
+   workflow bundle upload (web UI), A/B partitions, extras daemon
+   wiring (offline/sync/voice/NAS/notifications logic is tested in
+   `system/extras.py`; transports need hardware).
+10. ~~Settings import, VPN, voice search~~ — import in Settings,
+    WireGuard/OpenVPN config validation + commands and packages in
+    the image, voice-search transcript mapping (local stack).
+11. **More languages** — 25 full + 4 partial community locales
+    (ms/ro/hu/no, English fallback per key); community completion
+    and per-app localization remain.
+12. **Optional Android layer (Waydroid, Pi 4/5 only)** — catalog
+    entry added (heavy, Widevine L3 SD, never Pi Zero/3); real
+    Waydroid integration/validation remains (1). No specific APK
+    (e.g. "Media Hub") is promised until identified.
+13. **First public release** — signed images + OTA bundle, release
+    notes, compatibility matrix verified on every model. Blocked
+    on (1) and the signing key.
 
 ## Out of scope (by design)
 

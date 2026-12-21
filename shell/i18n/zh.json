@@ -12,7 +12,7 @@
   "display": "显示",
   "display_desc": "分辨率、HDMI-CEC",
   "updates": "更新",
-  "updates_desc": "系统与应用（OTA 即将推出）",
+  "updates_desc": "系统与应用",
   "about": "关于",
   "about_desc": "PlumeTV 原型 · {model}",
   "prototype_note": "原型：真实应用将在此处启动。按 Esc 返回。",
@@ -145,5 +145,16 @@
   "tour_search": "搜索：查找电影、频道或应用。",
   "tour_store": "商店：安装应用，先显示您国家的热门应用。",
   "tour_settings": "设置：画面、声音、网络、个人资料。",
-  "tour_remote": "手机遥控器：扫码即可控制和输入。"
+  "tour_remote": "手机遥控器：扫码即可控制和输入。",
+  "update_channel": "更新通道",
+  "auto_updates": "自动检查更新",
+  "check_updates": "立即检查更新",
+  "up_to_date": "PlumeTV 已是最新",
+  "update_available": "有可用更新：{version}",
+  "current_version": "当前版本：{version}",
+  "import_settings": "导入设置",
+  "timezone": "时区",
+  "ob_timezone_q": "你的时区？",
+  "online_wallpapers": "搜索在线壁纸",
+  "voice_search": "语音搜索"
 }

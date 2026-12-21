@@ -12,7 +12,7 @@
   "display": "Scherm",
   "display_desc": "Resolutie, HDMI-CEC",
   "updates": "Updates",
-  "updates_desc": "Systeem en apps (OTA binnenkort)",
+  "updates_desc": "Systeem en apps",
   "about": "Over",
   "about_desc": "PlumeTV-prototype · {model}",
   "prototype_note": "Prototype: de echte app start hier. Esc terug.",
@@ -145,5 +145,16 @@
   "tour_search": "Zoeken: vind een film, zender of app.",
   "tour_store": "Store: installeer apps, populair in uw land eerst.",
   "tour_settings": "Instellingen: beeld, geluid, netwerk, profielen.",
-  "tour_remote": "Telefoon als afstandsbediening: scan QR om te bedienen en typen."
+  "tour_remote": "Telefoon als afstandsbediening: scan QR om te bedienen en typen.",
+  "update_channel": "Updatekanaal",
+  "auto_updates": "Automatische updatecontrole",
+  "check_updates": "Nu op updates controleren",
+  "up_to_date": "PlumeTV is up-to-date",
+  "update_available": "Update beschikbaar: {version}",
+  "current_version": "Huidige versie: {version}",
+  "import_settings": "Instellingen importeren",
+  "timezone": "Tijdzone",
+  "ob_timezone_q": "Je tijdzone?",
+  "online_wallpapers": "Online achtergronden zoeken",
+  "voice_search": "Spraakzoeken"
 }

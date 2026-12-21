@@ -12,7 +12,7 @@
   "display": "디스플레이",
   "display_desc": "해상도, HDMI-CEC",
   "updates": "업데이트",
-  "updates_desc": "시스템 및 앱(OTA 곧 제공)",
+  "updates_desc": "시스템 및 앱",
   "about": "정보",
   "about_desc": "PlumeTV 프로토타입 · {model}",
   "prototype_note": "프로토타입: 실제 앱이 여기서 실행됩니다. Esc로 뒤로.",
@@ -145,5 +145,16 @@
   "tour_search": "검색: 영화, 채널, 앱 찾기.",
   "tour_store": "스토어: 앱 설치, 거주 국가 인기 앱 먼저.",
   "tour_settings": "설정: 화면, 소리, 네트워크, 프로필.",
-  "tour_remote": "휴대폰 리모컨: QR 스캔으로 제어와 입력."
+  "tour_remote": "휴대폰 리모컨: QR 스캔으로 제어와 입력.",
+  "update_channel": "업데이트 채널",
+  "auto_updates": "자동 업데이트 확인",
+  "check_updates": "지금 업데이트 확인",
+  "up_to_date": "PlumeTV가 최신 상태입니다",
+  "update_available": "업데이트 가능: {version}",
+  "current_version": "현재 버전: {version}",
+  "import_settings": "설정 가져오기",
+  "timezone": "시간대",
+  "ob_timezone_q": "시간대는?",
+  "online_wallpapers": "온라인 배경화면 검색",
+  "voice_search": "음성 검색"
 }

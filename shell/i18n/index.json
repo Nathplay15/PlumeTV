@@ -124,6 +124,30 @@
       "code": "th",
       "name": "ไทย",
       "rtl": false
+    },
+    {
+      "code": "ms",
+      "name": "Bahasa Melayu",
+      "rtl": false,
+      "partial": true
+    },
+    {
+      "code": "ro",
+      "name": "Română",
+      "rtl": false,
+      "partial": true
+    },
+    {
+      "code": "hu",
+      "name": "Magyar",
+      "rtl": false,
+      "partial": true
+    },
+    {
+      "code": "no",
+      "name": "Norsk",
+      "rtl": false,
+      "partial": true
     }
   ]
 }
