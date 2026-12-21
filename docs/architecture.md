@@ -40,8 +40,9 @@ One project, two image profiles, one shared interface:
 
 ## System base
 
-- **Slimmed Debian** built with [pi-gen](https://github.com/RPi-Distro/pi-gen),
-  the official Raspberry Pi OS tool.
+- **Slimmed Debian 13 (trixie)** built with [pi-gen](https://github.com/RPi-Distro/pi-gen),
+  the official Raspberry Pi OS tool. The 32-bit trixie base still
+  supports every model, including the original Pi Zero.
 - **Wayland** (lightweight compositor such as cage/labwc): the interface
   starts directly, no desktop, no visible window manager.
 - **systemd**: interface service with automatic restart, first-boot

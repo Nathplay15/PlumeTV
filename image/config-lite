@@ -1,7 +1,7 @@
 # PlumeTV — light profile: Pi Zero, Pi Zero 2 W, Pi 3
 # Minimal Debian base, no browser, native interface.
 IMG_NAME="plumetv-lite"
-RELEASE="bookworm"
+RELEASE="trixie"
 DEPLOY_COMPRESSION="xz"
 LOCALE_DEFAULT="en_GB.UTF-8"
 TARGET_HOSTNAME="plumetv"

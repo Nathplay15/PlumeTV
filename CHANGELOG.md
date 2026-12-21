@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Base system upgraded from Debian 12 (bookworm) to Debian 13
+  (trixie) for both image profiles; the 32-bit trixie base keeps
+  original Pi Zero support.
+
 - Lean launcher, downloadable apps: karaoke, family games,
   whiteboard, home cameras and photo frame added as small catalog
   apps with prototypes in `apps/` (outside the shell); core size
