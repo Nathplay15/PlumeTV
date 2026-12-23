@@ -14,6 +14,8 @@ Rebuilt so that everything shown on screen really works. Cards with
 - Web and Debian apps can be used with a remote: selection from button to
   button, on-screen keyboard, video keys, pointer on demand,
   and a keyboard and quick menu above any program.
+- Debian corrections installed at night, when the box is not used.
+- Children: time per day and bedtime, a parent can add 30 minutes.
 - First start without plugging anything in: TV remote, phone through the
   Wi-Fi of the box, or a Bluetooth remote that pairs by itself.
 - Browser, player and apps no longer run as root.

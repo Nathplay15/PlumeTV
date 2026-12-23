@@ -92,7 +92,7 @@
  "tour_settings": "Einstellungen: Bild, Ton, Netzwerk, Profile.",
  "tour_remote": "Handy-Fernbedienung: QR scannen zum Steuern und Tippen.",
  "update_channel": "Update-Kanal",
- "auto_updates": "Automatische Update-Prüfung",
+ "auto_updates": "Automatische Updates",
  "check_updates": "Jetzt nach Updates suchen",
  "up_to_date": "PlumeTV ist aktuell",
  "update_available": "Update verfügbar: {version}",
@@ -287,5 +287,11 @@
  "open_page": "Die Fernbedienung öffnet sich. Sonst öffnen:",
  "bt_remote_hint": "Bluetooth-Fernbedienung: in der Nähe in den Kopplungsmodus versetzen",
  "use_tv_remote": "Fernbedienung des Fernsehers benutzen: Pfeile und OK",
- "remote_paired": "Fernbedienung verbunden"
+ "remote_paired": "Fernbedienung verbunden",
+ "kids_minutes": "Kinder: Zeit pro Tag",
+ "kids_bedtime": "Kinder: Schlafenszeit",
+ "time_limit": "Schluss für heute",
+ "time_bedtime": "Schlafenszeit!",
+ "time_over_text": "Ein Elternteil kann 30 Minuten hinzufügen.",
+ "more_time": "30 Minuten mehr"
 }

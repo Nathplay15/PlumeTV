@@ -92,7 +92,7 @@
  "tour_settings": "Ajustes: imagen, sonido, red, perfiles.",
  "tour_remote": "Mando en el teléfono: escanea el QR para controlar y escribir.",
  "update_channel": "Canal de actualización",
- "auto_updates": "Comprobación automática de actualizaciones",
+ "auto_updates": "Actualizaciones automáticas",
  "check_updates": "Buscar actualizaciones ahora",
  "up_to_date": "PlumeTV está actualizado",
  "update_available": "Actualización disponible: {version}",
@@ -287,5 +287,11 @@
  "open_page": "Se abre el mando. Si no, ve a",
  "bt_remote_hint": "Mando Bluetooth: ponlo en modo de emparejamiento cerca",
  "use_tv_remote": "Usa el mando de tu TV: flechas y OK",
- "remote_paired": "Mando conectado"
+ "remote_paired": "Mando conectado",
+ "kids_minutes": "Niños: tiempo al día",
+ "kids_bedtime": "Niños: hora de dormir",
+ "time_limit": "Se acabó por hoy",
+ "time_bedtime": "Es hora de dormir",
+ "time_over_text": "Un adulto puede añadir 30 minutos.",
+ "more_time": "30 minutos más"
 }

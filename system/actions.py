@@ -26,6 +26,10 @@ class Actions:
                 "playlist_add", "file_delete", "app_url", "ai_ask",
                 "camera_remove", "vpn", "vpn_import"}
 
+    # Refused once a child's time is over.
+    TIMED = {"open", "play", "play_dir", "channel", "game", "rom",
+             "nas_open"}
+
     # -- settings ----------------------------------------------------------
     def do_set(self, key, value):
         s = self.state.settings
@@ -579,6 +583,13 @@ class Actions:
         if self.state.unlock(value):
             return {"reload": True}
         return {"error": True, "toast": self.state.t("wrong_pin")}
+
+    def do_more_time(self, value=""):
+        pin = self.state.secrets.get("parental")
+        if pin and not check_pin(pin, value):
+            return {"error": True, "toast": self.state.t("wrong_pin")}
+        self.state.grant_time()
+        return {"home": True}
 
     def do_profile_add(self, value, kids=False):
         if not value.strip():

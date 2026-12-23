@@ -38,7 +38,8 @@ DEFAULT_SETTINGS = {
     # system
     "screensaverMin": 10, "sleepTimerMin": 0, "remoteServer": True,
     "castReceiver": False, "gamepad": True, "buttonLayout": "standard",
-    "stickDeadzone": 35, "guestSessionMin": 120, "dns": "auto",
+    "stickDeadzone": 35, "guestSessionMin": 120,
+    "kidsMinutes": 0, "kidsBedtime": "off", "dns": "auto",
     "updateChannel": "stable", "autoUpdates": True,
     "aiProvider": "none", "aiModel": "", "aiEndpoint": "",
     "weatherPlace": None,
@@ -53,6 +54,9 @@ CHOICES = {
     "updateChannel": ["stable", "prerelease"],
     "screensaverMin": [0, 5, 10, 15, 30],
     "sleepTimerMin": [0, 15, 30, 60, 90, 120],
+    "kidsMinutes": [0, 30, 45, 60, 90, 120, 180, 240],
+    "kidsBedtime": ["off", "19:00", "19:30", "20:00", "20:30", "21:00",
+                    "21:30", "22:00", "22:30"],
     "guestSessionMin": [30, 60, 120, 240, 480],
     "dns": ["auto", "1.1.1.1", "9.9.9.9"],
 }
@@ -199,6 +203,47 @@ class State:
         profile switching need the PIN."""
         return bool(self.profile["kids"] and self.secrets.get("parental")
                     and time.time() > self.unlocked_until)
+
+    # -- children: daily time and bedtime --------------------------------
+    def screen_time(self):
+        """Minutes used today, and minutes added by a parent."""
+        today = time.strftime("%Y-%m-%d")
+        data = self.data.get("screenTime")
+        if not data or data["day"] != today:
+            data = self.data["screenTime"] = {"day": today, "used": {},
+                                              "extra": {}, "until": {}}
+        return data
+
+    def add_screen_time(self, minutes):
+        used = self.screen_time()["used"]
+        used[self.active] = used.get(self.active, 0) + minutes
+        self.save()
+
+    def grant_time(self, minutes=30):
+        data = self.screen_time()
+        used = data["used"].get(self.active, 0)
+        limit = self.settings["kidsMinutes"]
+        # Counted from now, however far over the limit we are.
+        data["extra"][self.active] = max(0, used - limit) + minutes
+        data["until"][self.active] = time.time() + minutes * 60
+        self.save()
+
+    @property
+    def time_over(self):
+        """None, "limit" or "bedtime" for the current child."""
+        if not self.profile["kids"] or (self.secrets.get("parental")
+                                        and not self.locked):
+            return None
+        data, limit = self.screen_time(), self.settings["kidsMinutes"]
+        if data["until"].get(self.active, 0) > time.time():
+            return None
+        bed, now = self.settings["kidsBedtime"], time.strftime("%H:%M")
+        if bed != "off" and (now >= bed or now < "06:00"):
+            return "bedtime"
+        if limit and data["used"].get(self.active, 0) >= limit + \
+                data["extra"].get(self.active, 0):
+            return "limit"
+        return None
 
     def unlock(self, pin, minutes=5):
         if not check_pin(self.secrets.get("parental"), pin):

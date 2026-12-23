@@ -705,6 +705,12 @@ def profiles(core, parts, query):
             color={True: "#f5a524"}.get(p["kids"], "#5b6ee1"),
             menu=[item(t("edit"), go(f"profiles/edit/{p['id']}"),
                        icon="edit")]))
+    kids = [] if state.locked or not any(
+        p["kids"] for p in state.profiles) else [
+        control(core, "kidsMinutes", t("kids_minutes"), "timer",
+                lambda v: f"{v} min" if v else t("off")),
+        control(core, "kidsBedtime", t("kids_bedtime"), "sleep",
+                lambda v: t("off") if v == "off" else v)]
     extra = [] if state.locked else [
         item(t("add_profile"), act("profile_add", ask(t("add_profile"))),
              icon="plus"),
@@ -715,7 +721,9 @@ def profiles(core, parts, query):
         item(t("parental_pin"), go("profiles/parental"), icon="lock",
              subtitle=t("on") if "parental" in state.secrets else t("off"))]
     return screen(t("profiles_hint"), [row("", cards, "square"),
-                                       row("", extra, "wide")])
+                                       row("", extra, "wide"),
+                                       *([row("", kids, "list")]
+                                         if kids else [])])
 
 
 # ---- first boot -----------------------------------------------------------------------------
@@ -816,7 +824,24 @@ ROUTES = {"home": home, "live": live_tv, "guide": guide, "search": search,
           "wifi": wifi_hidden}
 
 
+def time_over(core, why):
+    t = core.state.t
+    pin = core.state.secrets.get("parental")
+    return screen(t(f"time_{why}"), [row("", [
+        item(t("more_time"), act("more_time", ask(
+            t("enter_pin"), secret=True, digits=True) if pin else None),
+            icon="timer", id="more"),
+        item(t("profiles"), go("profiles"), icon="profile", id="profiles"),
+        item(t("standby"), act("standby"), icon="power", id="standby")],
+        "wide")], hero={"title": t(f"time_{why}"),
+                        "text": t("time_over_text"), "icon": "sleep"},
+        refresh=30)
+
+
 def render(core, parts, query):
+    why = core.state.time_over
+    if why and parts[0] not in ("profiles", "settings", "remote", "welcome"):
+        return time_over(core, why)
     result = ROUTES[parts[0]](core, parts, query)
     for r in result.get("rows", []):
         r["items"] = [i for i in r["items"] if i.get("title")]

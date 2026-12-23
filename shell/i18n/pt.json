@@ -92,7 +92,7 @@
  "tour_settings": "Definições: imagem, som, rede, perfis.",
  "tour_remote": "Comando no telemóvel: leia o QR para controlar e escrever.",
  "update_channel": "Canal de atualização",
- "auto_updates": "Verificação automática de atualizações",
+ "auto_updates": "Atualizações automáticas",
  "check_updates": "Verificar atualizações agora",
  "up_to_date": "O PlumeTV está atualizado",
  "update_available": "Atualização disponível: {version}",
@@ -287,5 +287,11 @@
  "open_page": "O comando abre-se. Caso contrário, vá a",
  "bt_remote_hint": "Comando Bluetooth: coloque-o em modo de emparelhamento perto da box",
  "use_tv_remote": "Use o comando da TV: setas e OK",
- "remote_paired": "Comando ligado"
+ "remote_paired": "Comando ligado",
+ "kids_minutes": "Crianças: tempo por dia",
+ "kids_bedtime": "Crianças: hora de dormir",
+ "time_limit": "Por hoje é tudo",
+ "time_bedtime": "São horas de dormir",
+ "time_over_text": "Um adulto pode adicionar 30 minutos.",
+ "more_time": "Mais 30 minutos"
 }

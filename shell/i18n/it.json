@@ -92,7 +92,7 @@
  "tour_settings": "Impostazioni: immagine, audio, rete, profili.",
  "tour_remote": "Telecomando sul telefono: scansiona il QR per controllare e scrivere.",
  "update_channel": "Canale di aggiornamento",
- "auto_updates": "Controllo automatico aggiornamenti",
+ "auto_updates": "Aggiornamenti automatici",
  "check_updates": "Cerca aggiornamenti ora",
  "up_to_date": "PlumeTV è aggiornato",
  "update_available": "Aggiornamento disponibile: {version}",
@@ -287,5 +287,11 @@
  "open_page": "Si apre il telecomando. Altrimenti vai su",
  "bt_remote_hint": "Telecomando Bluetooth: mettilo in modalità di associazione vicino al box",
  "use_tv_remote": "Usa il telecomando della TV: frecce e OK",
- "remote_paired": "Telecomando collegato"
+ "remote_paired": "Telecomando collegato",
+ "kids_minutes": "Bambini: tempo al giorno",
+ "kids_bedtime": "Bambini: ora di dormire",
+ "time_limit": "Per oggi basta",
+ "time_bedtime": "È ora di dormire",
+ "time_over_text": "Un genitore può aggiungere 30 minuti.",
+ "more_time": "Altri 30 minuti"
 }

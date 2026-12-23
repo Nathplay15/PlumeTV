@@ -92,7 +92,7 @@
  "tour_settings": "Réglages : image, son, réseau, profils.",
  "tour_remote": "Télécommande téléphone : scannez le QR code pour contrôler et taper.",
  "update_channel": "Canal de mise à jour",
- "auto_updates": "Vérification automatique des mises à jour",
+ "auto_updates": "Mises à jour automatiques",
  "check_updates": "Rechercher des mises à jour",
  "up_to_date": "PlumeTV est à jour",
  "update_available": "Mise à jour disponible : {version}",
@@ -287,5 +287,11 @@
  "open_page": "La télécommande s'ouvre. Sinon, allez sur",
  "bt_remote_hint": "Télécommande Bluetooth : mettez-la en mode appairage près de la box",
  "use_tv_remote": "Utilisez la télécommande de votre TV : flèches et OK",
- "remote_paired": "Télécommande connectée"
+ "remote_paired": "Télécommande connectée",
+ "kids_minutes": "Enfants : temps par jour",
+ "kids_bedtime": "Enfants : heure du coucher",
+ "time_limit": "C'est fini pour aujourd'hui",
+ "time_bedtime": "C'est l'heure de dormir",
+ "time_over_text": "Un parent peut ajouter 30 minutes.",
+ "more_time": "30 minutes de plus"
 }

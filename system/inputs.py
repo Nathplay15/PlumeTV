@@ -249,6 +249,7 @@ class Inputs:
     def tap(self, name):
         """One press, from a pad, a remote or the phone."""
         self.last_remote = time.monotonic()
+        self.core.active_at = time.time()
         self.seen = True
         if self.core.overlay and name in KEYS:
             self.core.overlay_key(name)

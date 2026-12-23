@@ -1,5 +1,15 @@
 # Updates
 
+## The system and the apps
+
+Once a day between 3 and 5, if nothing plays or records and nobody used
+the box for 30 minutes, Debian's corrections are installed (`apt-get
+upgrade`). A box that is unplugged at night does it in a quiet moment
+after three days. A new kernel is used from the next restart. The
+"automatic updates" setting turns this off.
+
+## PlumeTV itself
+
 A release contains `plumetv-bundle-<version>.tar.gz` (interface,
 catalog, core, services), `SHA256SUMS` and, with a key,
 `SHA256SUMS.sig`. The box looks once a day; Settings → Updates also

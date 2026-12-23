@@ -49,6 +49,8 @@ class Core(Actions):
         self.overlay = None          # None | "menu" | "keyboard"
         self.hotspot = None          # {"ssid", "password"} during set-up
         self.last_phone = False      # set up with a phone
+        self.active_at = time.time()  # last use of the box
+        self.minute_at = 0
         self.contact_at = time.time() + 25
         self.opener = opener or urllib.request.urlopen
         self.http = player.Http(self.opener)
@@ -482,6 +484,53 @@ class Core(Actions):
             self.toast(t("guest_over"), "guest")
             self.emit("home")
 
+        if now >= self.minute_at:
+            self.minute_at = now + 60
+            self.every_minute(now)
+
+    def every_minute(self, now):
+        state = self.state
+        busy = self.running or self.now_playing
+        if state.profile["kids"] and (state.settings["kidsMinutes"]) and \
+                (busy or now - self.active_at < 120):
+            state.add_screen_time(1)
+        why = state.time_over
+        if why and busy:
+            self.stop_running()
+            self.toast(state.t(f"time_{why}"), "sleep")
+            self.emit("home")
+        if self.upgrade_due(now):
+            state.data["upgraded"] = now
+            state.save()
+            self.spawn("upgrade", self.upgrade)
+
+    def upgrade_due(self, now):
+        """At night, or as soon as it is quiet for a box that is
+        unplugged at night. Never while something plays or records."""
+        since = now - self.state.data.get("upgraded", 0)
+        if not self.state.settings["autoUpdates"] or since < 20 * 3600 or \
+                not self.state.onboarded or self.running or \
+                self.now_playing or self.jobs or \
+                now - self.active_at < 1800:
+            return False
+        if any(r["state"] == "running" or r["state"] == "planned"
+               and r["start"] < now + 3 * 3600
+               for r in self.state.data.get("recordings", [])):
+            return False
+        used, total = device.disk_usage("/")
+        return total - used > 1e9 and (
+            3 <= time.localtime(now).tm_hour < 5 or since > 3 * 86400)
+
+    def upgrade(self):
+        browser = Path("/usr/lib/chromium/chromium")
+        before = browser.stat().st_mtime if browser.exists() else 0
+        ok, message = self.store.upgrade()
+        if not ok:  # tried again tomorrow, nobody has to be disturbed
+            print(f"upgrade: {message}", file=sys.stderr)
+        if before and browser.exists() and not self.running and \
+                browser.stat().st_mtime != before:
+            self.do_restart_ui()  # the old one is gone from the disk
+
     def recording_dir(self):
         """First drive with 1 GB free, else the SD card with 4 GB."""
         for base, need in [(d["path"], 1) for d in self.drives()] + [
@@ -613,6 +662,10 @@ class Core(Actions):
         handler = getattr(self, f"do_{name}", None)
         if not handler:
             return {"error": True, "toast": f"unknown action {name}"}
+        self.active_at = time.time()
+        if name in self.TIMED and self.state.time_over:
+            return {"error": True, "home": True, "toast": self.state.t(
+                f"time_{self.state.time_over}")}
         if self.state.locked and name in self.PARENTAL:
             return {"error": True, "toast": self.state.t("parental_locked")}
         try:

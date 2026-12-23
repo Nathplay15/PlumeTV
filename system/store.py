@@ -62,7 +62,8 @@ class Store:
             self.runner(["apt-get", "update"], capture_output=True,
                         env=apt_env(), timeout=600)
             done = self.runner(
-                ["apt-get", "install", "-y", "--no-install-recommends",
+                ["apt-get", "-o", "DPkg::Lock::Timeout=900",
+                 "install", "-y", "--no-install-recommends",
                  *packages], capture_output=True, text=True, env=apt_env(),
                 timeout=timeout)
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -72,6 +73,25 @@ class Store:
         errors = [ln for ln in (done.stderr or "").splitlines()
                   if ln.startswith("E:")]
         return False, (errors or ["apt error"])[-1][:200]
+
+    def upgrade(self):
+        """Debian's corrections, for the system and the installed apps.
+        Settings files changed by PlumeTV are kept."""
+        steps = [["dpkg", "--configure", "-a"],  # after a power cut
+                 ["apt-get", "update"],
+                 ["apt-get", "upgrade", "-y",
+                  "-o", "Dpkg::Options::=--force-confdef",
+                  "-o", "Dpkg::Options::=--force-confold"],
+                 ["apt-get", "clean"]]
+        try:
+            for step in steps:
+                done = self.runner(step, capture_output=True, text=True,
+                                   env=apt_env(), timeout=3 * 3600)
+                if done.returncode:
+                    return False, (done.stderr or "apt error")[-200:]
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return False, str(exc)
+        return True, ""
 
     def install(self, app_id):
         app = self.catalog.get(app_id)
@@ -100,7 +120,8 @@ class Store:
             return False, "not installed"
         if app and app["install"]["method"] == "apt":
             try:
-                self.runner(["apt-get", "remove", "-y",
+                self.runner(["apt-get", "-o", "DPkg::Lock::Timeout=900",
+                             "remove", "-y",
                              app["install"]["package"]],
                             capture_output=True, env=apt_env(), timeout=900)
             except (OSError, subprocess.TimeoutExpired) as exc:

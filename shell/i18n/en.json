@@ -92,7 +92,7 @@
  "tour_settings": "Settings: picture, sound, network, profiles.",
  "tour_remote": "Phone remote: scan the QR code to control and type.",
  "update_channel": "Update channel",
- "auto_updates": "Automatic update check",
+ "auto_updates": "Automatic updates",
  "check_updates": "Check for updates now",
  "up_to_date": "PlumeTV is up to date",
  "update_available": "Update available: {version}",
@@ -287,5 +287,11 @@
  "open_page": "The remote opens. Otherwise go to",
  "bt_remote_hint": "Bluetooth remote: put it in pairing mode near the box",
  "use_tv_remote": "Use the remote of your TV: arrows and OK",
- "remote_paired": "Remote connected"
+ "remote_paired": "Remote connected",
+ "kids_minutes": "Children: time per day",
+ "kids_bedtime": "Children: bedtime",
+ "time_limit": "That's all for today",
+ "time_bedtime": "Time to sleep",
+ "time_over_text": "A parent can add 30 minutes.",
+ "more_time": "30 more minutes"
 }

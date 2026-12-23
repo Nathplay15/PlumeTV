@@ -187,6 +187,103 @@ class StateTest(unittest.TestCase):
             self.assertEqual(state.detect_model(text), model)
 
 
+class ScreenTimeTest(unittest.TestCase):
+    def setUp(self):
+        self.core = demo_core("pi5")
+        st = self.core.state
+        st.active = st.add_profile("Lou", kids=True)["id"]
+        st.set_secret("parental", state.hash_pin("1234"))
+        self.at("15:00")
+
+    def at(self, clock):
+        real = time.strftime
+        patch = mock.patch.object(
+            state.time, "strftime", lambda f, *a: clock
+            if f == "%H:%M" and not a else real(f, *a))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_daily_limit_stops_and_a_parent_adds_time(self):
+        core, st = self.core, self.core.state
+        st.settings["kidsMinutes"] = 30
+        core.now_playing = {"kind": "player", "token": 1}
+        for _ in range(29):
+            core.every_minute(time.time())
+        self.assertIsNone(st.time_over)
+        core.every_minute(time.time())
+        self.assertEqual(st.time_over, "limit")
+        self.assertIsNone(core.now_playing)
+        self.assertTrue(core.action("play", {"url": "http://x/"})["error"])
+        self.assertEqual(core.screen("home")["title"],
+                         st.t("time_limit"))
+        self.assertTrue(core.action("more_time", {"value": "0"})["error"])
+        self.assertEqual(st.time_over, "limit")
+        core.action("more_time", {"value": "1234"})
+        self.assertIsNone(st.time_over)
+        self.assertNotEqual(core.screen("home")["title"],
+                            st.t("time_limit"))
+
+    def test_bedtime(self):
+        st = self.core.state
+        st.settings["kidsBedtime"] = "20:00"
+        self.assertIsNone(st.time_over)
+        self.at("20:01")
+        self.assertEqual(st.time_over, "bedtime")
+        self.at("05:00")
+        self.assertEqual(st.time_over, "bedtime")
+        self.at("06:00")
+        self.assertIsNone(st.time_over)
+        self.at("21:00")
+        st.active = st.profiles[0]["id"]  # adults
+        self.assertIsNone(st.time_over)
+
+
+class NightUpgradeTest(unittest.TestCase):
+    def setUp(self):
+        self.core = core = demo_core("pi5")
+        core.jobs.clear()
+        core.state.settings["autoUpdates"] = True
+        core.state.data["recordings"] = []
+        core.active_at = 0
+        self.night = time.mktime((2027, 1, 5, 3, 30, 0, 0, 0, -1))
+        core.state.data["upgraded"] = self.night - 86400
+        patch = mock.patch("system.device.disk_usage",
+                           lambda _: (1e9, 9e9))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_only_when_quiet(self):
+        core, night = self.core, self.night
+        self.assertTrue(core.upgrade_due(night))
+        self.assertFalse(core.upgrade_due(night + 12 * 3600))
+        core.state.data["upgraded"] = night - 5 * 86400
+        self.assertTrue(core.upgrade_due(night + 12 * 3600))
+        core.active_at = night - 60
+        self.assertFalse(core.upgrade_due(night))
+        core.active_at = 0
+        core.now_playing = {"kind": "player"}
+        self.assertFalse(core.upgrade_due(night))
+        core.now_playing = None
+        core.state.data["recordings"] = [
+            {"state": "planned", "start": night + 3600}]
+        self.assertFalse(core.upgrade_due(night))
+
+    def test_commands(self):
+        calls = []
+
+        def runner(cmd, **_):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(
+                cmd, 100 if "update" in cmd and len(calls) > 4 else 0, "",
+                "E: no network")
+        self.core.store.runner = runner
+        self.assertTrue(self.core.store.upgrade()[0])
+        self.assertEqual(calls[0][0], "dpkg")
+        self.assertIn("Dpkg::Options::=--force-confold", calls[2])
+        self.assertFalse(self.core.store.upgrade()[0])
+        self.assertEqual(len(calls), 6)  # stops at the failure
+
+
 class LiveTest(unittest.TestCase):
     def test_playlist_with_commas_and_junk(self):
         found, _ = live.parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="a" '
