@@ -684,6 +684,8 @@ class UI:
 
         def done(out):
             self.busy = False
+            if self.toast_text == (self.t("loading"), "clock"):
+                self.toast_text = None
             if not isinstance(out, dict):
                 out = {"toast": self.t("server_error"), "error": True}
             if out.get("toast"):
@@ -1590,8 +1592,8 @@ class UI:
             due.append(max(.05, self.slow_at - now))
             self.dirty |= now >= self.slow_at
         if self.busy:
-            due.append(.5)
-            self.dirty = True
+            due.append(max(.1, self.busy_at - now))
+            self.dirty |= now > self.busy_at and not self.toast_text
         if getattr(self, "mouse_end", 0) and now > self.mouse_end:
             pygame.mouse.set_visible(False)
             self.mouse_end = 0
