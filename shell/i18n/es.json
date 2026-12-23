@@ -273,12 +273,19 @@
  "help_ok": "OK: abrir",
  "help_ok2": "OK: clic. Dos veces para abrir un archivo",
  "help_video": "Vídeo: OK pausa, izquierda y derecha avanzan o retroceden",
- "help_menu": "Menú: cambiar entre botones y puntero",
+ "help_menu": "Menú: teclado, puntero o botones, inicio",
  "help_back": "Atrás: volver. Mantener para ir al inicio",
  "help_board": "Texto: aparece un teclado, o escribe en el teléfono",
- "help_phone": "Texto: escribe en el teléfono o en un teclado",
+ "help_phone": "Texto: aparece un teclado, o escribe en el teléfono",
  "back_again": "Pulsa Atrás otra vez para salir",
  "mode_pointer": "Puntero",
  "mode_buttons": "Botones",
- "web_hello": "OK: abrir · Atrás: volver · Menú: puntero"
+ "web_hello": "OK: abrir · Atrás: volver · Menú: puntero",
+ "keyboard": "Teclado",
+ "no_remote": "Configura con tu teléfono",
+ "join_wifi": "Conecta el teléfono a",
+ "open_page": "Se abre el mando. Si no, ve a",
+ "bt_remote_hint": "Mando Bluetooth: ponlo en modo de emparejamiento cerca",
+ "use_tv_remote": "Usa el mando de tu TV: flechas y OK",
+ "remote_paired": "Mando conectado"
 }

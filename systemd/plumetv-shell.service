@@ -21,6 +21,7 @@ UtmpMode=user
 WorkingDirectory=/home/plumetv
 Environment=PYTHONUNBUFFERED=1
 Environment=XDG_SESSION_TYPE=wayland
+Environment=QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
 Environment=WLR_LIBINPUT_NO_DEVICES=1
 Environment=SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/plumetv/gamecontrollerdb.txt
 ExecStart=/usr/bin/python3 /opt/plumetv/system/session.py

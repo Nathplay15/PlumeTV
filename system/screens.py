@@ -730,6 +730,31 @@ def welcome(core, parts, query):
     meta = {"wizard": True, "step": steps.index(step), "steps": len(steps)}
     nxt = {"language": "country", "country": "wifi", "wifi": "apps",
            "apps": "tour"}.get(step)
+    if step == "language" and core.waiting_for_remote():
+        meta["refresh"] = 2
+        spot = core.hotspot
+        if spot:
+            meta["hero"] = {"title": t("no_remote"), "plain": True,
+                            "poster": True, "image": "/qr-wifi.png",
+                            "text": "\n".join([
+                                f"1. {t('join_wifi')} {spot['ssid']}",
+                                f"{t('password')} : {spot['password']}",
+                                f"2. {t('open_page')} "
+                                + core.remote_url().split("?")[0],
+                                t("bt_remote_hint")])}
+        elif core.contact_at > time.time() + 100 and core.remote_url():
+            meta["hero"] = {"title": t("no_remote"), "plain": True,
+                            "poster": True, "image": "/qr.png",
+                            "text": f"{t('scan_qr')}\n"
+                            f"{t('code')} : {core.pair_code}\n"
+                            + t("bt_remote_hint")}
+        else:
+            meta["subtitle"] = t("use_tv_remote")
+    elif step != "language" and core.last_phone and core.remote_url():
+        # The phone changes network: say where to find the box again.
+        meta["subtitle"] = (f"{t('phone_remote')} : "
+                            f"{core.remote_url().split('?')[0]}"
+                            f" · {t('code')} : {core.pair_code}")
     later = row("", [item(t("next") if step in ("wifi", "apps")
                           else t("later"), go(f"welcome/{nxt}"),
                           icon="next", id="next")], "wide")

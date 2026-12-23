@@ -1,5 +1,11 @@
 # Interface and player (both profiles).
-cage
+labwc
+wtype
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-gtklayershell-0.1
+gir1.2-atspi-2.0
+at-spi2-core
 mpv
 wlr-randr
 xwayland
@@ -24,6 +30,7 @@ fonts-noto-color-emoji
 v4l-utils
 bluez
 rfkill
+dnsmasq-base
 # Network folders, VPN, DLNA/AirPlay receivers (off by default).
 smbclient
 cifs-utils

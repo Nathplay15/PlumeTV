@@ -273,12 +273,19 @@
  "help_ok": "OK: open",
  "help_ok2": "OK: click. Press twice to open a file",
  "help_video": "Video: OK pauses, left and right skip",
- "help_menu": "Menu: switch between buttons and pointer",
+ "help_menu": "Menu: keyboard, pointer or buttons, home",
  "help_back": "Back: go back. Hold it to return to the home",
  "help_board": "Text: a keyboard appears, or type on the phone",
- "help_phone": "Text: type on the phone or on a keyboard",
+ "help_phone": "Text: a keyboard appears, or type on the phone",
  "back_again": "Press Back again to leave",
  "mode_pointer": "Pointer",
  "mode_buttons": "Buttons",
- "web_hello": "OK: open · Back: go back · Menu: pointer"
+ "web_hello": "OK: open · Back: go back · Menu: pointer",
+ "keyboard": "Keyboard",
+ "no_remote": "Set up with your phone",
+ "join_wifi": "Connect the phone to",
+ "open_page": "The remote opens. Otherwise go to",
+ "bt_remote_hint": "Bluetooth remote: put it in pairing mode near the box",
+ "use_tv_remote": "Use the remote of your TV: arrows and OK",
+ "remote_paired": "Remote connected"
 }

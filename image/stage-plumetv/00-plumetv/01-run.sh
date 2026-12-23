@@ -27,8 +27,13 @@ install -m 644 "${SRC}/image/files/99-plumetv-input.rules" \
   "${ROOTFS_DIR}/etc/udev/rules.d/99-plumetv-input.rules"
 install -m 644 "${SRC}/image/files/plumetv.tmpfiles" \
   "${ROOTFS_DIR}/etc/tmpfiles.d/plumetv.conf"
+install -D -m 644 "${SRC}/image/files/dnsmasq-setup.conf" \
+  "${ROOTFS_DIR}/etc/NetworkManager/dnsmasq-shared.d/plumetv.conf"
 install -m 755 "${SRC}/image/files/plumetvctl" \
   "${ROOTFS_DIR}/usr/local/bin/plumetvctl"
+# The keyboard shown above Debian apps uses the interface font.
+install -D -m 644 -t "${ROOTFS_DIR}/usr/share/fonts/truetype/plumetv" \
+  "${SRC}"/shell/fonts/Outfit-*.ttf
 install -d "${ROOTFS_DIR}/var/lib/plumetv/ota"
 if [ -f "${SRC}/image/files/update-pubkey.pem" ]; then
   install -D -m 644 "${SRC}/image/files/update-pubkey.pem" \

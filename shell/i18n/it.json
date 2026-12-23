@@ -273,12 +273,19 @@
  "help_ok": "OK: aprire",
  "help_ok2": "OK: clic. Due volte per aprire un file",
  "help_video": "Video: OK mette in pausa, sinistra e destra avanzano o arretrano",
- "help_menu": "Menu: passare dai pulsanti al puntatore",
+ "help_menu": "Menu: tastiera, puntatore o pulsanti, home",
  "help_back": "Indietro: tornare. Tenere premuto per la home",
  "help_board": "Testo: appare una tastiera, o scrivi dal telefono",
- "help_phone": "Testo: scrivi dal telefono o da una tastiera",
+ "help_phone": "Testo: appare una tastiera, o scrivi dal telefono",
  "back_again": "Premi ancora Indietro per uscire",
  "mode_pointer": "Puntatore",
  "mode_buttons": "Pulsanti",
- "web_hello": "OK: aprire · Indietro · Menu: puntatore"
+ "web_hello": "OK: aprire · Indietro · Menu: puntatore",
+ "keyboard": "Tastiera",
+ "no_remote": "Configura con il telefono",
+ "join_wifi": "Collega il telefono a",
+ "open_page": "Si apre il telecomando. Altrimenti vai su",
+ "bt_remote_hint": "Telecomando Bluetooth: mettilo in modalità di associazione vicino al box",
+ "use_tv_remote": "Usa il telecomando della TV: frecce e OK",
+ "remote_paired": "Telecomando collegato"
 }

@@ -19,12 +19,15 @@ keyboard, so the interface, the player and web pages see normal keys.
 - **Web apps**: a small browser extension (`system/webnav/`) moves from
   button to button, shows a keyboard for text, enters cookie banners,
   and drives full page videos (OK pauses, left/right skip, up/down bring
-  the controls). **Menu** switches to a pointer for what resists.
+  the controls). **Menu** offers a pointer for what resists.
 - **Debian apps**: `install.input` says whether arrows move a pointer or
   reach the program, `install.remote` translates keys (in Kodi, Back is
-  Backspace). Menu switches between the two. Text comes from the phone or
-  a keyboard: there is no on-screen keyboard above these programs.
+  Backspace). **Menu** opens a quick menu above the program: keyboard,
+  pointer or buttons, home (in Kodi and RetroArch Menu stays theirs, and
+  they have their own keyboard). The keyboard also opens by itself when a
+  text field is selected with a remote, if the program reports it, as GTK
+  and Qt do. Search opens it anywhere. See `system/overlay.py`.
 - The first app of each kind opens on a page that explains its keys, also
   available in the store under "With the remote".
-- **Games** receive the pad directly; only Guide stays with PlumeTV.
+- **Games** receive the pad directly; Guide opens the quick menu.
 - A and B can be swapped in Settings.

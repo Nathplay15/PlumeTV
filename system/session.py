@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TV session, running as the unprivileged "plumetv" user on tty1.
 
-Full profile (Pi 4/5): child of the cage compositor. Shows the web
+Full profile (Pi 4/5): started by the labwc window manager. Shows the web
 interface in Chromium and opens apps above it.
 Light profile (Pi Zero, Zero 2, 3): draws the native interface and
 gives the screen away while a player or an app runs.
@@ -10,6 +10,7 @@ The core asks for programs through /run/plumetv/session.sock.
 """
 import json
 import os
+import shlex
 import signal
 import socket
 import subprocess
@@ -22,8 +23,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from system.state import LIGHT, detect_model  # noqa: E402
 
+HERE = Path(__file__).resolve().parent
 RUN = Path("/run/plumetv")
-API = "http://127.0.0.1:8080"
+API = os.environ.get("PLUMETV_API", "http://127.0.0.1:8080")
 
 
 def api(path, body=None, timeout=30, raw=False):
@@ -178,15 +180,49 @@ def interface_command():
             cmd[-1]]
 
 
+def labwc(*args):
+    """Command of a window manager running this file inside, and ending
+    with it whatever happens."""
+    inside = shlex.join([sys.executable, str(HERE / "session.py"), *args])
+    return ["labwc", "-C", str(HERE / "labwc"), "-s",
+            "sh -c " + shlex.quote(f"{inside}; labwc --exit")]
+
+
+def start_overlay():
+    """Keyboard and quick menu; apps still work without it."""
+    try:
+        return subprocess.Popen([sys.executable, str(HERE / "overlay.py")],
+                                stdin=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def inside(argv):
+    """Light profile: one app, its window manager and the overlay."""
+    overlay = start_overlay()
+    try:
+        return subprocess.run(argv, stdin=subprocess.DEVNULL).returncode
+    except OSError as exc:
+        print(f"session: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if overlay:
+            overlay.terminate()
+
+
 def main():
+    if sys.argv[1:2] == ["--app"]:
+        return inside(sys.argv[2:])
     if detect_model() in LIGHT:
         from system.native_ui import run
         return run(Agent())
-    if "WAYLAND_DISPLAY" not in os.environ:  # come back inside cage
-        os.execvp("cage", ["cage", "-s", "--", sys.executable, __file__])
+    if "WAYLAND_DISPLAY" not in os.environ:  # come back inside
+        cmd = labwc()
+        os.execvp(cmd[0], cmd)
     agent = Agent()
     threading.Thread(target=agent.serve, daemon=True).start()
     wait_core()
+    start_overlay()
     while True:  # the interface is always there
         started = time.monotonic()
         subprocess.run(interface_command(), stdin=subprocess.DEVNULL)
@@ -195,4 +231,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -510,8 +510,12 @@ class Actions:
         return {"reload": True}
 
     def do_wifi_join(self, ssid, value=""):
+        spot = self.hotspot  # one radio: ours has to stop first
+        self.stop_hotspot()
         ok, out = device.wifi_connect(ssid, value)
         if not ok:
+            if spot:
+                self.start_hotspot()
             return {"error": True, "toast": self.state.t("wifi_failed")}
         self.wifi_cache = device.wifi_scan()
         self.spawn("channels", self.load_channels)
@@ -644,6 +648,9 @@ class Actions:
     def do_onboard_done(self):
         self.state.onboarded = True
         self.state.save()
+        # Without another network the phone may be the only remote.
+        if self.hotspot and device.network_status():
+            self.stop_hotspot()
         return {"home": True, "boot": True}
 
     def do_tour(self):

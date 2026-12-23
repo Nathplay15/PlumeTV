@@ -539,6 +539,95 @@ class InputsTest(unittest.TestCase):
         self.assertEqual(self.inputs.mode, "keys")
         self.assertIn((e.EV_KEY, e.KEY_F14, 1), self.sent)
 
+    def overlay(self, kind="gui"):
+        self.told = []
+
+        def session(message, timeout=6, name="session.sock"):
+            self.told.append(message)
+            return {"ok": True}
+        self.core.session = session
+        self.core.inputs = self.inputs
+        self.core.running = {"kind": kind, "title": "App"}
+
+    def test_quick_menu_then_keyboard(self):
+        e = self.mod.e
+        self.overlay()
+        self.inputs.set_mode("pointer")
+        self.inputs.tap("menu")
+        self.assertEqual(self.told[-1]["view"], "menu")
+        self.sent.clear()
+        self.inputs.tap("right")  # drives the menu, not the pointer
+        self.assertEqual(self.told[-1], {"cmd": "key", "name": "right"})
+        self.assertEqual(self.sent, [])
+        self.core.overlay_event({"event": "choose", "id": "keyboard"})
+        self.assertEqual(self.core.overlay, "keyboard")
+        self.assertEqual(len(self.told[-1]["layout"][0]), 10)
+        self.core.overlay_event({"event": "type", "text": "a"})
+        self.core.overlay_event({"event": "press", "keys": "enter"})
+        self.assertEqual([c for _, c, v in self.sent if v],
+                         [e.KEY_A, e.KEY_ENTER])
+        self.core.overlay_event({"event": "closed"})
+        self.assertIsNone(self.core.overlay)
+
+    def test_keyboard_opens_only_for_a_remote(self):
+        self.overlay()
+        self.core.overlay_event({"event": "field"})
+        self.assertIsNone(self.core.overlay)
+        self.inputs.tap("ok")
+        self.core.overlay_event({"event": "field"})
+        self.assertEqual(self.core.overlay, "keyboard")
+
+    def test_pad_leaves_a_game_only_through_guide(self):
+        self.overlay("game")
+        self.inputs.set_mode("keys", game=True)
+        self.assertTrue(self.inputs.pad_free)
+        self.pad(self.mod.e.BTN_MODE, 1)
+        self.assertEqual(self.core.overlay, "menu")
+        self.assertFalse(self.inputs.pad_free)
+
+    def test_first_start_with_only_a_phone(self):
+        from system import device
+        core = demo_core("pi5", new=True)
+        core.inputs = self.mod.Inputs(core)
+        calls = []
+        with mock.patch.object(device, "hotspot_start", lambda **k: (
+                calls.append(k), True)[1]), \
+                mock.patch.object(device, "hotspot_stop",
+                                  lambda: calls.append("stop")), \
+                mock.patch.object(device, "bt_input_nearby", lambda: ""), \
+                mock.patch.object(server, "serve_captive"):
+            core.last_beat = core.contact_at = 1
+            core.tick()
+            self.assertTrue(wait_for(lambda: core.hotspot))
+            hero = core.screen("welcome")["hero"]
+            self.assertIn(core.hotspot["password"], hero["text"])
+            self.assertIn(device.HOTSPOT_IP, core.remote_url())
+            core.last_phone = True
+            core.inputs.tap("down")
+            self.assertNotIn("hero", core.screen("welcome"))
+            # A wrong password brings our network back for the phone.
+            self.assertTrue(core.action("wifi_join", {
+                "ssid": "Maison", "value": "no"})["error"])
+            self.assertTrue(core.hotspot)
+            out = core.action("wifi_join", {"ssid": "Maison",
+                                            "value": "secret"})
+            self.assertEqual(out["goto"], "welcome/apps")
+            self.assertIsNone(core.hotspot)
+            self.assertIn(core.pair_code,
+                          core.screen("welcome/apps")["subtitle"])
+
+    def test_bluetooth_remote_pairs_alone(self):
+        from system import device
+        core = demo_core("pi5", new=True)
+        core.inputs = self.mod.Inputs(core)
+        paired = []
+        with mock.patch.object(device, "bt_input_nearby", lambda: "AA"), \
+                mock.patch.object(device, "bt_pair", lambda mac: (
+                    paired.append(mac), (True, ""))[1]), \
+                mock.patch.object(device, "network_status", lambda: [1]):
+            core.first_contact()
+        self.assertEqual(paired, ["AA"])
+
     def test_every_app_key_exists(self):
         for app in self.core.store.catalog.values():
             for keys in app["install"].get("remote", {}).values():

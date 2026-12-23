@@ -83,13 +83,35 @@ def wifi_country(code):
         run(["nmcli", "radio", "wifi", "on"])
 
 
+HOTSPOT = "PlumeTV-setup"
+HOTSPOT_IP = "10.42.0.1"  # NetworkManager's address for shared links
+
+
+def hotspot_start(ssid, password):
+    """A Wi-Fi of our own, for a phone to set the box up."""
+    run(["rfkill", "unblock", "wifi"])
+    run(["nmcli", "radio", "wifi", "on"])
+    run(["nmcli", "connection", "delete", "id", HOTSPOT])
+    ok, _ = run(["nmcli", "--wait", "30", "device", "wifi", "hotspot",
+                 "con-name", HOTSPOT, "ssid", ssid, "band", "bg",
+                 "password", password], 40)
+    if ok:  # never come back by itself after a restart
+        run(["nmcli", "connection", "modify", HOTSPOT,
+             "connection.autoconnect", "no"])
+    return ok
+
+
+def hotspot_stop():
+    run(["nmcli", "connection", "delete", "id", HOTSPOT], 20)
+
+
 def network_status():
     ok, out = run(["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"], 8)
     links = []
     for line in out.splitlines() if ok else []:
         parts = split_terse(line)
         if len(parts) >= 3 and parts[1] == "connected" and \
-                parts[0] in ("wifi", "ethernet"):
+                parts[0] in ("wifi", "ethernet") and parts[2] != HOTSPOT:
             links.append({"type": parts[0], "name": parts[2]})
     return links
 
@@ -244,6 +266,17 @@ def bt_pair(mac):
     return run(["bluetoothctl", "connect", mac], 25)
 
 
+def bt_input_nearby():
+    """Address of a remote, pad or keyboard waiting to be paired."""
+    for found in bt_scan(8):
+        if found["paired"]:
+            continue
+        info = run(["bluetoothctl", "info", found["mac"]], 8)[1]
+        if "Icon: input-" in info or "00001812-0000-1000" in info.lower():
+            return found["mac"]
+    return ""
+
+
 def bt_remove(mac):
     return run(["bluetoothctl", "remove", mac])
 
@@ -264,7 +297,7 @@ def display_modes():
 
 
 def set_resolution(mode):
-    """Full profile (cage): change the output mode live."""
+    """Full profile (labwc): change the output mode live."""
     ok, out = as_user(["wlr-randr"])
     if not ok or not out:
         return False

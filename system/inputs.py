@@ -5,6 +5,7 @@ all end up as plain keyboard keys on a virtual device, so the
 interface, mpv and web pages need no special case. In web pages made
 for a mouse, the arrows of a remote move a pointer instead.
 """
+import collections
 import json
 import select
 import socket
@@ -105,7 +106,8 @@ class Inputs:
         self.held = {}          # name -> (since, next repeat)
         self.axes = {}
         self.lock = threading.RLock()
-        self.last_tap = {}
+        self.seen = False      # somebody can drive the box
+        self.last_remote = -99  # when a remote or a pad was last used
         self.reload()
         codes = set(KEYS.values()) | set(CHARS.values()) | set(
             SHIFTED.values()) | set(MODIFIERS.values()) | {
@@ -162,7 +164,7 @@ class Inputs:
         """Pads are ours except in games; remotes only while they
         drive the pointer, otherwise their arrows reach the page."""
         for device, kind in list(self.open.values()):
-            want = (kind == "pad" and self.enabled and not self.game) or (
+            want = (kind == "pad" and self.enabled and not self.pad_free) or (
                 kind == "remote" and self.translated)
             try:
                 if want and not getattr(device, "ours", False):
@@ -183,6 +185,16 @@ class Inputs:
         self.emit(code, 1)
         self.emit(code, 0)
 
+    def press_codes(self, codes):
+        with self.lock:
+            for code in codes:
+                self.emit(code, 1)
+            for code in reversed(codes):
+                self.emit(code, 0)
+
+    def press_combo(self, text):
+        self.press_codes(combo(text))
+
     def mpv(self, name):
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
@@ -196,7 +208,22 @@ class Inputs:
     @property
     def translated(self):
         """The plain keys of a remote must not reach the program."""
-        return self.mode == "pointer" or bool(self.remap)
+        return self.mode == "pointer" or bool(self.remap) \
+            or bool(self.core.overlay)
+
+    @property
+    def pointing(self):
+        return self.mode == "pointer" and not self.core.overlay
+
+    @property
+    def pad_free(self):
+        """The game reads the pad itself."""
+        return self.game and not self.core.overlay
+
+    def overlay_changed(self):
+        with self.lock:
+            self.held.clear()
+        self.regrab()
 
     @property
     def direct_player(self):
@@ -221,6 +248,11 @@ class Inputs:
 
     def tap(self, name):
         """One press, from a pad, a remote or the phone."""
+        self.last_remote = time.monotonic()
+        self.seen = True
+        if self.core.overlay and name in KEYS:
+            self.core.overlay_key(name)
+            return
         if self.system_key(name):
             return
         if self.direct_player:
@@ -229,15 +261,14 @@ class Inputs:
         elif self.mode == "pointer" and name in (*ARROWS, "ok"):
             self.tap_pointer(name)
         elif name in self.remap:
-            codes = self.remap[name]
-            with self.lock:
-                for code in codes:
-                    self.emit(code, 1)
-                for code in reversed(codes):
-                    self.emit(code, 0)
+            self.press_codes(self.remap[name])
         elif name == "menu" and self.core.running and \
                 self.core.running["kind"] != "player":
-            self.toggle_pointer()
+            self.core.show_overlay("menu") or self.toggle_pointer()
+        elif name == "search" and self.core.running and \
+                self.core.running["kind"] == "gui" and \
+                self.core.show_overlay("keyboard"):
+            return
         elif self.mode == "pointer" and name in ("pageup", "pagedown"):
             with self.lock:
                 self.mouse.write(e.EV_REL, e.REL_WHEEL,
@@ -262,10 +293,18 @@ class Inputs:
             self.mouse.syn()
 
     def type_text(self, text):
-        plain = unicodedata.normalize("NFKD", text)
-        for char in plain:
+        chars = collections.deque(unicodedata.normalize("NFC", text))
+        while chars:
+            char = chars.popleft()
             found = char_key(char)
             if not found:
+                # Accents and other scripts go through the TV session;
+                # without it, the letter alone is better than nothing.
+                simple = unicodedata.normalize("NFKD", char)
+                if not self.core.session(
+                        {"cmd": "type", "text": char}, 4,
+                        "overlay.sock").get("ok") and simple[0] != char:
+                    chars.appendleft(simple[0])
                 continue
             code, shift = found
             if shift:
@@ -285,9 +324,9 @@ class Inputs:
                 return
             if name in self.held:
                 return
-            self.held[name] = [now, now + (.016 if self.mode == "pointer"
+            self.held[name] = [now, now + (.016 if self.pointing
                                            and name in ARROWS else .42)]
-        self.tap(name) if not (self.mode == "pointer" and name in ARROWS) \
+        self.tap(name) if not (self.pointing and name in ARROWS) \
             else self.move(name, 6)
 
     def repeat(self):
@@ -300,7 +339,7 @@ class Inputs:
                 if age > 1:
                     self.held.pop(name, None)
                     self.system_key("home")
-            elif self.mode == "pointer" and name in ARROWS:
+            elif self.pointing and name in ARROWS:
                 times[1] = now + .016
                 self.move(name, int(min(26, 5 + age * 22)))
             elif name in (*ARROWS, "volup", "voldown"):
@@ -316,9 +355,12 @@ class Inputs:
             name = PAD.get(event.code)
             if self.swap and name in ("ok", "back"):
                 name = "back" if name == "ok" else "ok"
-            if name and (not self.game or name == "home"):
+            if self.pad_free and name == "home" and event.value and \
+                    self.core.show_overlay("menu"):
+                return
+            if name and (not self.pad_free or name == "home"):
                 self.hold(name, bool(event.value))
-        elif event.type == e.EV_ABS and not self.game:
+        elif event.type == e.EV_ABS and not self.pad_free:
             pair = {e.ABS_X: ("left", "right"), e.ABS_HAT0X: ("left", "right"),
                     e.ABS_Y: ("up", "down"), e.ABS_HAT0Y: ("up", "down")
                     }.get(event.code)
@@ -340,6 +382,7 @@ class Inputs:
     def on_key(self, event, kind):
         if event.type != e.EV_KEY or event.value == 2:
             return
+        self.seen = True
         special = SPECIAL.get(event.code)
         run = self.core.running
         if event.code == e.KEY_F10 and run and run["kind"] != "player":

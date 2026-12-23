@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from .session import labwc
 from .state import read_json, write_json
 
 USER_AGENT_TV = ("Mozilla/5.0 (Linux; Tizen 6.5; SmartTV) AppleWebKit/537.36 "
@@ -129,7 +130,7 @@ class Store:
             argv, kind = ["foot", "--fullscreen", *argv], "gui"
         # The light profile has no compositor running: give GUI apps one.
         if light and kind == "gui":
-            argv = ["cage", "-s", "--", *argv]
+            argv = labwc("--app", *argv)
         return {"argv": argv, "kind": "game" if app["category"] == "games"
                 else "gui", "input": install.get("input", "pointer"),
                 "remote": install.get("remote")}

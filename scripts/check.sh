@@ -20,6 +20,7 @@ run translations python3 tools/validate_i18n.py
 run catalog-tests python3 tests/test_validate_catalog.py
 run system-tests python3 tests/test_system.py
 run native-interface python3 tests/test_native_ui.py
+run overlay python3 tests/test_overlay.py
 run python-syntax python3 -m compileall -q system tools tests
 run image-files bash image/check-payload.sh .
 if command -v node >/dev/null; then

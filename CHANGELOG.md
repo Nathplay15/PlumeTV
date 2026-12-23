@@ -12,7 +12,10 @@ Rebuilt so that everything shown on screen really works. Cards with
   recording, casting and most settings had no effect, updates could not
   be undone after a bad one, the phone remote had no pairing.
 - Web and Debian apps can be used with a remote: selection from button to
-  button, on-screen keyboard, video keys, pointer on demand.
+  button, on-screen keyboard, video keys, pointer on demand,
+  and a keyboard and quick menu above any program.
+- First start without plugging anything in: TV remote, phone through the
+  Wi-Fi of the box, or a Bluetooth remote that pairs by itself.
 - Browser, player and apps no longer run as root.
 - Removed: HDR, VRR, proxy, voice and Miracast entries, which had no
   code behind them, and catalog entries that could not be installed.

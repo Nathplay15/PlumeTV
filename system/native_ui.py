@@ -45,6 +45,7 @@ SIZE = {"app": (18.5, 10.4, 2.9), "appgrid": (18.5, 10.4, 2.9),
 FLOW = {"appgrid", "grid", "photo", "tile", "settings", "board"}
 BUTTONS = {"wide", "tile", "settings", "list"}
 FONTS = (  # first code point, last, Noto file
+    (0x0180, 0x024F, "NotoSans"), (0x1E00, 0x1EFF, "NotoSans"),
     (0x0370, 0x052F, "NotoSans"), (0x0590, 0x05FF, "NotoSansHebrew"),
     (0x0600, 0x06FF, "NotoSansArabic"), (0xFB50, 0xFEFC, "NotoSansArabic"),
     (0x0900, 0x097F, "NotoSansDevanagari"), (0x0E00, 0x0E7F, "NotoSansThai"),
@@ -102,7 +103,8 @@ class Fonts:
 
     def name_for(self, char):
         code = ord(char)
-        if 0x0100 <= code <= 0x02BA or 0x1E00 <= code <= 0x1EFF:
+        if 0x0100 <= code <= 0x017F or 0x0192 <= code <= 0x02BA and \
+                "NotoSans" not in self.files:
             return "ext"
         for first, last, name in FONTS:
             if first <= code <= last:

@@ -209,6 +209,9 @@ class TvHandler(Handler):
             return self.image(self.images.logo(Path(path).stem))
         if path == "/qr.png":
             return self.image(qr(core.remote_url()))
+        if path == "/qr-wifi.png" and core.hotspot:
+            return self.image(qr("WIFI:T:WPA;S:{ssid};P:{password};;".format(
+                **core.hotspot)))
         return self.static(path)
 
     def post(self, path, query):
@@ -220,6 +223,9 @@ class TvHandler(Handler):
                 str(data.get("action")), data.get("args") or {}))
         if path == "/api/session":
             self.core.session_event(data)
+            return self.reply(200, {})
+        if path == "/api/overlay":
+            self.core.overlay_event(data)
             return self.reply(200, {})
         return self.reply(404, {"error": "not found"})
 
@@ -304,6 +310,7 @@ class RemoteHandler(Handler):
             return self.pair(str(data.get("code") or ""))
         if not self.paired():
             return self.reply(401, {"error": "pair first"})
+        core.last_phone = True
         if path == "/api/key" and data.get("key") in self.KEYS:
             if core.inputs:
                 core.inputs.tap(data["key"])
@@ -344,6 +351,30 @@ class RemoteHandler(Handler):
 
 class DualStack(ThreadingHTTPServer):
     daemon_threads = True
+
+
+class CaptiveHandler(Handler):
+    """While the box shares its own Wi-Fi, phones that check for the
+    internet are sent to the remote page, which opens by itself."""
+
+    def get(self, path, query):
+        if not self.core.hotspot:
+            return self.reply(404, {"error": "off"})
+        return self.reply(302, Location=self.core.remote_url())
+
+    def post(self, path, query):
+        return self.reply(404, {"error": "off"})
+
+
+def serve_captive(core):
+    if getattr(core, "captive", None):
+        return
+    try:
+        core.captive = make_server(core, ("0.0.0.0", 80), CaptiveHandler)
+    except OSError as exc:  # the QR code still works
+        print(f"captive page: {exc}", flush=True)
+        return
+    threading.Thread(target=core.captive.serve_forever, daemon=True).start()
 
 
 def make_server(core, address, handler):

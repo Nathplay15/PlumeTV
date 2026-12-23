@@ -273,12 +273,19 @@
  "help_ok": "OK: öffnen",
  "help_ok2": "OK: klicken. Zweimal, um eine Datei zu öffnen",
  "help_video": "Video: OK pausiert, links und rechts spulen",
- "help_menu": "Menü: zwischen Tasten und Zeiger wechseln",
+ "help_menu": "Menü: Tastatur, Zeiger oder Tasten, Startseite",
  "help_back": "Zurück: zurückgehen. Halten für die Startseite",
  "help_board": "Text: eine Tastatur erscheint, oder am Handy tippen",
- "help_phone": "Text: am Handy oder auf einer Tastatur tippen",
+ "help_phone": "Text: eine Tastatur erscheint, oder am Handy tippen",
  "back_again": "Zum Verlassen erneut Zurück drücken",
  "mode_pointer": "Zeiger",
  "mode_buttons": "Tasten",
- "web_hello": "OK: öffnen · Zurück · Menü: Zeiger"
+ "web_hello": "OK: öffnen · Zurück · Menü: Zeiger",
+ "keyboard": "Tastatur",
+ "no_remote": "Mit dem Handy einrichten",
+ "join_wifi": "Handy verbinden mit",
+ "open_page": "Die Fernbedienung öffnet sich. Sonst öffnen:",
+ "bt_remote_hint": "Bluetooth-Fernbedienung: in der Nähe in den Kopplungsmodus versetzen",
+ "use_tv_remote": "Fernbedienung des Fernsehers benutzen: Pfeile und OK",
+ "remote_paired": "Fernbedienung verbunden"
 }

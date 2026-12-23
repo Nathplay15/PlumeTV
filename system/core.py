@@ -46,6 +46,10 @@ class Core(Actions):
             self.store._save()
         self.home = Path(home)
         self.run_dir = RUN
+        self.overlay = None          # None | "menu" | "keyboard"
+        self.hotspot = None          # {"ssid", "password"} during set-up
+        self.last_phone = False      # set up with a phone
+        self.contact_at = time.time() + 25
         self.opener = opener or urllib.request.urlopen
         self.http = player.Http(self.opener)
         self.ota = ota.OtaManager(root=root,
@@ -200,19 +204,115 @@ class Core(Actions):
         return f"{seconds // 60}:{seconds % 60:02d}"
 
     def remote_url(self):
-        host = device.lan_address()
+        host = device.HOTSPOT_IP if self.hotspot else device.lan_address()
         return f"http://{host}:8090/?c={self.pair_code}" if host else ""
 
+    # -- first start without anything plugged in ----------------------
+    def waiting_for_remote(self):
+        return bool(self.inputs) and not self.inputs.seen
+
+    def first_contact(self):
+        """Nobody pressed a key yet: the TV may not forward its remote.
+        Offer our own Wi-Fi to phones and accept a Bluetooth remote."""
+        if not self.wifi_cache:
+            self.wifi_cache = device.wifi_scan()
+        if self.waiting_for_remote() and not self.hotspot and \
+                not device.network_status():
+            self.start_hotspot()
+        while self.waiting_for_remote() and not self.state.onboarded:
+            mac = device.bt_input_nearby()
+            if mac and self.waiting_for_remote():
+                ok, _ = device.bt_pair(mac)
+                if ok:
+                    self.toast(self.state.t("remote_paired"), "controllers")
+                    return
+            time.sleep(3)
+
+    def start_hotspot(self):
+        from system.server import serve_captive
+        spot = {"ssid": f"PlumeTV-{os.urandom(2).hex().upper()}",
+                "password": f"{int.from_bytes(os.urandom(4)) % 10**8:08d}"}
+        if device.hotspot_start(**spot):
+            self.hotspot = spot
+            serve_captive(self)
+            self.emit("refresh")
+
+    def stop_hotspot(self):
+        if self.hotspot:
+            self.hotspot = None
+            device.hotspot_stop()
+
     # -- session (player, browser) -----------------------------------
-    def session(self, message, timeout=6):
+    def session(self, message, timeout=6, name="session.sock"):
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
                 s.settimeout(timeout)
-                s.connect(str(RUN / "session.sock"))
+                s.connect(str(self.run_dir / name))
                 s.sendall(json.dumps(message).encode() + b"\n")
                 return json.loads(s.makefile().readline() or "{}")
         except (OSError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
+
+    # -- keyboard and quick menu above an app (system/overlay.py) -----
+    def show_overlay(self, view):
+        """True when it is on screen."""
+        run, t = self.running, self.state.t
+        if not run or run["kind"] == "player" or not self.inputs:
+            return False
+        message = {"cmd": "show", "view": view}
+        if view == "menu":
+            pointing = self.inputs.mode == "pointer"
+            message.update(title=run["title"], choices=[
+                {"id": "keyboard", "title": t("keyboard"), "icon": "edit"},
+                {"id": "mode", "icon": "controllers" if pointing else "link",
+                 "title": t("mode_buttons" if pointing else "mode_pointer")},
+                {"id": "home", "title": t("home"), "icon": "home"}])
+        else:
+            boards = json.loads((self.state.root / "shell/keyboards.json")
+                                .read_text("utf-8"))
+            layouts = boards["layouts"]
+            message.update(symbols=boards["symbols"], layout=layouts.get(
+                self.state.settings["language"], layouts["en"]))
+        if not self.session(message, 2, "overlay.sock").get("ok"):
+            return False
+        self.overlay = view
+        self.inputs.overlay_changed()
+        return True
+
+    def overlay_key(self, name):
+        if not self.session({"cmd": "key", "name": name}, 2,
+                            "overlay.sock").get("ok"):
+            self.close_overlay()
+
+    def close_overlay(self):
+        self.overlay = None
+        if self.inputs:
+            self.inputs.overlay_changed()
+
+    def overlay_event(self, event):
+        kind, inputs = event.get("event"), self.inputs
+        if not inputs or not self.running:
+            return
+        if kind == "closed":
+            self.close_overlay()
+        elif kind == "type":
+            inputs.type_text(str(event["text"]))
+        elif kind == "press":
+            inputs.press_combo(str(event["keys"]))
+        elif kind == "field":
+            # The user selected a text field without a real keyboard.
+            if not self.overlay and self.running["kind"] == "gui" and \
+                    time.monotonic() - inputs.last_remote < 3:
+                self.show_overlay("keyboard")
+        elif kind == "choose":
+            self.close_overlay()
+            choice = event.get("id")
+            if choice == "keyboard":
+                self.show_overlay("keyboard")
+            elif choice == "mode":
+                inputs.toggle_pointer()
+            elif choice == "home":
+                inputs.system_key("home")
 
     def launch(self, argv, kind, app_id, title="", keys="keys", entry=None,
                remote=None):
@@ -238,6 +338,9 @@ class Core(Actions):
         if self.running or self.now_playing:
             self.session({"cmd": "stop"})
         self.running = self.now_playing = None
+        if self.overlay:
+            self.session({"cmd": "hide"}, 2, "overlay.sock")
+            self.overlay = None
         if self.inputs:
             self.inputs.set_mode("keys")
 
@@ -257,6 +360,9 @@ class Core(Actions):
                 self.toast(self.state.t("playback_failed" if info["kind"] in (
                     "player", "audio") else "cannot_start"), "warning")
             setattr(self, slot, None)
+            if slot == "running" and self.overlay:
+                self.session({"cmd": "hide"}, 2, "overlay.sock")
+                self.overlay = None
             if slot == "running" and self.inputs:
                 self.inputs.set_mode("keys")
             self.emit("refresh")
@@ -343,6 +449,12 @@ class Core(Actions):
     def tick(self):
         """Once a second: timers, recordings, sleep, guest expiry."""
         now, t = time.time(), self.state.t
+        if not self.last_beat:  # count from the first image on screen
+            self.contact_at = now + 25
+        if not self.state.onboarded and now > self.contact_at and \
+                self.waiting_for_remote():
+            self.contact_at = now + 10**9
+            self.spawn("first-contact", self.first_contact)
         timers = self.state.data.get("timers", [])
         due = [x for x in timers if x["due"] <= now]
         if due:

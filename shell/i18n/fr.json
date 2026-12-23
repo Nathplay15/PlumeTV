@@ -273,12 +273,19 @@
  "help_ok": "OK : ouvrir",
  "help_ok2": "OK : cliquer. Deux fois pour ouvrir un fichier",
  "help_video": "Vidéo : OK met en pause, gauche et droite avancent ou reculent",
- "help_menu": "Menu : alterner entre boutons et pointeur",
+ "help_menu": "Menu : clavier, pointeur ou boutons, accueil",
  "help_back": "Retour : revenir. Rester appuyé pour l'accueil",
  "help_board": "Texte : un clavier s'affiche, ou écrivez depuis le téléphone",
- "help_phone": "Texte : écrivez depuis le téléphone ou un clavier",
+ "help_phone": "Texte : un clavier s'affiche, ou écrivez depuis le téléphone",
  "back_again": "Appuyez encore sur Retour pour quitter",
  "mode_pointer": "Pointeur",
  "mode_buttons": "Boutons",
- "web_hello": "OK : ouvrir · Retour : revenir · Menu : pointeur"
+ "web_hello": "OK : ouvrir · Retour : revenir · Menu : pointeur",
+ "keyboard": "Clavier",
+ "no_remote": "Configurez avec votre téléphone",
+ "join_wifi": "Connectez le téléphone à",
+ "open_page": "La télécommande s'ouvre. Sinon, allez sur",
+ "bt_remote_hint": "Télécommande Bluetooth : mettez-la en mode appairage près de la box",
+ "use_tv_remote": "Utilisez la télécommande de votre TV : flèches et OK",
+ "remote_paired": "Télécommande connectée"
 }

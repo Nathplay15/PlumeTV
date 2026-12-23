@@ -7,14 +7,14 @@ missing=""
 for file in VERSION shell/index.html shell/remote.html shell/keyboards.json \
     shell/countries.json shell/fonts/Outfit-latin.ttf shell/wallpaper/aurora.jpg \
     catalog/index.json catalog/descriptions.json catalog/logos/colours.json \
-    system/core.py system/session.py system/native_ui.py system/ota.py \
+    system/core.py system/session.py system/native_ui.py system/ota.py system/overlay.py system/labwc/rc.xml \
     system/webnav/manifest.json system/webnav/nav.js \
     tools/build_catalog_index.py \
     systemd/plumetv-core.service systemd/plumetv-shell.service \
     systemd/plumetv-health.service systemd/plumetv-cast.service \
     systemd/plumetv-airplay.service image/gamecontrollerdb.txt \
     image/files/99-plumetv-input.rules image/files/plumetv.tmpfiles \
-    image/files/plumetvctl; do
+    image/files/plumetvctl image/files/dnsmasq-setup.conf; do
   [ -f "${ROOT}/${file}" ] || missing="${missing} ${file}"
 done
 if [ -n "$missing" ]; then

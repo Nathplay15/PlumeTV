@@ -2,8 +2,9 @@
 
 **A light TV system for Raspberry Pi, from the Pi Zero to the Pi 5.**
 
-Plug a Pi into a TV: it starts on a full-screen interface made for a
-remote, with live TV, your films, radio, photos and an app store.
+Plug a Pi into a TV, and nothing else: it starts on a full-screen
+interface made for a remote, with live TV, your films, radio, photos and
+an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 
 > ⚠️ **Not yet tried on a real Raspberry Pi.** The code is tested on
 > computers and the images are built by CI, but boot, video, HDMI-CEC

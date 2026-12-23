@@ -38,7 +38,9 @@ def demo_core(model="pi5", new=False, data_dir=None, language="fr"):
     core.launched = []
     core.run_dir = Path(tempfile.mkdtemp(prefix="plumetv-run-"))
 
-    def session(message, timeout=6):
+    def session(message, timeout=6, name="session.sock"):
+        if name != "session.sock":
+            return {"ok": False}
         core.launched.append(message)
         return {"ok": True, "token": len(core.launched)}
     core.session = session

@@ -273,12 +273,19 @@
  "help_ok": "OK: abrir",
  "help_ok2": "OK: clicar. Duas vezes para abrir um ficheiro",
  "help_video": "Vídeo: OK pausa, esquerda e direita avançam ou recuam",
- "help_menu": "Menu: alternar entre botões e ponteiro",
+ "help_menu": "Menu: teclado, ponteiro ou botões, início",
  "help_back": "Voltar: recuar. Manter para ir ao início",
  "help_board": "Texto: aparece um teclado, ou escreva no telefone",
- "help_phone": "Texto: escreva no telefone ou num teclado",
+ "help_phone": "Texto: aparece um teclado, ou escreva no telefone",
  "back_again": "Prima Voltar outra vez para sair",
  "mode_pointer": "Ponteiro",
  "mode_buttons": "Botões",
- "web_hello": "OK: abrir · Voltar: recuar · Menu: ponteiro"
+ "web_hello": "OK: abrir · Voltar: recuar · Menu: ponteiro",
+ "keyboard": "Teclado",
+ "no_remote": "Configure com o seu telefone",
+ "join_wifi": "Ligue o telefone a",
+ "open_page": "O comando abre-se. Caso contrário, vá a",
+ "bt_remote_hint": "Comando Bluetooth: coloque-o em modo de emparelhamento perto da box",
+ "use_tv_remote": "Use o comando da TV: setas e OK",
+ "remote_paired": "Comando ligado"
 }

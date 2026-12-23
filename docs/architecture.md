@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- phone ──8090──┐                 ┌─ Pi 4/5: cage → Chromium → shell/app.js
+ phone ──8090──┐                 ┌─ Pi 4/5: labwc → Chromium → shell/app.js
  remotes, pads ┤                 │
  (CEC, BT, USB)├─ core.py (root) ┤ 127.0.0.1:8080, JSON
                │  settings, apps │
@@ -25,6 +25,8 @@ actions. A new screen therefore works on every Pi at once.
 | `system/store.py` | installs through apt, web apps, launch commands |
 | `system/server.py` | the two HTTP servers and the image cache |
 | `system/session.py` | unprivileged session: interface, player, apps |
+| `system/overlay.py` | keyboard and quick menu above any app |
+| `system/webnav/` | browser extension for web apps |
 | `system/ota.py` | updates and their watchdog (stands alone) |
 
 ## Services
