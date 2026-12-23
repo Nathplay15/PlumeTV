@@ -49,6 +49,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          # 0.x versions are not proven on real boards yet.
+          prerelease: ${{ startsWith(github.ref, 'refs/tags/v0.') }}
           files: |
             image/work-${{ matrix.profile }}/deploy/*.img.xz
             dist/plumetv-bundle-*.tar.gz
