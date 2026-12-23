@@ -28,7 +28,6 @@ def demo_core(model="pi5", new=False, data_dir=None, language="fr"):
     device.wifi_connect = lambda ssid, pw="": (
         pw == "secret" or ssid != "Maison",
         "Error: Secrets were required, but not provided")
-    device.keyboard_layout = lambda country: False
     device.network_status = lambda: [] if new else [
         {"type": "wifi", "name": "Maison"}]
     device.lan_address = lambda: "192.168.1.42"

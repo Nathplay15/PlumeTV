@@ -444,8 +444,6 @@ class Core(Actions):
         if s["timezone"]:
             device.set_timezone(s["timezone"])
         device.wifi_country(s["country"])
-        if self.state.light:  # above it, programs get plain US keys
-            device.keyboard_layout(s["country"])
         device.cec_setup()
         if s["cecWake"]:
             device.cec_wake()

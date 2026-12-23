@@ -15,6 +15,7 @@ First corrections from a real Pi 3.
   the Wi-Fi one is readable.
 - A plugged keyboard follows the country (AZERTY, QWERTZ...) on Zero and
   Pi 3.
+- Fixed: a new resolution restarted the native interface.
 - Updates: versions before 1.0 are now offered to every box. From 0.3.0,
   choose the pre-release channel once.
 

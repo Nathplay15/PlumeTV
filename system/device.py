@@ -121,11 +121,15 @@ def wifi_connect(ssid, password=""):
         print(f"wifi: {security} {extra[1:2]}: {out}", flush=True)
         errors.append(out)
     run(["nmcli", "connection", "delete", "id", ssid])
-    # With WPA3 a wrong password reads "network could not be found".
-    refused = [x for x in errors if wifi_reason(x) == "refused"]
-    if security is None and not refused:
+    if security is None:
         return False, "not found"
-    return False, (refused or errors)[0]
+    refused = [x for x in errors if wifi_reason(x) == "refused"]
+    out = (refused or errors)[0]
+    if password and wifi_reason(out) == "missing":
+        # The network was there a moment ago: this is how a wrong
+        # password often reads.
+        out = "password? " + out
+    return False, out
 
 
 def wifi_reason(out):
@@ -135,28 +139,6 @@ def wifi_reason(out):
         return "refused"
     return "missing" if "not found" in low or "could not be found" in low \
         else "failed"
-
-
-# Console layouts (kbd names follow X11); anything else keeps US keys.
-LAYOUTS = {"FR": "fr", "BE": "be", "CH": "ch", "DE": "de", "AT": "de",
-           "ES": "es", "IT": "it", "PT": "pt", "GB": "gb", "IE": "gb",
-           "SE": "se", "NO": "no", "DK": "dk", "FI": "fi", "PL": "pl",
-           "CZ": "cz", "SK": "sk", "HU": "hu", "RO": "ro", "TR": "tr",
-           "BR": "br", "LU": "fr"}
-
-
-def keyboard_layout(country, path="/etc/default/keyboard"):
-    """The letters printed on a plugged keyboard. True when changed."""
-    want = LAYOUTS.get(country, "us")
-    try:
-        old = Path(path).read_text()
-        new = re.sub(r'(?m)^XKBLAYOUT=.*$', f'XKBLAYOUT="{want}"', old)
-        if new == old:
-            return False
-        Path(path).write_text(new)
-    except OSError:
-        return False
-    return run(["setupcon", "-k", "--force"], 60)[0]
 
 
 def wifi_country(code):

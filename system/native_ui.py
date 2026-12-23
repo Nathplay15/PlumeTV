@@ -61,6 +61,17 @@ KEYS = {pygame.K_UP: "up", pygame.K_DOWN: "down", pygame.K_LEFT: "left",
         pygame.K_PAGEUP: "pageup", pygame.K_PAGEDOWN: "pagedown"}
 # SDL_SCANCODE_AUDIOSTOP and AUDIOPLAY, which pygame does not name.
 PLAY_KEYS = (1 << 30 | 260, 1 << 30 | 261)
+# Position of a key: USB number (what SDL gives) -> Linux number.
+SCAN = dict(zip(
+    [*range(4, 40), *range(45, 50), *range(50, 57), 100, 135],
+    [30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50, 49, 24, 25, 16, 19,
+     31, 20, 22, 47, 17, 45, 21, 44, *range(2, 12), 12, 13, 26, 27, 43,
+     43, 39, 40, 41, 51, 52, 53, 86, 89]))
+# Letters printed on the keyboards of each country; US elsewhere.
+LAYOUTS = {"GB": "gb", "IE": "gb", "AT": "de", "LU": "fr", **{
+    c: c.lower() for c in ("FR", "BE", "CH", "DE", "ES", "IT", "PT", "SE",
+                           "NO", "DK", "FI", "PL", "CZ", "SK", "HU", "RO",
+                           "TR", "BR")}}
 
 
 def rgb(text):
@@ -215,6 +226,8 @@ class UI:
         self.loading = set()
         self.cards = Cache(9_000_000 if self.model == "zero" else 22_000_000)
         self.boot = {}
+        self.keymaps = json.loads((ROOT / "system/keymaps.json").read_text(
+            "utf-8"))
         self.stack = [{"path": "home"}]
         self.view = None
         self.spots, self.rows = [], []
@@ -273,6 +286,11 @@ class UI:
         pygame.key.set_repeat()
         self.held = None
         self.measure()
+
+    def reopen(self):
+        """Another resolution."""
+        pygame.display.quit()
+        self.open_display()
 
     def pick_size(self):
         if self.wanted_size:
@@ -400,8 +418,7 @@ class UI:
             self.saver = {"black": True}
         elif kind == "display":
             if self.window:
-                pygame.display.quit()
-                self.load_boot(self.open_display)
+                self.load_boot(self.reopen)
         elif kind == "home":
             self.wake()
             self.layers.clear()
@@ -502,8 +519,9 @@ class UI:
             y += 14.5 * u
         elif data.get("wizard") or (data["title"] and not (
                 data.get("hero") or {}).get("title")):
-            y += (7.2 if data.get("wizard") else 5.6 if not
-                  data.get("subtitle") else 7.8) * u
+            y += (7.2 if data.get("wizard") else 5.6) * u
+            if data.get("subtitle"):
+                y += 2.2 * u
         self.head_end = y
         if data.get("hero"):
             y += self.hero_height(data["hero"])
@@ -1533,6 +1551,19 @@ class UI:
         return out
 
     # -- main loop -------------------------------------------------------------------------------------
+    def typed(self, event):
+        """The character of a key: SDL only knows US keyboards here."""
+        keys = self.keymaps.get(LAYOUTS.get(
+            self.boot["settings"].get("country"), "us"), {})
+        row = keys.get(str(SCAN.get(getattr(event, "scancode", 0))))
+        if not row:
+            return event.unicode
+        shift = bool(event.mod & pygame.KMOD_SHIFT)
+        if event.mod & pygame.KMOD_CAPS and row[0].isalpha():
+            shift = not shift
+        graph = event.mod & pygame.KMOD_RALT
+        return row.ljust(4)[(2 if graph else 0) + shift].strip()
+
     def handle(self, event):
         if event.type == pygame.KEYDOWN:
             if self.wake():
@@ -1558,9 +1589,10 @@ class UI:
                     event.key == pygame.K_SPACE and not self.search
                     and not isinstance(top, TypeBox)):
                 self.press("play")
-            elif event.unicode and event.unicode.isprintable() and \
-                    not event.mod & (pygame.KMOD_CTRL | pygame.KMOD_META):
-                self.type_text(event.unicode)
+            elif not event.mod & (pygame.KMOD_CTRL | pygame.KMOD_META):
+                char = self.typed(event)
+                if char and char.isprintable():
+                    self.type_text(char)
         elif event.type == pygame.MOUSEMOTION:
             pygame.mouse.set_visible(True)
             self.mouse_end = time.time() + 3
@@ -1693,6 +1725,8 @@ class UI:
         """One turn of the loop."""
         if self.release.is_set():
             self.give_screen()
+        if not pygame.display.get_init():
+            self.open_display()
         moving = self.animate()
         wait = self.timers()
         if self.dirty or moving:

@@ -529,7 +529,7 @@ class Actions:
             print(f"wifi: {ssid!r}: {out}", flush=True)
             key = "wifi_" + device.wifi_reason(out)
             text = self.state.t(key)
-            if key == "wifi_failed":  # what to tell when asking for help
+            if key == "wifi_failed" or "password?" in out:  # to ask for help
                 text += f" ({out.splitlines()[-1][:90] if out else '?'})"
             return {"error": True, "retry": key == "wifi_refused",
                     "toast": text}
@@ -645,9 +645,6 @@ class Actions:
 
     def do_onboard_country(self, value):
         self.do_set("country", value)
-        if self.state.light:
-            self.spawn("keyboard", lambda: device.keyboard_layout(value)
-                       and self.emit("display"))
         self.spawn("wifi-first", lambda: (device.wifi_country(value), setattr(
             self, "wifi_cache", device.wifi_scan())))
         zone = self.country_zone(value)

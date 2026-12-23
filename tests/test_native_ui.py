@@ -181,6 +181,35 @@ class NativeTest(unittest.TestCase):
             with self.assertRaises(ValueError):  # not a passing one
                 self.ui.turn()
 
+    def test_new_resolution(self):
+        self.start()
+        opened = []
+        real = self.ui.open_display
+        with mock.patch.object(self.ui, "open_display", lambda: (
+                opened.append(1), real())):
+            self.core.emit("display")
+            self.ui.on_event({"type": "display"})
+            self.until(lambda: opened)
+            pygame.display.quit()
+            self.until(lambda: len(opened) > 1)
+        self.press("down")
+
+    def test_letters_of_the_country(self):
+        self.start()
+        self.ui.layers.append(self.box({"title": "Test"}, print))
+        for scan, mod in ((20, 0), (26, pygame.KMOD_SHIFT), (30, 0),
+                          (30, pygame.KMOD_SHIFT), (31, 0), (51, 0),
+                          (39, pygame.KMOD_RALT), (100, 0),
+                          (4, pygame.KMOD_CAPS), (30, pygame.KMOD_CAPS)):
+            self.ui.handle(pygame.event.Event(
+                pygame.KEYDOWN, key=pygame.K_q, scancode=scan, mod=mod,
+                unicode="?"))
+        self.assertEqual(self.ui.layers[-1].text, "aZ&1ém@<Q&")
+        self.ui.boot["settings"]["country"] = "US"
+        self.ui.handle(pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.K_q, scancode=20, mod=0, unicode="q"))
+        self.assertEqual(self.ui.layers[-1].text[-1], "q")
+
     def type_on_screen(self, text):
         kb = self.ui.layers[-1].kb
         for char in text:

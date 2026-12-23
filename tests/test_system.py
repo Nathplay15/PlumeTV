@@ -827,18 +827,16 @@ class InputsTest(unittest.TestCase):
             ok, out = dev.wifi_connect("Livebox", "ABCDEF12")
             self.assertEqual([ok, dev.wifi_reason(out)], [False, "refused"])
             self.assertTrue(any("sae" in c for c in calls))
+            answer = lambda cmd: ("up" not in cmd,  # noqa: E731
+                                  "The Wi-Fi network could not be found")
+            self.assertEqual(dev.wifi_reason(
+                dev.wifi_connect("Livebox", "ABCDEF12")[1]), "refused")
             self.assertEqual(dev.wifi_reason(
                 dev.wifi_connect("Livebox", "short")[1]), "refused")
             lists[:] = [""]
             self.assertEqual(dev.wifi_reason(
                 dev.wifi_connect("Loin", "ABCDEF12")[1]), "missing")
         self.assertEqual(dev.wifi_profiles("", ""), [[]])
-        with tempfile.NamedTemporaryFile("w+") as f:
-            f.write('XKBMODEL="pc105"\nXKBLAYOUT="us"\n')
-            f.flush()
-            self.assertTrue(dev.keyboard_layout("FR", f.name))
-            self.assertFalse(dev.keyboard_layout("FR", f.name))
-            self.assertIn('XKBLAYOUT="fr"', Path(f.name).read_text())
 
     def test_bluetooth_remote_pairs_alone(self):
         from system import device
