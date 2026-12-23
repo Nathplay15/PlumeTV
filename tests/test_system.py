@@ -126,6 +126,28 @@ class ScreensTest(unittest.TestCase):
         self.assertEqual(sorted(used - set(english)), [])
 
 
+class RemoteHelpTest(unittest.TestCase):
+    def test_explained_once_then_opens(self):
+        core = demo_core("pi5")
+        app = core.store.catalog["netflix-web"]
+        first = core.action("open", {"id": app["id"]})
+        self.assertEqual(first["goto"], "store/app/netflix-web/remote")
+        self.assertIn("text", core.screen(first["goto"])["hero"])
+        core.action("open", {"id": app["id"]})
+        argv = core.launched[-1]["argv"]
+        folder = next(a for a in argv if a.startswith("--load-extension="))
+        folder = Path(folder.split("=", 1)[1])
+        self.assertIn("azertyuiop", (folder / "config.js").read_text())
+        self.assertTrue((folder / "manifest.json").exists())
+
+    def test_every_app_has_an_explanation(self):
+        from system import screens
+        core = demo_core("pi5")
+        for app in core.store.catalog.values():
+            if app["type"] != "native":
+                self.assertTrue(screens.remote_help(core, app))
+
+
 class StateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -484,9 +506,43 @@ class InputsTest(unittest.TestCase):
         self.assertEqual(self.sent[0][:2], (e.EV_REL, e.REL_X))
 
     def test_games_own_the_pad(self):
-        self.inputs.set_mode("game")
+        self.inputs.set_mode("keys", game=True)
         self.pad(self.mod.e.BTN_SOUTH, 1)
         self.assertEqual(self.sent, [])
+
+    def remote(self, code, value=1):
+        self.inputs.on_key(mock.Mock(type=self.mod.e.EV_KEY, code=code,
+                                     value=value), "remote")
+
+    def test_app_keys_replace_remote_keys(self):
+        """Kodi goes back with Backspace and has its own menu."""
+        e = self.mod.e
+        app = self.core.store.catalog["kodi"]["install"]
+        self.core.running = {"kind": "gui"}
+        self.inputs.set_mode(app["input"], remap=app["remote"])
+        self.sent.clear()
+        self.assertTrue(self.inputs.translated)
+        self.remote(e.KEY_ESC)
+        self.remote(e.KEY_UP)
+        self.remote(e.KEY_MENU)
+        self.assertEqual([c for _, c, v in self.sent if v],
+                         [e.KEY_BACKSPACE, e.KEY_UP, e.KEY_C])
+
+    def test_menu_switches_to_the_pointer_and_back(self):
+        e = self.mod.e
+        self.core.running = {"kind": "web"}
+        self.inputs.set_mode("keys", web=True)
+        self.inputs.tap("menu")
+        self.assertEqual(self.inputs.mode, "pointer")
+        self.assertIn((e.EV_KEY, e.KEY_F13, 1), self.sent)
+        self.inputs.tap("menu")
+        self.assertEqual(self.inputs.mode, "keys")
+        self.assertIn((e.EV_KEY, e.KEY_F14, 1), self.sent)
+
+    def test_every_app_key_exists(self):
+        for app in self.core.store.catalog.values():
+            for keys in app["install"].get("remote", {}).values():
+                self.assertTrue(self.mod.combo(keys), app["id"])
 
     def test_accents_are_typed(self):
         e = self.mod.e

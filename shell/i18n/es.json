@@ -264,5 +264,21 @@
  "app_screen_mirror": "Duplicar pantalla",
  "move_left": "Mover a la izquierda",
  "move_right": "Mover a la derecha",
- "secured": "Protegida"
+ "secured": "Protegida",
+ "with_remote": "Con el mando",
+ "help_web": "Flechas: pasar de un botón a otro",
+ "help_pointer": "Flechas: mover el puntero, más rápido al mantener",
+ "help_keys": "Las flechas y OK funcionan como en el inicio",
+ "help_game": "El mando de juego controla el juego directamente",
+ "help_ok": "OK: abrir",
+ "help_ok2": "OK: clic. Dos veces para abrir un archivo",
+ "help_video": "Vídeo: OK pausa, izquierda y derecha avanzan o retroceden",
+ "help_menu": "Menú: cambiar entre botones y puntero",
+ "help_back": "Atrás: volver. Mantener para ir al inicio",
+ "help_board": "Texto: aparece un teclado, o escribe en el teléfono",
+ "help_phone": "Texto: escribe en el teléfono o en un teclado",
+ "back_again": "Pulsa Atrás otra vez para salir",
+ "mode_pointer": "Puntero",
+ "mode_buttons": "Botones",
+ "web_hello": "OK: abrir · Atrás: volver · Menú: puntero"
 }

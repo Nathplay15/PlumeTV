@@ -264,5 +264,21 @@
  "app_screen_mirror": "Espelhar ecrã",
  "move_left": "Mover para a esquerda",
  "move_right": "Mover para a direita",
- "secured": "Protegida"
+ "secured": "Protegida",
+ "with_remote": "Com o comando",
+ "help_web": "Setas: passar de um botão a outro",
+ "help_pointer": "Setas: mover o ponteiro, mais rápido ao manter",
+ "help_keys": "As setas e OK funcionam como no início",
+ "help_game": "O comando de jogo controla o jogo diretamente",
+ "help_ok": "OK: abrir",
+ "help_ok2": "OK: clicar. Duas vezes para abrir um ficheiro",
+ "help_video": "Vídeo: OK pausa, esquerda e direita avançam ou recuam",
+ "help_menu": "Menu: alternar entre botões e ponteiro",
+ "help_back": "Voltar: recuar. Manter para ir ao início",
+ "help_board": "Texto: aparece um teclado, ou escreva no telefone",
+ "help_phone": "Texto: escreva no telefone ou num teclado",
+ "back_again": "Prima Voltar outra vez para sair",
+ "mode_pointer": "Ponteiro",
+ "mode_buttons": "Botões",
+ "web_hello": "OK: abrir · Voltar: recuar · Menu: ponteiro"
 }

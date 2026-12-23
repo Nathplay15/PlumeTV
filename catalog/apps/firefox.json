@@ -13,7 +13,10 @@
     "package": "firefox-esr",
     "command": [
       "firefox-esr"
-    ]
+    ],
+    "remote": {
+      "back": "alt+left"
+    }
   },
   "permissions": [
     "network",

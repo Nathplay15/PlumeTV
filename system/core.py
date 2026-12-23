@@ -45,6 +45,7 @@ class Core(Actions):
                     self.store.registry[app_id] = {"version": "1.0.0"}
             self.store._save()
         self.home = Path(home)
+        self.run_dir = RUN
         self.opener = opener or urllib.request.urlopen
         self.http = player.Http(self.opener)
         self.ota = ota.OtaManager(root=root,
@@ -213,7 +214,8 @@ class Core(Actions):
         except (OSError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
 
-    def launch(self, argv, kind, app_id, title="", keys="keys", entry=None):
+    def launch(self, argv, kind, app_id, title="", keys="keys", entry=None,
+               remote=None):
         """Start something full screen in the TV session."""
         self.stop_running()
         audio = kind == "audio"
@@ -228,7 +230,8 @@ class Core(Actions):
         else:
             self.running = info
             if self.inputs:
-                self.inputs.set_mode("game" if kind == "game" else keys)
+                self.inputs.set_mode(keys, kind == "game", kind == "web",
+                                     remote)
         return {"reload": audio, "toast": f"♪ {title}" if audio else None}
 
     def stop_running(self):

@@ -13,7 +13,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from . import content, device, live, player
+from . import content, device, live, player, screens
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
@@ -98,11 +98,41 @@ class Actions:
             url = self.state.data.get("urls", {}).get(id, "")
             if not url:
                 return {"goto": f"store/app/{id}"}
+        style = screens.remote_style(app)
+        known = self.state.data.setdefault("guides", [])
+        if style not in known:  # explain the remote once per kind of app
+            known.append(style)
+            self.state.save()
+            return {"goto": f"store/app/{id}/remote"}
         self.state.push_recent(id)
         what = self.store.launch(app, self.state.light, url,
-                                 self.home / "web")
+                                 self.home / "web",
+                                 self.web_extension()
+                                 if app["type"] == "web" else None)
         return self.launch(what["argv"], what["kind"], id, app["name"],
-                           what["input"])
+                           what["input"], remote=what["remote"])
+
+    def web_extension(self):
+        """Folder of the browser extension that makes sites work with a
+        remote, with the keyboard and texts of the current language."""
+        dest = self.run_dir / "webnav"
+        try:
+            shutil.copytree(self.state.root / "system/webnav", dest,
+                            dirs_exist_ok=True)
+            boards = json.loads((self.state.root / "shell/keyboards.json")
+                                .read_text("utf-8"))
+            t = self.state.t
+            words = {"layout": boards["layouts"].get(
+                self.state.settings["language"], boards["layouts"]["en"]),
+                "symbols": boards["symbols"], "again": t("back_again"),
+                "pointer": t("mode_pointer"), "buttons": t("mode_buttons"),
+                "hello": t("web_hello")}
+            (dest / "config.js").write_text(
+                f"const PLUME = {json.dumps(words)};\n", "utf-8")
+        except OSError as exc:
+            print(f"web remote: {exc!r}", flush=True)
+            return None
+        return dest
 
     def open_bundled(self, app):
         self.state.push_recent(app["id"])

@@ -18,7 +18,11 @@
       "retroarch",
       "--fullscreen"
     ],
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+      "back": "backspace",
+      "menu": "f1"
+    }
   },
   "permissions": [
     "files",

@@ -27,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APPS_DIR = ROOT / "catalog" / "apps"
 
+REMOTE = {"up", "down", "left", "right", "ok", "back", "menu", "play",
+          "search", "pageup", "pagedown"}
 MODELS = {"zero", "zero2", "pi3", "pi4", "pi5"}
 LIGHT_MODELS = {"zero", "zero2", "pi3"}
 TYPES = {"native", "web", "debian"}
@@ -69,6 +71,10 @@ def validate(path: Path) -> list[str]:
         errors.append(f"{path.name}: unknown install.launch")
     if install.get("input", "pointer") not in ("pointer", "keys"):
         errors.append(f"{path.name}: unknown install.input")
+    for name, keys in (install.get("remote") or {}).items():
+        if name not in REMOTE or not re.fullmatch(
+                r"((ctrl|alt|shift)\+)*[a-z0-9]+", keys):
+            errors.append(f"{path.name}: bad install.remote {name}={keys}")
     if m["type"] == "web" and models & LIGHT_MODELS:
         errors.append(
             f"{path.name}: a web app cannot target the light profile "

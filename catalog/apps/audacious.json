@@ -16,7 +16,10 @@
     "package": "audacious",
     "command": [
       "audacious"
-    ]
+    ],
+    "remote": {
+      "play": "c"
+    }
   },
   "permissions": [
     "files"

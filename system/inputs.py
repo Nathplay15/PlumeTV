@@ -20,6 +20,8 @@ KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT,
         "right": e.KEY_RIGHT, "ok": e.KEY_ENTER, "back": e.KEY_ESC,
         "menu": e.KEY_F10, "search": e.KEY_F3, "play": e.KEY_PLAYPAUSE,
         "pageup": e.KEY_PAGEUP, "pagedown": e.KEY_PAGEDOWN}
+MODIFIERS = {"ctrl": e.KEY_LEFTCTRL, "alt": e.KEY_LEFTALT,
+             "shift": e.KEY_LEFTSHIFT}
 # Names mpv understands, used on the light profile where mpv draws
 # straight on the screen and has no keyboard of its own.
 MPV = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT",
@@ -67,6 +69,18 @@ def char_key(char):
     return None
 
 
+def combo(text):
+    """"ctrl+q" -> [KEY_LEFTCTRL, KEY_Q]; ValueError when unknown."""
+    codes = []
+    for part in text.split("+"):
+        code = MODIFIERS.get(part) or getattr(
+            e, f"KEY_{part.upper()}", None)
+        if code is None:
+            raise ValueError(f"unknown key {part!r}")
+        codes.append(code)
+    return codes
+
+
 def classify(caps):
     """pad | remote | keyboard | None from evdev capabilities."""
     keys = set(caps.get(e.EV_KEY, []))
@@ -82,7 +96,11 @@ def classify(caps):
 class Inputs:
     def __init__(self, core):
         self.core = core
-        self.mode = "keys"      # keys | pointer | game
+        # keys: arrows reach the program; pointer: they move the mouse.
+        self.mode = "keys"
+        self.game = False       # pads belong to the program
+        self.web = False        # our extension runs in the page
+        self.remap = {}         # name -> keys this program expects
         self.open = {}          # path -> (device, kind)
         self.held = {}          # name -> (since, next repeat)
         self.axes = {}
@@ -90,7 +108,9 @@ class Inputs:
         self.last_tap = {}
         self.reload()
         codes = set(KEYS.values()) | set(CHARS.values()) | set(
-            SHIFTED.values()) | {e.KEY_LEFTSHIFT, e.KEY_BACK, e.KEY_LEFTALT}
+            SHIFTED.values()) | set(MODIFIERS.values()) | {
+            e.KEY_BACK, e.KEY_BACKSPACE, e.KEY_TAB, e.KEY_F13, e.KEY_F14}
+        codes |= {getattr(e, f"KEY_F{n}") for n in range(1, 13)}
         codes |= {getattr(e, f"KEY_{c}") for c in
                   "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"}
         self.keys = evdev.UInput({e.EV_KEY: sorted(codes)}, name=NAME)
@@ -114,18 +134,36 @@ class Inputs:
         threading.Thread(target=self.loop, daemon=True).start()
 
     # -- modes -----------------------------------------------------------
-    def set_mode(self, mode):
+    def set_mode(self, mode, game=False, web=False, remap=None):
+        """What the program now on screen expects."""
+        self.game, self.web = game, web
+        self.remap = {k: combo(v) for k, v in (remap or {}).items()}
+        self.switch(mode, quiet=True)
+
+    def switch(self, mode, quiet=False):
         self.mode = mode
         with self.lock:
             self.held.clear()
+            # Hide the pointer in the corner, or bring it to the middle.
+            far = (-900, -500) if mode == "pointer" else (9000, 9000)
+            if self.core.running and not self.core.state.light \
+                    or not quiet:
+                for axis, step in zip((e.REL_X, e.REL_Y), far):
+                    self.mouse.write(e.EV_REL, axis, step)
+                self.mouse.syn()
         self.regrab()
+        if self.web and not quiet:  # tell the extension
+            self.press(e.KEY_F13 if mode == "pointer" else e.KEY_F14)
+
+    def toggle_pointer(self):
+        self.switch("keys" if self.mode == "pointer" else "pointer")
 
     def regrab(self):
         """Pads are ours except in games; remotes only while they
         drive the pointer, otherwise their arrows reach the page."""
         for device, kind in list(self.open.values()):
-            want = (kind == "pad" and self.enabled and self.mode != "game") \
-                or (kind == "remote" and self.mode == "pointer")
+            want = (kind == "pad" and self.enabled and not self.game) or (
+                kind == "remote" and self.translated)
             try:
                 if want and not getattr(device, "ours", False):
                     device.grab()
@@ -156,6 +194,11 @@ class Inputs:
             pass
 
     @property
+    def translated(self):
+        """The plain keys of a remote must not reach the program."""
+        return self.mode == "pointer" or bool(self.remap)
+
+    @property
     def direct_player(self):
         run = self.core.running
         return self.core.state.light and run and run["kind"] == "player"
@@ -183,18 +226,18 @@ class Inputs:
         if self.direct_player:
             if name in MPV:
                 self.mpv(name)
-        elif self.mode == "pointer" and name in ARROWS:
-            self.move(name, 40)
-        elif self.mode == "pointer" and name == "ok":
+        elif self.mode == "pointer" and name in (*ARROWS, "ok"):
+            self.tap_pointer(name)
+        elif name in self.remap:
+            codes = self.remap[name]
             with self.lock:
-                for value in (1, 0):
-                    self.mouse.write(e.EV_KEY, e.BTN_LEFT, value)
-                    self.mouse.syn()
-        elif self.mode == "pointer" and name == "back":
-            with self.lock:  # Alt+Left: previous page
-                self.emit(e.KEY_LEFTALT, 1)
-                self.press(e.KEY_LEFT)
-                self.emit(e.KEY_LEFTALT, 0)
+                for code in codes:
+                    self.emit(code, 1)
+                for code in reversed(codes):
+                    self.emit(code, 0)
+        elif name == "menu" and self.core.running and \
+                self.core.running["kind"] != "player":
+            self.toggle_pointer()
         elif self.mode == "pointer" and name in ("pageup", "pagedown"):
             with self.lock:
                 self.mouse.write(e.EV_REL, e.REL_WHEEL,
@@ -202,6 +245,14 @@ class Inputs:
                 self.mouse.syn()
         elif name in KEYS:
             self.press(KEYS[name])
+
+    def tap_pointer(self, name):
+        if name != "ok":
+            return self.move(name, 40)
+        with self.lock:
+            for value in (1, 0):
+                self.mouse.write(e.EV_KEY, e.BTN_LEFT, value)
+                self.mouse.syn()
 
     def move(self, name, step):
         axis = e.REL_X if name in ("left", "right") else e.REL_Y
@@ -265,9 +316,9 @@ class Inputs:
             name = PAD.get(event.code)
             if self.swap and name in ("ok", "back"):
                 name = "back" if name == "ok" else "ok"
-            if name and (self.mode != "game" or name == "home"):
+            if name and (not self.game or name == "home"):
                 self.hold(name, bool(event.value))
-        elif event.type == e.EV_ABS and self.mode != "game":
+        elif event.type == e.EV_ABS and not self.game:
             pair = {e.ABS_X: ("left", "right"), e.ABS_HAT0X: ("left", "right"),
                     e.ABS_Y: ("up", "down"), e.ABS_HAT0Y: ("up", "down")
                     }.get(event.code)
@@ -290,16 +341,19 @@ class Inputs:
         if event.type != e.EV_KEY or event.value == 2:
             return
         special = SPECIAL.get(event.code)
+        run = self.core.running
+        if event.code == e.KEY_F10 and run and run["kind"] != "player":
+            special = "menu"
         # Home on a real keyboard is a text key.
         if kind == "keyboard" and event.code == e.KEY_HOME:
             special = None
         plain = PLAIN.get(event.code)
         if special:
-            if kind == "remote" and self.mode == "pointer" or \
+            if kind == "remote" and self.translated or \
                     special not in ("play",) or self.direct_player:
                 self.hold(special, bool(event.value))
         elif plain and (self.direct_player or (
-                kind == "remote" and self.mode == "pointer")):
+                kind == "remote" and self.translated)):
             self.hold(plain, bool(event.value))
         elif plain == "back" and event.value:  # let it act, watch a hold
             with self.lock:

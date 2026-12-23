@@ -264,5 +264,21 @@
  "app_screen_mirror": "Duplica schermo",
  "move_left": "Sposta a sinistra",
  "move_right": "Sposta a destra",
- "secured": "Protetta"
+ "secured": "Protetta",
+ "with_remote": "Con il telecomando",
+ "help_web": "Frecce: passare da un pulsante all'altro",
+ "help_pointer": "Frecce: muovere il puntatore, più veloce tenendo premuto",
+ "help_keys": "Frecce e OK funzionano come nella home",
+ "help_game": "Il gamepad controlla direttamente il gioco",
+ "help_ok": "OK: aprire",
+ "help_ok2": "OK: clic. Due volte per aprire un file",
+ "help_video": "Video: OK mette in pausa, sinistra e destra avanzano o arretrano",
+ "help_menu": "Menu: passare dai pulsanti al puntatore",
+ "help_back": "Indietro: tornare. Tenere premuto per la home",
+ "help_board": "Testo: appare una tastiera, o scrivi dal telefono",
+ "help_phone": "Testo: scrivi dal telefono o da una tastiera",
+ "back_again": "Premi ancora Indietro per uscire",
+ "mode_pointer": "Puntatore",
+ "mode_buttons": "Pulsanti",
+ "web_hello": "OK: aprire · Indietro · Menu: puntatore"
 }

@@ -23,9 +23,11 @@ run native-interface python3 tests/test_native_ui.py
 run python-syntax python3 -m compileall -q system tools tests
 run image-files bash image/check-payload.sh .
 if command -v node >/dev/null; then
-  run javascript node --check shell/app.js
+  run javascript bash -c "node --check shell/app.js &&
+    node --check system/webnav/nav.js && node --check system/webnav/background.js"
   if node -e 'require("playwright")' 2>/dev/null; then
     run web-interface node tests/test_web_ui.js
+    run web-remote node tests/test_web_remote.js
   else
     echo "SKIP web-interface (Playwright not found)"
   fi

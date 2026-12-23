@@ -25,6 +25,7 @@ Useful in `install`:
 - `command`: how to start a Debian program, when it is not its name;
 - `launch`: `gui` or `terminal`;
 - `input`: `pointer` when the arrows must move a mouse, or `keys`;
+- `remote`: keys this program expects, `{"back": "alt+left"}`;
 - `ask_url`: the address is the user's own server.
 
 `permissions` inform the user. Web apps are confined by the browser and

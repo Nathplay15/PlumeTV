@@ -264,5 +264,21 @@
  "app_screen_mirror": "Recopie d'écran",
  "move_left": "Déplacer à gauche",
  "move_right": "Déplacer à droite",
- "secured": "Sécurisé"
+ "secured": "Sécurisé",
+ "with_remote": "Avec la télécommande",
+ "help_web": "Flèches : passer d'un bouton à l'autre",
+ "help_pointer": "Flèches : déplacer le pointeur, plus vite en restant appuyé",
+ "help_keys": "Flèches et OK marchent comme sur l'accueil",
+ "help_game": "La manette contrôle directement le jeu",
+ "help_ok": "OK : ouvrir",
+ "help_ok2": "OK : cliquer. Deux fois pour ouvrir un fichier",
+ "help_video": "Vidéo : OK met en pause, gauche et droite avancent ou reculent",
+ "help_menu": "Menu : alterner entre boutons et pointeur",
+ "help_back": "Retour : revenir. Rester appuyé pour l'accueil",
+ "help_board": "Texte : un clavier s'affiche, ou écrivez depuis le téléphone",
+ "help_phone": "Texte : écrivez depuis le téléphone ou un clavier",
+ "back_again": "Appuyez encore sur Retour pour quitter",
+ "mode_pointer": "Pointeur",
+ "mode_buttons": "Boutons",
+ "web_hello": "OK : ouvrir · Retour : revenir · Menu : pointeur"
 }

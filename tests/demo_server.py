@@ -36,6 +36,7 @@ def demo_core(model="pi5", new=False, data_dir=None, language="fr"):
                 model=model, opener=fakenet.opener,
                 home=tempfile.mkdtemp(prefix="plumetv-home-"))
     core.launched = []
+    core.run_dir = Path(tempfile.mkdtemp(prefix="plumetv-run-"))
 
     def session(message, timeout=6):
         core.launched.append(message)

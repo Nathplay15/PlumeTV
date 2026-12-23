@@ -15,7 +15,12 @@
     "command": [
       "kodi-standalone"
     ],
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+      "back": "backspace",
+      "menu": "c",
+      "play": "space"
+    }
   },
   "permissions": [
     "network",

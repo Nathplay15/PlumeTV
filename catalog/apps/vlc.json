@@ -17,7 +17,17 @@
       "vlc",
       "--fullscreen"
     ],
-    "input": "keys"
+    "input": "pointer",
+    "remote": {
+      "ok": "space",
+      "play": "space",
+      "left": "alt+left",
+      "right": "alt+right",
+      "up": "ctrl+up",
+      "down": "ctrl+down",
+      "pageup": "p",
+      "pagedown": "n"
+    }
   },
   "permissions": [
     "files",

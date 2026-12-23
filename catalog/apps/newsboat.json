@@ -15,7 +15,10 @@
     "method": "apt",
     "package": "newsboat",
     "launch": "terminal",
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+      "back": "q"
+    }
   },
   "permissions": [
     "network"

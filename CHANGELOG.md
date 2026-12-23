@@ -11,6 +11,8 @@ Rebuilt so that everything shown on screen really works. Cards with
 - Fixed: the image did not start its interface, installs, Wi-Fi,
   recording, casting and most settings had no effect, updates could not
   be undone after a bad one, the phone remote had no pairing.
+- Web and Debian apps can be used with a remote: selection from button to
+  button, on-screen keyboard, video keys, pointer on demand.
 - Browser, player and apps no longer run as root.
 - Removed: HDR, VRR, proxy, voice and Miracast entries, which had no
   code behind them, and catalog entries that could not be installed.

@@ -11,7 +11,7 @@ USER_AGENT_TV = ("Mozilla/5.0 (Linux; Tizen 6.5; SmartTV) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36")
 
 
-def chromium_command(url, profile_dir, tv=False):
+def chromium_command(url, profile_dir, tv=False, extension=None):
     cmd = ["chromium", "--kiosk", "--ozone-platform=wayland",
            f"--user-data-dir={profile_dir}", "--no-first-run",
            "--no-default-browser-check", "--disable-session-crashed-bubble",
@@ -22,6 +22,9 @@ def chromium_command(url, profile_dir, tv=False):
            "--disk-cache-size=104857600"]
     if tv:
         cmd.append(f"--user-agent={USER_AGENT_TV}")
+    if extension:
+        cmd += [f"--load-extension={extension}",
+                f"--disable-extensions-except={extension}"]
     return [*cmd, f"--app={url}"]
 
 
@@ -107,14 +110,19 @@ class Store:
         self._save()
         return True, ""
 
-    def launch(self, app, light, custom_url="", web_dir="/home/plumetv/web"):
+    def launch(self, app, light, custom_url="", web_dir="/home/plumetv/web",
+               extension=None):
         """Session command for a web or Debian app."""
         install = app["install"]
         if app["type"] == "web":
             url = custom_url or install["url"]
-            return {"argv": chromium_command(url, f"{web_dir}/{app['id']}",
-                                             install.get("tv", False)),
-                    "kind": "web", "input": install.get("input", "pointer")}
+            tv = install.get("tv", False)  # made for remotes already
+            if tv:
+                extension = None
+            return {"argv": chromium_command(
+                url, f"{web_dir}/{app['id']}", tv, extension),
+                "kind": "web" if extension else "gui", "remote": None,
+                "input": "keys" if tv or extension else "pointer"}
         argv = list(install.get("command") or [install["package"]])
         kind = install.get("launch", "gui")
         if kind == "terminal":
@@ -123,4 +131,5 @@ class Store:
         if light and kind == "gui":
             argv = ["cage", "-s", "--", *argv]
         return {"argv": argv, "kind": "game" if app["category"] == "games"
-                else "gui", "input": install.get("input", "pointer")}
+                else "gui", "input": install.get("input", "pointer"),
+                "remote": install.get("remote")}

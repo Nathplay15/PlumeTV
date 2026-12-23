@@ -17,8 +17,9 @@
   show them there.
 - On Pi 4/5 those services usually stay in standard definition
   (Widevine L3), and each service decides whether it accepts the box.
-- A web app is the service's own website. Some are made for a mouse:
-  the arrows then move a pointer.
+- A web app is the service's own website, made usable with a remote
+  ([input.md](input.md)). Sites change: some page may still need the
+  pointer.
 - YouTube changes often. The box downloads the current official yt-dlp;
   playback can still break for a few days at a time.
 

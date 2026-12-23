@@ -231,7 +231,7 @@ def store(core, parts, query):
     if core.state.locked:
         return locked(core)
     if parts[1:2] == ["app"]:
-        return store_app(core, parts[2])
+        return store_app(core, *parts[2:4])
     apps = core.store.available(core.state.profile["kids"])
     if len(parts) > 1:
         chosen = [a for a in apps if a["category"] == parts[1]
@@ -260,9 +260,40 @@ def store(core, parts, query):
         "store_count", count=len(apps), model=core.boot_model()))
 
 
-def store_app(core, app_id):
+def remote_style(app):
+    install = app["install"]
+    if app["type"] == "web":
+        return "tv" if install.get("tv") else "web"
+    return "game" if app["category"] == "games" else \
+        install.get("input", "pointer")
+
+
+def remote_help(core, app):
+    """How this app is driven, in plain words."""
+    t, style = core.state.t, remote_style(app)
+    lines = {"tv": ["help_keys", "help_back"],
+             "web": ["help_web", "help_ok", "help_video", "help_menu",
+                     "help_back", "help_board"],
+             "pointer": ["help_pointer", "help_ok2", "help_menu", "help_back",
+                         "help_phone"],
+             "keys": ["help_keys", "help_menu", "help_back", "help_phone"],
+             "game": ["help_game", "help_menu", "help_back"]}[style]
+    # Some programs keep Menu for themselves.
+    if "menu" in (app["install"].get("remote") or {}):
+        lines.remove("help_menu")
+    return "\n".join("•  " + t(k) for k in lines)
+
+
+def store_app(core, app_id, page=""):
     t, app = core.state.t, core.store.catalog[app_id]
     here = core.is_installed(app_id)
+    if page == "remote":
+        return screen("", [row("", [item(
+            t("open"), act("open", id=app_id) if here else
+            go(f"store/app/{app_id}"), icon="play")], "wide")], hero={
+            "title": t("with_remote"), "subtitle": core.app_name(app_id),
+            "text": remote_help(core, app), "image": f"/logo/{app_id}.png",
+            "color": app.get("color")})
     busy = f"install:{app_id}" in core.jobs
     install = app["install"]
     buttons = []
@@ -291,6 +322,9 @@ def store_app(core, app_id):
         size = max(1, round(app["size_kb"] / 1024))
         buttons.append(item(t("install"), act("install", id=app_id),
                             icon="download", subtitle=f"~{size} MB"))
+    if app["type"] != "native":
+        buttons.append(item(t("with_remote"), go(
+            f"store/app/{app_id}/remote"), icon="about"))
     facts = " · ".join([t(f"cat_{app['category']}"), "" if app["type"] == "web"
                         else app["license"],
                         ", ".join(t(f"perm_{p}") for p in app["permissions"]

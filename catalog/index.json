@@ -181,7 +181,7 @@
    "install": {
     "method": "apt",
     "package": "chiaki",
-    "input": "keys"
+    "input": "pointer"
    },
    "permissions": [
     "network",
@@ -326,7 +326,11 @@
      "retroarch",
      "--fullscreen"
     ],
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+     "back": "backspace",
+     "menu": "f1"
+    }
    },
    "permissions": [
     "files",
@@ -2550,7 +2554,12 @@
     "command": [
      "kodi-standalone"
     ],
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+     "back": "backspace",
+     "menu": "c",
+     "play": "space"
+    }
    },
    "permissions": [
     "network",
@@ -5551,7 +5560,17 @@
      "vlc",
      "--fullscreen"
     ],
-    "input": "keys"
+    "input": "pointer",
+    "remote": {
+     "ok": "space",
+     "play": "space",
+     "left": "alt+left",
+     "right": "alt+right",
+     "up": "ctrl+up",
+     "down": "ctrl+down",
+     "pageup": "p",
+     "pagedown": "n"
+    }
    },
    "permissions": [
     "files",
@@ -6091,7 +6110,10 @@
     "package": "audacious",
     "command": [
      "audacious"
-    ]
+    ],
+    "remote": {
+     "play": "c"
+    }
    },
    "permissions": [
     "files"
@@ -6696,7 +6718,10 @@
    "category": "music",
    "install": {
     "method": "apt",
-    "package": "strawberry"
+    "package": "strawberry",
+    "remote": {
+     "play": "space"
+    }
    },
    "permissions": [
     "files",
@@ -7060,7 +7085,10 @@
      "--ozone-platform=wayland",
      "--start-maximized",
      "--user-data-dir=/home/plumetv/web/chromium"
-    ]
+    ],
+    "remote": {
+     "back": "alt+left"
+    }
    },
    "permissions": [
     "network",
@@ -7094,7 +7122,10 @@
     "package": "firefox-esr",
     "command": [
      "firefox-esr"
-    ]
+    ],
+    "remote": {
+     "back": "alt+left"
+    }
    },
    "permissions": [
     "network",
@@ -7268,7 +7299,10 @@
     "method": "apt",
     "package": "newsboat",
     "launch": "terminal",
-    "input": "keys"
+    "input": "keys",
+    "remote": {
+     "back": "q"
+    }
    },
    "permissions": [
     "network"

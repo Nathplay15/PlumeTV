@@ -264,5 +264,21 @@
  "app_screen_mirror": "Bildschirm spiegeln",
  "move_left": "Nach links",
  "move_right": "Nach rechts",
- "secured": "Gesichert"
+ "secured": "Gesichert",
+ "with_remote": "Mit der Fernbedienung",
+ "help_web": "Pfeile: von Taste zu Taste springen",
+ "help_pointer": "Pfeile: Zeiger bewegen, schneller beim Halten",
+ "help_keys": "Pfeile und OK funktionieren wie auf der Startseite",
+ "help_game": "Das Gamepad steuert das Spiel direkt",
+ "help_ok": "OK: öffnen",
+ "help_ok2": "OK: klicken. Zweimal, um eine Datei zu öffnen",
+ "help_video": "Video: OK pausiert, links und rechts spulen",
+ "help_menu": "Menü: zwischen Tasten und Zeiger wechseln",
+ "help_back": "Zurück: zurückgehen. Halten für die Startseite",
+ "help_board": "Text: eine Tastatur erscheint, oder am Handy tippen",
+ "help_phone": "Text: am Handy oder auf einer Tastatur tippen",
+ "back_again": "Zum Verlassen erneut Zurück drücken",
+ "mode_pointer": "Zeiger",
+ "mode_buttons": "Tasten",
+ "web_hello": "OK: öffnen · Zurück · Menü: Zeiger"
 }

@@ -16,7 +16,10 @@
       "--ozone-platform=wayland",
       "--start-maximized",
       "--user-data-dir=/home/plumetv/web/chromium"
-    ]
+    ],
+    "remote": {
+      "back": "alt+left"
+    }
   },
   "permissions": [
     "network",

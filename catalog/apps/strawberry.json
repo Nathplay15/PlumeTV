@@ -11,7 +11,10 @@
   ],
   "install": {
     "method": "apt",
-    "package": "strawberry"
+    "package": "strawberry",
+    "remote": {
+      "play": "space"
+    }
   },
   "permissions": [
     "files",

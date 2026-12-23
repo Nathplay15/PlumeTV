@@ -264,5 +264,21 @@
  "app_screen_mirror": "Screen mirroring",
  "move_left": "Move left",
  "move_right": "Move right",
- "secured": "Secured"
+ "secured": "Secured",
+ "with_remote": "With the remote",
+ "help_web": "Arrows: go from button to button",
+ "help_pointer": "Arrows: move the pointer, faster when held",
+ "help_keys": "Arrows and OK work as on the home",
+ "help_game": "The gamepad controls the game directly",
+ "help_ok": "OK: open",
+ "help_ok2": "OK: click. Press twice to open a file",
+ "help_video": "Video: OK pauses, left and right skip",
+ "help_menu": "Menu: switch between buttons and pointer",
+ "help_back": "Back: go back. Hold it to return to the home",
+ "help_board": "Text: a keyboard appears, or type on the phone",
+ "help_phone": "Text: type on the phone or on a keyboard",
+ "back_again": "Press Back again to leave",
+ "mode_pointer": "Pointer",
+ "mode_buttons": "Buttons",
+ "web_hello": "OK: open · Back: go back · Menu: pointer"
 }
