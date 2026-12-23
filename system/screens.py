@@ -438,6 +438,7 @@ def settings(core, parts, query):
                 control(core, "muted", t("mute"), "mute"),
                 choice(core, "audioOutput", t("audio_output"), sinks,
                        "sound"),
+                item(t("sound_test"), act("sound_test"), icon="play"),
                 control(core, "eqPreset", t("equalizer"), "music", word),
                 control(core, "audioDelayMs", t("audio_delay"), "clock",
                         lambda v: f"{v} ms"),

@@ -434,31 +434,43 @@ function confirmBox(text) {
 /* On-screen keyboard, shared by dialogs and the search page. `api` has
    get/set (the text), done, and leave(direction). */
 function keyboard(api, digits, secret) {
-  let shift = false, symbols = false, at = [digits ? 0 : 1, 0], rows = [];
-  const node = el("div", "kb"), lang = boot.settings.language;
+  let shift = false, page = "abc", at = digits ? [0, 1] : [2, 4], rows = [];  // the middle: close to all
+  const node = el("div", "kb"), lang = boot.settings.language, address = /^(https?:|\d+\.)/.test(api.get()) && !api.inline;
+  const cap = (key) => shift && key.length === 1 ? key.toLocaleUpperCase() : key;
   const press = (key) => {
     if (key === "⇧") shift = shift ? shift !== "lock" && "lock" : true;  // twice: locked
-    else if (key === "123" || key === "abc") { symbols = !symbols; at = [at[0], at[1]]; }
+    else if (key === "123" || key === "abc" || key === "éà") page = key;
     else if (key === "⌫") api.set([...api.get()].slice(0, -1).join(""));
     else if (key === "␣") api.set(api.get() + " ");
     else if (key === "✓") return api.done();
-    else if (key) { api.set(api.get() + (shift ? key.toLocaleUpperCase() : key)); if (shift && shift !== "lock") { shift = false; } else return; }
+    else if (key) { api.set(api.get() + cap(key)); if (shift && shift !== "lock") { shift = false; } else return; }
     draw();
   };
   const special = { "⇧": "shift", "⌫": "backspace", "␣": "space", "✓": "check" };
+  const width = (k) => digits ? 1 : { "⇧": 1.5, "⌫": 1.5, "␣": 4, "✓": 2.2 }[k] || 1;
+  const middles = (row) => { const all = row.reduce((sum, k) => sum + width(k), 0); let left = 0; return row.map((k) => { left += width(k); return (left - width(k) / 2) / all; }); };
+  const under = (row, x, other) => { const here = middles(row)[x], far = middles(other).map((m) => Math.abs(m - here)); return far.indexOf(Math.min(...far)); };
+  const layout = () => {
+    if (digits) return [..."123456789"].reduce((all, k, n) => { (all[Math.floor(n / 3)] ||= []).push(k); return all; }, []).concat([["⌫", "0", "✓"]]);
+    const letters = keyboards.layouts[lang] || keyboards.layouts.en, latin = /[a-z]/.test(letters[0]);
+    const accents = latin ? [...letters.slice(3).join("")] : [], wide = Math.min(10, Math.max(5, Math.ceil(accents.length / 3)));
+    const middle = page === "123" ? keyboards.symbols.slice(1)
+      : page === "éà" ? accents.flatMap((_, n) => n % wide ? [] : [accents.slice(n, n + wide)])
+      : latin ? letters.slice(0, 3) : ["qwertyuiop", "asdfghjkl", "zxcvbnm", ...(secret ? [] : letters)];
+    const all = ["1234567890", ...middle].map((r) => [...r]);
+    all.push(["⇧", ...all.pop(), "⌫"]);
+    if (address) all.push([".com", ".fr", "/", ":", "-", "http://"]);
+    all.push([...(page !== "abc" ? ["abc"] : accents.length && !secret ? ["123", "éà"] : ["123"]), "@", "␣", ".", ...(api.inline ? [] : ["✓"])]);
+    return all;
+  };
   const draw = () => {
-    const letters = keyboards.layouts[lang] || keyboards.layouts.en;
-    rows = digits ? ["123", "456", "789"].map((r) => [...r]).concat([["⌫", "0", "✓"]])
-      : [[..."1234567890"], ...(symbols ? keyboards.symbols.slice(1) : letters).map((r) => [...r])];
-    if (!digits) rows.push(["⇧", symbols ? "abc" : "123", ...(symbols ? [] : ["@", "."]), "␣", "⌫", ...(api.inline ? [] : ["✓"])]);
-    const latin = !digits && !symbols && !/[a-z]/.test(letters.join(""));
-    if (latin) rows.splice(1, 0, [..."abcdefghijklm"], [..."nopqrstuvwxyz"]);
-    if (secret && !digits) rows = rows.filter((r) => r[0] < "\x7f" || special[r[0]]);
+    rows = layout();
     at = [Math.min(at[0], rows.length - 1), at[1]];
     at[1] = Math.min(at[1], rows[at[0]].length - 1);
     node.replaceChildren(...rows.map((r, y) => el("div", "", ...r.map((k, x) => {
-      const key = el("span", "key" + (k === "␣" || k === "✓" ? " w2" : "") + (k === "⇧" && shift ? " on" + (shift === "lock" ? " lock" : "") : ""),
-        special[k] ? icon(special[k]) : shift ? k.toLocaleUpperCase() : k);
+      const key = el("span", "key" + (k === "⇧" && shift ? " on" + (shift === "lock" ? " lock" : "") : ""),
+        special[k] ? icon(special[k]) : cap(k));
+      key.style.flexGrow = width(k);
       key.classList.toggle("focus", api.active !== false && !tabFocus && y === at[0] && x === at[1]);
       key.onmouseenter = () => { if (mouse()) { at = [y, x]; api.active = true; paint(); } };
       key.onclick = () => press(k);
@@ -468,14 +480,16 @@ function keyboard(api, digits, secret) {
   const paint = () => [...node.children].forEach((r, y) => [...r.children].forEach((k, x) => k.classList.toggle("focus", api.active !== false && !tabFocus && y === at[0] && x === at[1])));
   draw();
   return { node, paint, press, key(name) {
-    const ratio = (at[1] + .5) / rows[at[0]].length;
+    const row = rows[at[0]];
+    if (name === "play" && !api.inline) return api.done();
     if (name === "ok") return press(rows[at[0]][at[1]]);
-    if (name === "left") { if (at[1] > 0) at[1]--; else api.leave?.("left"); }
-    if (name === "right") { if (at[1] < rows[at[0]].length - 1) at[1]++; else api.leave?.("right"); }
+    if (name === "left") { if (at[1] > 0) at[1]--; else if (api.leave) api.leave("left"); else at[1] = row.length - 1; }
+    if (name === "right") { if (at[1] < rows[at[0]].length - 1) at[1]++; else if (api.leave) api.leave("right"); else at[1] = 0; }
     if (name === "up" || name === "down") {
-      const y = at[0] + (name === "up" ? -1 : 1);
-      if (y < 0 || y >= rows.length) return api.leave?.(name);
-      at = [y, Math.min(rows[y].length - 1, Math.floor(ratio * rows[y].length))];
+      let y = at[0] + (name === "up" ? -1 : 1);
+      if ((y < 0 || y >= rows.length) && api.leave) return api.leave(name);
+      y = (y + rows.length) % rows.length;
+      at = [y, under(row, at[1], rows[y])];
     }
     paint();
   } };
@@ -489,6 +503,11 @@ function typeBox(prompt) {
   const kb = keyboard(api, prompt.digits, prompt.secret);
   const box = el("div", "box " + (prompt.digits ? "pad" : "typing"), title, field, kb.node);
   draw();
+  call("/api/action", { action: "typing", args: { title: prompt.title, secret: Boolean(prompt.secret), digits: Boolean(prompt.digits) } }).then((out) => {
+    if (!out.phone || !box.isConnected) return;
+    const qr = el("img"); qr.src = out.qr; qr.alt = "";
+    box.classList.add("aside"); box.append(el("div", "phone", qr, el("b", "", t("type_phone")), el("span", "", out.phone)));
+  }).catch(() => {});
   const result = layer(box, (name, event) => {
     if (event?.key === "Enter" && typed) { typed = ""; return api.done(); }
     if (name === "back") return box.layer.close(null);
@@ -496,6 +515,8 @@ function typeBox(prompt) {
   });
   box.layer.text = (chars, whole) => { api.set(whole ? chars : text + chars); if (whole && !prompt.digits) return; typed = "x"; };
   box.layer.erase = () => api.set([...text].slice(0, -1).join(""));
+  box.layer.done = api.done;
+  result.then(() => call("/api/action", { action: "typing" }).catch(() => {}));
   return result;
 }
 
@@ -727,7 +748,7 @@ async function listen() {
       for (const e of events) {
         if (e.type === "toast") toast(e.text, e.icon);
         else if (e.type === "volume") volume(e);
-        else if (e.type === "text") { wake(); text(e.text, true); }
+        else if (e.type === "text") { wake(); text(e.text, true); if (e.enter) layers.at(-1)?.done?.(); }
         else if (e.type === "key") { if (!wake()) press({ volup: "", voldown: "" }[e.key] ?? e.key); }
         else if (e.type === "alarm") alarm(e.text);
         else if (e.type === "sleep") saver(true);

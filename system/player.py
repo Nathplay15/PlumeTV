@@ -5,7 +5,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from system import tube
 
 HERE = Path(__file__).resolve().parent
 RUNTIME = "/run/plumetv"
@@ -45,13 +48,22 @@ def valid_url(url, roots=()):
 
 
 def mpv_command(url, model, settings, title="", start=0, audio=False,
-                live=False, playlist_start=None, ytdl=None):
-    """ytdl: path of the YouTube helper, for a YouTube address."""
+                live=False, playlist_start=None, ytdl=None,
+                sound="", agent=""):
+    """ytdl: path of yt-dlp, when the list has pages of channels;
+    sound: address of a separate sound track."""
     cmd = ["mpv", f"--config-dir={HERE / 'mpv'}",
            f"--input-ipc-server={RUNTIME}/mpv.sock", "--ao=pipewire,alsa",
            f"--audio-delay={settings['audioDelayMs'] / 1000:.3f}"]
+    # Warnings only, in the journal: they are in the report of the box.
+    cmd += ["--msg-level=all=warn", "--term-status-msg=",
+            "--input-terminal=no"]
+    if sound:
+        cmd.append(f"--audio-file={sound}")
+    if agent:
+        cmd.append(f"--user-agent={agent}")
     if audio:
-        cmd += ["--no-video", "--no-terminal", "--force-window=no"]
+        cmd += ["--no-video", "--force-window=no"]
     else:
         light = model in ("zero", "zero2", "pi3")
         cmd += ["--fullscreen", f"--hwdec={HWDEC.get(model, 'auto-safe')}",
@@ -81,8 +93,7 @@ def mpv_command(url, model, settings, title="", start=0, audio=False,
     if ytdl:
         height = 720 if model in ("zero", "zero2", "pi3") else 1080
         cmd += ["--ytdl=yes", f"--script-opts=ytdl_hook-ytdl_path={ytdl}",
-                "--ytdl-format=bestvideo[height<=%d][vcodec^=avc]+bestaudio/"
-                "best[height<=%d]/best" % (height, height)]
+                f"--ytdl-format={tube.wanted(height)}"]
         if ytdl.startswith("/"):  # the current one; YouTube needs a JS engine
             cmd.append("--ytdl-raw-options=js-runtimes=quickjs")
     else:
@@ -135,6 +146,26 @@ class Jellyfin:
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         return list(found.values())
+
+    @staticmethod
+    def look(address, port=8096):
+        """Servers on the usual port of this home network."""
+        net, _, me = address.rpartition(".")
+        if not net:
+            return []
+
+        def ask(host):
+            try:
+                socket.create_connection((host, port), .5).close()
+                data = Http().json(f"http://{host}:{port}/System/Info/Public",
+                                   timeout=3)
+                return {"name": str(data["ServerName"]),
+                        "base": f"http://{host}:{port}"}
+            except (OSError, ValueError, KeyError, TypeError):
+                return None
+        with ThreadPoolExecutor(48) as pool:
+            return [s for s in pool.map(ask, (
+                f"{net}.{n}" for n in range(1, 255) if str(n) != me)) if s]
 
     def quick_start(self):
         """Quick Connect: a code to accept in a signed-in Jellyfin."""

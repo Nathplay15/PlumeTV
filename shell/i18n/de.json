@@ -300,5 +300,11 @@
  "choose_server": "Zu Hause gefundene Server",
  "no_server_found": "Kein Server in diesem Netz gefunden. Adresse eingeben.",
  "wifi_refused": "Das Passwort wurde abgelehnt. Bitte prüfen und erneut versuchen.",
- "wifi_missing": "Dieses Netz ist außer Reichweite. Box näher stellen und erneut suchen."
+ "wifi_missing": "Dieses Netz ist außer Reichweite. Box näher stellen und erneut suchen.",
+ "type_phone": "Mit dem Handy schreiben",
+ "type_here": "Text für den TV",
+ "free_channels": "Kostenlose Sender",
+ "free_channels_help": "Sofort ansehen, direkt vom Sender",
+ "sound_test": "Ton testen",
+ "channel_failed": "Dieser Sender ist nicht verfügbar"
 }

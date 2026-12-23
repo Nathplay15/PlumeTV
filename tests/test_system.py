@@ -19,7 +19,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import live, ota, player, server, state  # noqa: E402
+from system import device, live, ota, player, server, state, tube  # noqa: E402
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
 
@@ -324,6 +324,15 @@ class MediaServerTest(unittest.TestCase):
         self.assertNotIn("hero", core.screen(path))
         self.assertEqual(core.state.secrets["jellyfin"]["token"], "tok")
 
+    def test_jellyfin_in_a_container(self):
+        core = demo_core("pi3")
+        core.action("forget", {"key": "jellyfin"})
+        core.jelly_found = (0, [])
+        with mock.patch.object(player.Jellyfin, "discover", list), \
+                mock.patch.object(player.Jellyfin, "look", lambda _: [
+                    {"name": "Docker", "base": "http://192.168.1.9:8096"}]):
+            self.assertIn("Docker", json.dumps(core.screen("app/jellyfin")))
+
     def test_jellyfin_without_quick_connect(self):
         core = demo_core("pi5")
         core.action("forget", {"key": "jellyfin"})
@@ -332,7 +341,120 @@ class MediaServerTest(unittest.TestCase):
         self.assertIn("jellyfin_login", json.dumps(page))
 
 
+FAKE_LIB = """
+import re
+class utils:
+    class YoutubeDLError(Exception): pass
+class YoutubeDL:
+    def __init__(self, options): self.o = options
+    def extract_info(self, what, download):
+        if what.startswith("ytsearch"):
+            return {"entries": [{"id": "a" * 11, "title": what}]}
+        quick = "extractor_args" in self.o
+        if "bad" in what or (quick and "hard" in what):
+            raise utils.YoutubeDLError("Private video")
+        return {"requested_formats": [
+            {"url": "v" + str(quick), "acodec": "none"}, {"url": "a"}]}
+"""
+
+
+class TubeTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        lib = Path(tmp.name) / "yt-1/yt_dlp"
+        (lib / "extractor/youtube").mkdir(parents=True)
+        (lib / "__init__.py").write_text(FAKE_LIB)
+        (lib / "extractor/__init__.py").touch()
+        (lib / "extractor/youtube/__init__.py").write_text(
+            "class YoutubeIE:\n    _DEFAULT_JSLESS_CLIENTS = ('x',)\n")
+        self.tube = tube.Tube(tmp.name, 720, user=None)
+        self.addCleanup(self.tube.close)
+
+    def test_one_helper_for_every_video(self):
+        t, page = self.tube, "https://www.youtube.com/watch?v="
+        self.assertIn("jazz", t.ask("search", "jazz")[0]["title"])
+        first = t.proc.pid
+        self.assertEqual(t.ask("resolve", page + "easy")["url"], "vTrue")
+        self.assertEqual(t.ask("resolve", page + "hard")["url"], "vFalse")
+        with self.assertRaisesRegex(OSError, "Private"):
+            t.ask("resolve", page + "bad")
+        self.assertEqual(t.ask("resolve", page + "easy")["audio"], "a")
+        self.assertEqual(t.proc.pid, first)
+        t.doubt()  # the quick way gave a video that does not play
+        self.assertEqual(t.ask("resolve", page + "easy")["url"], "vFalse")
+
+    def test_comes_back_and_goes_away(self):
+        t = self.tube
+        t.ask("ready")
+        t.proc.kill()
+        t.proc.wait()
+        self.assertTrue(t.ask("ready"))
+        t.tidy()
+        self.assertTrue(t.proc)
+        t.used -= 10_000
+        t.tidy()
+        self.assertIsNone(t.proc)
+
+    def test_small_models_get_30_pictures(self):
+        self.assertIn("fps<=?30", tube.wanted(720))
+        self.assertNotIn("fps", tube.wanted(1080))
+        self.assertTrue(tube.is_page("https://www.france.tv/x/direct.html"))
+        self.assertFalse(tube.is_page("https://x.test/youtube.com/a.m3u8"))
+
+
+class SoundTest(unittest.TestCase):
+    JACK = {"id": 1, "name": "alsa_output.platform-3f00b840.mailbox.stereo",
+            "label": "Built-in Audio Stereo", "card": "bcm2835 Headphones"}
+    HDMI = [{"id": 2 + n, "card": f"vc4-hdmi-{n}", "label": "Built-in Audio",
+             "name": f"alsa_output.platform-fef0{n}700.hdmi.hdmi-stereo"}
+            for n in (0, 1)]
+
+    def test_the_tv_speaks_not_the_headphone_socket(self):
+        both = [self.JACK, *self.HDMI]
+        self.assertEqual(device.tv_sink([self.JACK, self.HDMI[0]])["id"], 2)
+        self.assertEqual(device.tv_sink(both, ["2"])["id"], 3)
+        self.assertEqual(device.tv_sink(both, ["1"])["id"], 2)
+        self.assertEqual(device.tv_sink(both, [])["id"], 2)
+        self.assertIsNone(device.tv_sink([self.JACK]))
+
+
 class LiveTest(unittest.TestCase):
+    def test_free_channels_without_typing(self):
+        path = HERE.parent / "catalog/channels.json"
+        every = json.loads(path.read_text("utf-8"))
+        for part in every.values():
+            for c in (c for found in part.values() for c in found):
+                self.assertRegex(c["url"], r"^https://[a-z][\w.-]+\.[a-z]+/")
+        found = live.free_channels(path, "FR", "fr", "Free")
+        names = [c["name"] for c in found]
+        self.assertEqual(names[0], "France 2")
+        self.assertEqual(len(names), len(set(names)))
+        # Another country still gets the channels of its language.
+        self.assertTrue(live.free_channels(path, "SN", "fr", "Free"))
+        core = demo_core("pi3")
+        core.state.settings["country"] = "FR"
+        core.state.data["playlists"] = []
+        core.load_channels(False)
+        self.assertIn("France 2", json.dumps(core.screen("live")))
+        core.action("free_tv", {})
+        self.assertEqual(core.channels, [])
+
+    def test_a_channel_page_is_opened_first(self):
+        core = demo_core("pi3")
+        core.channels = [{"id": "a", "name": "A", "url": "https://x/a.m3u8"},
+                         {"id": "b", "name": "B",
+                          "url": "https://www.france.tv/france-2/direct.html"}]
+        core.tube.ask = lambda do, url: {"url": "https://x/b.m3u8",
+                                         "audio": ""}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(player, "RUNTIME", tmp), \
+                mock.patch.object(core, "launch", return_value={}) as run:
+            core.do_channel("b")
+            text = Path(tmp, "live.m3u").read_text()
+        self.assertIn("https://x/b.m3u8", text)
+        self.assertIn("--ytdl=yes", run.call_args[0][0])
+
     def test_playlist_with_commas_and_junk(self):
         found, _ = live.parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="a" '
                                'group-title="Info, sport",Chaîne, Une\n'
@@ -602,6 +724,18 @@ class ServerTest(unittest.TestCase):
         resp, _ = self.ask(1, "/api/key", {"key": "up"}, Cookie=cookie)
         self.assertEqual(resp.status, 200)
         self.assertEqual(self.core.events[-1]["key"], "up")
+        # A text field on the TV opens the keyboard of the phone.
+        self.assertEqual(self.ask(1, "/api/typing")[0].status, 401)
+        self.assertEqual(self.ask(1, "/api/typing", Cookie=cookie)[1], b"{}")
+        out = self.core.action("typing", {"title": "Serveur"})
+        self.assertIn(":8090", out["phone"])
+        self.assertIn(b"Serveur", self.ask(1, "/api/typing",
+                                           Cookie=cookie)[1])
+        self.ask(1, "/api/text", {"text": "nas", "enter": True},
+                 Cookie=cookie)
+        self.assertTrue(self.core.events[-1]["enter"])
+        self.core.action("typing", {})
+        self.assertEqual(self.ask(1, "/api/typing", Cookie=cookie)[1], b"{}")
         resp, _ = self.ask(1, "/api/key", {"key": "reboot"}, Cookie=cookie)
         self.assertEqual(resp.status, 400)
 

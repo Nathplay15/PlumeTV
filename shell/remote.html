@@ -21,6 +21,7 @@ svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width:
 .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(100%, 380px); }
 form { display: flex; gap: 10px; width: min(100%, 380px); }
 input { flex: 1; min-width: 0; height: 58px; border-radius: 18px; border: 0; padding: 0 18px; font: inherit; background: #1b1f33; color: inherit; }
+#ask { flex-direction: column; background: #262c4a; border-radius: 24px; padding: 18px; } #ask div { display: flex; gap: 10px; }
 form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
 #pair input { text-align: center; font-size: 26px; letter-spacing: .3em; }
 #msg { min-height: 1.4em; color: #ffab7d; margin: 0; text-align: center; }
@@ -30,6 +31,7 @@ form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
 <h1>PlumeTV</h1>
 <p id="msg" role="status"></p>
 <form id="pair" hidden><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></button></form>
+<form id="ask" hidden><label for="answer" id="asked"></label><div><input id="answer" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false"><button><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></button></div></form>
 <div id="remote" hidden style="display:contents">
 <div class="g">
 <button data-k="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-7l-7 7 7 7"/></svg></button>
@@ -75,6 +77,25 @@ document.querySelectorAll("[data-k]").forEach((b) => {
   b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
   b.onkeydown = (e) => e.key === "Enter" && key(b.dataset.k);
 });
+let asked = 0;
+async function watch() {
+  if (document.hidden || $("remote").hidden) return;
+  const answer = await fetch("/api/typing").catch(() => null);
+  if (!answer?.ok) return;
+  const want = await answer.json();
+  if ((want.id || 0) === asked) return;
+  asked = want.id || 0;
+  $("ask").hidden = !asked; $("type").hidden = Boolean(asked);
+  if (!asked) return;
+  $("asked").textContent = want.app ? T.type_here : want.title;
+  const field = $("answer");
+  field.value = ""; field.type = want.secret ? "password" : "text"; field.inputMode = want.digits ? "numeric" : "text";
+  field.focus(); $("ask").scrollIntoView({ block: "center" });
+}
+setInterval(watch, 1200);
+$("ask").onsubmit = async (e) => { e.preventDefault();
+  const answer = await send("/api/text", { text: $("answer").value, enter: true }).catch(() => null);
+  if (answer?.ok) { $("ask").hidden = true; $("type").hidden = false; $("answer").blur(); } };
 $("pair").onsubmit = (e) => { e.preventDefault(); pair($("code").value.trim()); };
 $("type").onsubmit = async (e) => { e.preventDefault(); if (!$("text").value) return;
   const answer = await send("/api/text", { text: $("text").value }); if (answer.ok) $("text").value = ""; else if (answer.status === 401) paired(false); };

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.2
+
+- Sound goes to the TV by default. The sound system could choose the
+  headphone socket of the Pi 3 and 4, and the TV stayed silent. New
+  "Test the sound" button in the sound settings.
+- Live TV is ready to use: free channels from the broadcasters' own
+  streams, chosen from the country and the language. They can be switched
+  off in IPTV.
+- Type with a phone: each on-screen keyboard shows a QR code; the page
+  opens on the same question, and the answer goes straight to the TV.
+- The on-screen keyboard is laid out like the one of a phone: accents and
+  signs have their own page, addresses get .com, / and : keys, the cursor
+  starts in the middle and goes around the edges.
+- Jellyfin servers that run in a container are found on the home network,
+  without typing their address.
+- YouTube: its tool stays in memory instead of starting again for each
+  search and each video, uses the quicker way first, and prefers 30
+  pictures a second on Zero, Zero 2 and Pi 3.
+- The player changes its video path by itself when a small model loses
+  pictures, and writes what it plays in the report of the box.
+
 ## 0.3.1
 
 First corrections from a real Pi 3.

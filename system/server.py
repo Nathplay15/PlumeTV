@@ -286,13 +286,17 @@ class RemoteHandler(Handler):
     def get(self, path, query):
         if not self.usable():
             return self.reply(403, {"error": "off"})
+        if path == "/api/typing":
+            if not self.paired():
+                return self.reply(401, {"error": "pair first"})
+            return self.reply(200, self.core.wanted_text() or {})
         if path != "/":
             return self.reply(404, {"error": "not found"})
         t = self.core.state.t
         page = (self.core.state.root / "shell/remote.html").read_text("utf-8")
         words = {k: t(k) for k in ("phone_remote", "code", "send_text",
                                    "next", "wrong_pin", "search",
-                                   "enter_code")}
+                                   "enter_code", "type_here")}
         return self.reply(200, page.replace("/*STRINGS*/{}", json.dumps(
             words).replace("<", "\\u003c")), "text/html; charset=utf-8",
             Referrer_Policy="no-referrer", Content_Security_Policy=(
@@ -321,8 +325,10 @@ class RemoteHandler(Handler):
             text = data["text"][:500]
             if core.running and core.inputs:
                 core.inputs.type_text(text)
+                if data.get("enter") is True:
+                    core.inputs.press_combo("enter")
             else:
-                core.emit("text", text=text)
+                core.emit("text", text=text, enter=data.get("enter") is True)
             return self.reply(200, {"ok": True})
         return self.reply(400, {"error": "bad request"})
 

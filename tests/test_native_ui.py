@@ -242,6 +242,37 @@ class NativeTest(unittest.TestCase):
         # A power cut continues from here.
         self.until(lambda: self.core.boot()["start"] == "welcome/apps")
 
+    def test_keyboard_made_for_a_remote(self):
+        self.start()
+        box = self.box({"title": "Test", "initial": "192.168.1."}, print)
+        kb = box.kb
+        self.assertEqual(kb.rows[kb.at[0]][kb.at[1]], "g")
+        self.assertIn(".com", kb.rows[-2])
+        kb.at = [0, 0]
+        kb.key("left")  # around the edges
+        self.assertEqual(kb.at, [0, 9])
+        kb.key("up")
+        self.assertEqual(kb.rows[-1][kb.at[1]], "✓")
+        kb.push("éà")
+        self.assertTrue(any("ç" in row for row in kb.rows))
+        kb.push("abc")
+        kb.push("⇧")
+        kb.push(".com")
+        self.assertEqual(box.text, "192.168.1..com")
+        for page in ("123", "éà", "abc"):  # no key out of reach
+            kb.push(page)
+            seen, todo = set(), [tuple(kb.at)]
+            while todo:
+                at = todo.pop()
+                if at in seen:
+                    continue
+                seen.add(at)
+                for way in ("left", "right", "up", "down"):
+                    kb.at = list(at)
+                    kb.key(way)
+                    todo.append(tuple(kb.at))
+            self.assertEqual(len(seen), sum(len(r) for r in kb.rows))
+
     def test_dialog_shows_each_change(self):
         self.start()
         self.ui.layers.append(self.box({"title": "Test"}, print))

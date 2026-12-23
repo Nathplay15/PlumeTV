@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from system import content, device, live, ota, player, screens  # noqa: E402
 from system.actions import Actions  # noqa: E402
+from system.tube import Tube, is_page  # noqa: E402
 from system.state import MODELS, State  # noqa: E402
 from system.store import Store  # noqa: E402
 
@@ -71,6 +72,10 @@ class Core(Actions):
         self.wifi_cache, self.bt_cache, self.modes_cache = [], [], []
         self._weather = (0, None)
         self._cache = {}
+        self.typing = None     # what the TV asks to type, for the phone
+        self.tube = Tube(self.state.dir / "bin",
+                         720 if self.state.light else 1080,
+                         idle=90 if self.state.model == "zero" else 900)
         self._drives = (0, [])
         self.events = collections.deque(maxlen=80)
         self.event_id = 0
@@ -79,6 +84,8 @@ class Core(Actions):
 
     # -- events to the interface ------------------------------------
     def emit(self, kind, **data):
+        if kind == "home":
+            self.typing = None
         with self.wake:
             self.event_id += 1
             self.events.append({"id": self.event_id, "type": kind, **data})
@@ -161,10 +168,7 @@ class Core(Actions):
 
     def youtube_search(self, text):
         def search():
-            ok, out = device.run(
-                [self.youtube_tool(), "--flat-playlist", "-J",
-                 "--no-warnings", f"ytsearch24:{text}"], 60)
-            entries = json.loads(out).get("entries", []) if ok else []
+            entries = self.tube.ask("search", text)
             for e in entries:
                 secs = int(e.get("duration") or 0)
                 e["length"] = f"{secs // 60}:{secs % 60:02d}" if secs else ""
@@ -207,14 +211,33 @@ class Core(Actions):
         seconds = max(0, int(seconds))
         return f"{seconds // 60}:{seconds % 60:02d}"
 
+    def wanted_text(self):
+        """The text field open on the TV, for the phone page."""
+        if self.running:
+            return {"title": self.running.get("title") or "PlumeTV",
+                    "secret": False, "digits": False,
+                    "id": self.running["token"], "app": True} \
+                if self.overlay == "keyboard" else None
+        if self.typing and time.time() - self.typing["id"] > 600:
+            self.typing = None
+        return self.typing
+
     def remote_url(self):
         host = device.HOTSPOT_IP if self.hotspot else device.lan_address()
         return f"http://{host}:8090/?c={self.pair_code}" if host else ""
 
+    @staticmethod
+    def lan_prefix():
+        """Start of an address of this home: less to type."""
+        return (device.lan_address().rpartition(".")[0]
+                or "192.168.1") + "."
+
     def jellyfin_servers(self):
         when, found = self.jelly_found
         if time.time() - when > 20:
-            found = player.Jellyfin.discover()
+            # A server in a container does not hear the call: look for it.
+            found = player.Jellyfin.discover() or player.Jellyfin.look(
+                device.lan_address())
             self.jelly_found = (time.time(), found)
         return found
 
@@ -367,6 +390,8 @@ class Core(Actions):
                     entry, event.get("position") or 0,
                     event.get("duration") or 0)
             quick = time.time() - info["since"] < 12
+            if event.get("code") and quick and entry.get("yt"):
+                self.tube.doubt()  # another way at the next try
             if event.get("code") and quick and not event.get("stopped"):
                 self.toast(self.state.t("playback_failed" if info["kind"] in (
                     "player", "audio") else "cannot_start"), "warning")
@@ -400,6 +425,11 @@ class Core(Actions):
             channels += [c for c in found if player.valid_url(c["url"])]
             if url:
                 guides.append(url)
+        if self.state.data.get("freeTv", True):
+            channels += live.free_channels(
+                self.state.root / "catalog/channels.json",
+                self.state.settings["country"],
+                self.state.settings["language"], self.state.t("free_channels"))
         seen = set()
         for c in channels:  # stable unique ids for favourites
             while c["id"] in seen:
@@ -447,12 +477,14 @@ class Core(Actions):
         device.cec_setup()
         if s["cecWake"]:
             device.cec_wake()
+        ready = False
         for _ in range(30):  # wait for the TV session's PipeWire
-            if device.audio_sinks():
+            if device.set_sink(s["audioOutput"]):
                 break
+            if not ready and device.audio_sinks():
+                ready = True  # some sound already, HDMI may come later
+                device.set_volume(s["volume"], s["muted"])
             time.sleep(2)
-        if s["audioOutput"] != "auto":
-            device.set_sink(s["audioOutput"])
         device.set_volume(s["volume"], s["muted"])
         if s["resolution"] != "auto" and not self.state.light:
             device.set_resolution(s["resolution"])
@@ -460,6 +492,7 @@ class Core(Actions):
     def tick(self):
         """Once a second: timers, recordings, sleep, guest expiry."""
         now, t = time.time(), self.state.t
+        self.tube.tidy()
         if not self.last_beat:  # count from the first image on screen
             self.contact_at = now + 25
         if not self.state.onboarded and now > self.contact_at and \
@@ -577,10 +610,14 @@ class Core(Actions):
         self.spawn("settings", self.apply_settings)
         self.spawn("channels", self.load_channels)
         last_channels = last_update = time.time()
+        tool = False
         while True:
             time.sleep(1)
             try:
                 self.tick()
+                if not tool and time.time() - last_update > 45:
+                    tool = True
+                    self.spawn("tool", self.first_youtube_tool)
                 if time.time() - last_channels > 6 * 3600:
                     last_channels = time.time()
                     self.spawn("channels", self.load_channels)
@@ -593,6 +630,18 @@ class Core(Actions):
                         self.spawn("update", self.check_update, False)
             except Exception as exc:
                 print(f"tick: {exc!r}", file=sys.stderr)
+
+    def needs_youtube_tool(self):
+        return self.is_installed("youtube-lite") or any(
+            is_page(c["url"]) for c in self.channels)
+
+    def first_youtube_tool(self):
+        """Right after the first start: the one of the image is old."""
+        if self.needs_youtube_tool() and not self.tube.ready():
+            try:
+                self.update_youtube_tool()
+            except (OSError, ValueError) as exc:
+                print(f"yt-dlp: {exc}", file=sys.stderr)
 
     def boot_model(self):
         return MODELS[self.state.model]

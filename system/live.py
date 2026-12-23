@@ -2,6 +2,7 @@
 guide fits a Pi Zero), catch-up URLs and scheduled recordings."""
 import contextlib
 import gzip
+import json
 import re
 import sqlite3
 import time
@@ -43,6 +44,20 @@ def parse_m3u(text):
                              "id": info["tvg"] or info["name"]})
             info = None
     return channels, guide.split(",")[0].strip()
+
+
+def free_channels(path, country, language, group):
+    """Channels that their broadcaster streams freely: no list to find,
+    no address to type."""
+    data = json.loads(path.read_text("utf-8"))
+    out = {}
+    for c in data["countries"].get(country, []) + \
+            data["languages"].get(language, []):
+        out.setdefault(c["name"], {
+            "name": c["name"], "url": c["url"], "logo": c.get("logo", ""),
+            "id": f"free:{c['name']}", "group": group, "tvg": "",
+            "catchup": "", "days": "", "source": ""})
+    return list(out.values())
 
 
 def parse_time(text):

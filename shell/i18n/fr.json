@@ -300,5 +300,11 @@
  "choose_server": "Serveurs trouvés chez vous",
  "no_server_found": "Aucun serveur trouvé sur ce réseau. Indiquez son adresse.",
  "wifi_refused": "Ce mot de passe a été refusé. Vérifiez-le et réessayez.",
- "wifi_missing": "Ce réseau est hors de portée. Rapprochez la box et relancez la recherche."
+ "wifi_missing": "Ce réseau est hors de portée. Rapprochez la box et relancez la recherche.",
+ "type_phone": "Écrivez avec votre téléphone",
+ "type_here": "Texte pour la TV",
+ "free_channels": "Chaînes gratuites",
+ "free_channels_help": "Prêtes à regarder, flux des chaînes",
+ "sound_test": "Tester le son",
+ "channel_failed": "Cette chaîne n'est pas disponible"
 }

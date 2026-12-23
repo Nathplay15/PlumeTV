@@ -300,5 +300,11 @@
  "choose_server": "Servidores encontrados en casa",
  "no_server_found": "No se encontró ningún servidor en esta red. Escribe su dirección.",
  "wifi_refused": "La contraseña fue rechazada. Compruébela e inténtelo de nuevo.",
- "wifi_missing": "Esta red está fuera de alcance. Acerque el aparato y busque de nuevo."
+ "wifi_missing": "Esta red está fuera de alcance. Acerque el aparato y busque de nuevo.",
+ "type_phone": "Escribe con tu teléfono",
+ "type_here": "Texto para la TV",
+ "free_channels": "Canales gratuitos",
+ "free_channels_help": "Listos para ver, de las cadenas",
+ "sound_test": "Probar el sonido",
+ "channel_failed": "Este canal no está disponible"
 }

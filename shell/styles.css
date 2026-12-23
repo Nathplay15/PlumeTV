@@ -184,8 +184,8 @@ body.wizard #tabs, body.wizard #status .who { visibility: hidden; }
 @keyframes blink { 50% { opacity: 0; } }
 .kb { display: flex; flex-direction: column; gap: .5rem; }
 .kb div { display: flex; gap: .5rem; }
-.key { flex: 1; height: 4rem; display: grid; place-items: center; border-radius: .9rem; background: #ffffff12; font-size: 1.6rem; min-width: 0; }
-.key.w2 { flex: 2.4; } .key.on { background: #ffffff38; } .key.lock { background: #ffffff90; }
+.key { flex: 1 1 0; height: 4rem; display: grid; place-items: center; border-radius: .9rem; background: #ffffff12; font-size: 1.6rem; min-width: 0; }
+.key.on { background: #ffffff38; } .key.lock { background: #ffffff90; }
 .key.focus { background: #fff; color: #0a0c16; }
 
 /* ---- layers ---- */
@@ -195,6 +195,9 @@ body.wizard #tabs, body.wizard #status .who { visibility: hidden; }
 .box h2 { font-size: 2.2rem; font-weight: 600; margin-bottom: 1.6rem; }
 .box.typing { width: 72rem; } .box.typing .key { height: 4.6rem; }
 .box.pad { min-width: 0; width: 34rem; } .box.pad .key { height: 5.4rem; font-size: 2.1rem; }
+.box.aside { position: relative; transform: translateX(-12rem); }
+.phone { position: absolute; left: calc(100% + 1.6rem); top: 0; width: 22rem; padding: 2rem; border-radius: 2rem; background: #171a2b; display: grid; gap: .8rem; justify-items: center; text-align: center; font-size: 1.4rem; }
+.phone img { width: 18rem; border-radius: 1rem; } .phone span { color: var(--dim); overflow-wrap: anywhere; }
 .box .opts { display: flex; flex-direction: column; gap: .5rem; max-height: 56rem; overflow: hidden; }
 .side { justify-self: end; height: 100%; border-radius: 2.4rem 0 0 2.4rem; width: 42rem; min-width: 0; padding: 6rem 3rem; }
 [dir=rtl] .side { border-radius: 0 2.4rem 2.4rem 0; }

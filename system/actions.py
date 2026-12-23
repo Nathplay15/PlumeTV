@@ -11,10 +11,17 @@ import signal
 import subprocess
 import time
 import urllib.parse
+import zipfile
+from compileall import compile_dir, compile_file
 from pathlib import Path
 
-from . import content, device, live, player, screens
+from . import content, device, live, player, screens, tube
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
+
+
+def compile_code(path):
+    (compile_dir if path.is_dir() else compile_file)(
+        str(path), quiet=2, **({"workers": 1} if path.is_dir() else {}))
 
 
 class Actions:
@@ -48,16 +55,17 @@ class Actions:
         s = self.state.settings
         if key in ("volume", "muted"):
             device.set_volume(s["volume"], s["muted"])
-        elif key == "audioOutput" and value != "auto":
+        elif key == "audioOutput":
             device.set_sink(value)
+        elif key == "country":
+            self.spawn("wifi-country", device.wifi_country, value)
+            self.spawn("channels", self.load_channels)
         elif key == "resolution":
             if not self.state.light:
                 device.set_resolution(value)
             self.emit("display")
         elif key == "timezone":
             device.set_timezone(value)
-        elif key == "country":
-            self.spawn("wifi-country", device.wifi_country, value)
         elif key == "dns":
             self.spawn("dns", device.set_dns, value)
         elif key == "sleepTimerMin":
@@ -227,7 +235,8 @@ class Actions:
 
     # -- playback -----------------------------------------------------------
     def do_play(self, url, title="", app="", key="", image="", start=0,
-                audio=False, live=False, yt=False, playlist_start=None):
+                audio=False, live=False, yt=False, playlist_start=None,
+                pages=False):
         if not player.valid_url(url, [*self.media_roots(), player.RUNTIME]):
             raise ValueError("url not allowed")
         if yt and not re.fullmatch(
@@ -236,11 +245,20 @@ class Actions:
         for old in self.state.profile["continue"]:
             if key and old["key"] == key and not start and not live:
                 start = old["position"]
+        found = {}
+        if yt:
+            try:
+                found = self.tube.ask("resolve", url)
+            except OSError as exc:
+                print(f"youtube: {exc}", flush=True)
+                return {"error": True, "toast": self.state.t(
+                    "playback_failed") + f" ({str(exc)[-90:]})"}
         cmd = player.mpv_command(
-            url, self.state.model, self.state.settings, title=title,
-            start=start, audio=audio, live=live,
-            playlist_start=playlist_start,
-            ytdl=self.youtube_tool() if yt else None)
+            found.get("url", url), self.state.model, self.state.settings,
+            title=title, start=start, audio=audio, live=live,
+            playlist_start=playlist_start, sound=found.get("audio", ""),
+            agent=found.get("agent", ""),
+            ytdl=self.youtube_tool() if pages else None)
         entry = {"key": key, "title": title, "image": image or "",
                  "app": app, "live": live, "url": url, "audio": audio,
                  "yt": yt}
@@ -263,15 +281,25 @@ class Actions:
         index = next(i for i, c in enumerate(self.channels)
                      if c["id"] == id)
         plist = Path(player.RUNTIME) / "live.m3u"
-        lines = ["#EXTM3U"]
-        for c in self.channels:
-            name = c["name"].replace("\n", " ")
-            lines += [f"#EXTINF:-1,{name}", c["url"]]
+        lines, pages = ["#EXTM3U"], False
+        for n, c in enumerate(self.channels):
+            name, url = c["name"].replace("\n", " "), c["url"]
+            if tube.is_page(url):
+                pages = True
+                if n == index:  # much faster than from the player
+                    try:
+                        found = self.tube.ask("resolve", url)
+                        url = url if found["audio"] else found["url"]
+                    except OSError as exc:
+                        print(f"channel: {exc}", flush=True)
+                        return {"error": True, "toast": self.state.t(
+                            "channel_failed")}
+            lines += [f"#EXTINF:-1,{name}", url]
         plist.write_text("\n".join(lines) + "\n", encoding="utf-8")
         plist.chmod(0o644)
         self.state.push_recent("iptv")
         return self.do_play(str(plist), app="iptv", live=True,
-                            playlist_start=index)
+                            playlist_start=index, pages=pages)
 
     def do_stop(self):
         self.stop_running()
@@ -687,7 +715,7 @@ class Actions:
                                     version=found["version"]), "update")
         elif manual:
             self.toast(self.state.t("up_to_date"), "check")
-        if self.is_installed("youtube-lite"):
+        if self.needs_youtube_tool():
             self.update_youtube_tool()
 
     def update_youtube_tool(self):
@@ -700,7 +728,7 @@ class Actions:
         folder.mkdir(parents=True, exist_ok=True)
         dest = folder / "yt-dlp"
         if dest.exists() and self.ota.sha256(dest) == want:
-            return
+            return self.unpack_youtube_tool(dest, want)
         tmp = folder / "yt-dlp.new"
         self.ota._download(base + "yt-dlp", tmp)
         if self.ota.sha256(tmp) != want:
@@ -708,6 +736,58 @@ class Actions:
             raise ValueError("yt-dlp checksum mismatch")
         tmp.chmod(0o755)
         os.replace(tmp, dest)
+        self.unpack_youtube_tool(dest, want)
+
+    @staticmethod
+    def unpack_youtube_tool(archive, digest):
+        """Compiled once here instead of at each start."""
+        ready = archive.parent / f"yt-{digest[:16]}"
+        if ready.exists():
+            return
+        tmp = archive.parent / "unpacking"
+        shutil.rmtree(tmp, ignore_errors=True)
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(tmp)
+        keep = ("youtube", "__init__.py", "common.py", "extractors.py",
+                "lazy_extractors.py", "commonmistakes.py", "generic.py",
+                "openload.py", "dailymotion.py", "francetv.py")
+        lib = tmp / "yt_dlp"
+        for part in lib.iterdir():
+            if part.name != "extractor":
+                compile_code(part)
+        for name in keep:
+            compile_code(lib / "extractor" / name)
+        old = list(archive.parent.glob("yt-*/"))
+        tmp.chmod(0o755)
+        os.replace(tmp, ready)
+        for folder in old:
+            shutil.rmtree(folder, ignore_errors=True)
+
+    def do_free_tv(self):
+        self.state.data["freeTv"] = not self.state.data.get("freeTv", True)
+        self.state.save()
+        self.load_channels(False)
+        return {"reload": True}
+
+    def do_typing(self, title="", secret=False, digits=False):
+        """The TV shows a text field: phones offer their keyboard."""
+        self.typing = {"title": str(title)[:120], "secret": bool(secret),
+                       "digits": bool(digits), "id": time.time()
+                       } if title else None
+        if title and self.state.settings["remoteServer"]:
+            url = self.remote_url()
+            return {"phone": url.split("?")[0],
+                    "qr": f"/qr.png?c={self.pair_code}"} if url else {}
+        return {}
+
+    def do_sound_test(self):
+        def work():
+            device.as_user(["mpv", "--no-config", "--no-video",
+                            "--no-terminal", "--ao=pipewire,alsa",
+                            "av://lavfi:sine=frequency=520:duration=1.5"],
+                           timeout=15)
+        self.spawn("sound-test", work)
+        return {"toast": "♪"}
 
     def do_ota_check(self):
         self.spawn("update", self.check_update)

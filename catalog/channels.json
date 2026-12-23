@@ -1,0 +1,326 @@
+{
+ "countries": {
+  "FR": [
+   {"name": "France 2", "url": "https://www.france.tv/france-2/direct.html"},
+   {"name": "France 3", "url": "https://www.france.tv/france-3/direct.html", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/France_3_2018.svg/960px-France_3_2018.svg.png"},
+   {"name": "France 4", "url": "https://www.france.tv/france-4/direct.html", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/France_4_2018.svg/960px-France_4_2018.svg.png"},
+   {"name": "France 5", "url": "https://www.france.tv/france-5/direct.html", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/France_5_2018.svg/960px-France_5_2018.svg.png"},
+   {"name": "Arte", "url": "https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8", "logo": "https://api-cdn.arte.tv/img/v2/image/j4EoSJjX26uySVWdmt3EmS/1920x1080"},
+   {"name": "BFM TV", "url": "https://live-cdn-stream-euw1.bfmtv.bct.nextradiotv.com/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Logo_BFM_TV_%282019%29.png/60px-Logo_BFM_TV_%282019%29.png"},
+   {"name": "franceinfo", "url": "https://www.youtube.com/c/franceinfo/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Franceinfo.svg/500px-Franceinfo.svg.png"},
+   {"name": "CNews", "url": "https://www.dailymotion.com/video/x3b68jn", "logo": "https://i.imgur.com/UMRGAHx.png"},
+   {"name": "France 24", "url": "https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_2300.m3u8", "logo": "https://i.imgur.com/61MSiq9.png"},
+   {"name": "L'Équipe", "url": "https://www.dailymotion.com/video/x2lefik", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/L%27%C3%89quipe_wordmark.svg/500px-L%27%C3%89quipe_wordmark.svg.png"},
+   {"name": "TV5Monde Info", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(info)/variant.m3u8", "logo": "https://i.imgur.com/NcysrWH.png"},
+   {"name": "Euronews", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"},
+   {"name": "TV5Monde", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(fbs)/variant.m3u8", "logo": "https://i.imgur.com/uPmwTo9.png"},
+   {"name": "BFM Business", "url": "https://live-cdn-stream-euw1.bfmb.bct.nextradiotv.com/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Logo_BFM_TV_%282019%29.png/60px-Logo_BFM_TV_%282019%29.png"},
+   {"name": "TV5Monde Style", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(style1)/variant.m3u8", "logo": "https://i.imgur.com/uPmwTo9.png"},
+   {"name": "Africanews", "url": "https://cdn-euronews.akamaized.net/live/eds/africanews-fr/25050/index.m3u8", "logo": "https://i.imgur.com/xocvePC.png"},
+   {"name": "France Inter", "url": "https://www.youtube.com/c/FranceInter/live", "logo": "https://i.imgur.com/d9Ncl8m.png"}
+  ],
+  "CH": [
+   {"name": "Arte", "url": "https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8", "logo": "https://api-cdn.arte.tv/img/v2/image/j4EoSJjX26uySVWdmt3EmS/1920x1080"},
+   {"name": "Arte Deutsch", "url": "https://artesimulcast.akamaized.net/hls/live/2030993/artelive_de/index.m3u8", "logo": "https://api-cdn.arte.tv/img/v2/image/j4EoSJjX26uySVWdmt3EmS/1920x1080"}
+  ],
+  "AL": [
+   {"name": "Euronews Albania", "url": "https://www.youtube.com/@EuronewsAlbania/live", "logo": "https://i.imgur.com/Skf6vdi.png"}
+  ],
+  "AR": [
+   {"name": "TN Todo Noticias", "url": "https://www.youtube.com/c/todonoticias/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/TN_todo_noticias_logo.svg/250px-TN_todo_noticias_logo.svg.png"},
+   {"name": "Encuentro", "url": "https://www.youtube.com/user/encuentro/live", "logo": "https://i.imgur.com/IyP2UIx.png"},
+   {"name": "Pakapaka", "url": "https://www.youtube.com/user/CanalPakapaka/live", "logo": "https://i.imgur.com/Q4zaCuM.png"},
+   {"name": "Televisión Pública", "url": "https://www.youtube.com/user/TVPublicaArgentina/live", "logo": "https://i.imgur.com/4hYYpiu.png"},
+   {"name": "Crónica TV", "url": "https://www.youtube.com/c/cronicatv/live", "logo": "https://i.imgur.com/k2Ku8Ib.png"},
+   {"name": "Argentina 12", "url": "https://www.youtube.com/c/IPNoticiasEnVivo/live", "logo": "https://i.imgur.com/atGKPhi.png"},
+   {"name": "El Destape", "url": "https://www.youtube.com/c/eldestapetv/live", "logo": "https://yt3.ggpht.com/a-/AAuE7mAuXDwiY8UPwtAHrGXTXkAxBjdRqws2MJIN2A=s900-mo-c-c0xffffffff-rj-k-no"},
+   {"name": "C5N", "url": "https://www.youtube.com/c/c5n/live", "logo": "https://i.imgur.com/E3pamA5.png"},
+   {"name": "LN+", "url": "https://www.youtube.com/c/LaNacionMas/live", "logo": "https://i.imgur.com/vJYzGt1.png"},
+   {"name": "Barricada TV", "url": "https://www.youtube.com/channel/UC6YundoLrEuBJaPp_oEPWaA/live", "logo": "https://www.barricadatv.org/?p=23082"},
+   {"name": "Urbana Tevé", "url": "https://www.youtube.com/channel/UCTnbbQUGmWEKeCq9wWoyN0g/live", "logo": "https://yt3.ggpht.com/ytc/AKedOLQLeFMWMeoumi-o24ohLPXSEdNL5-oJ9W5oP5KnnA=s900-c-k-c0x00ffffff-no-rj"},
+   {"name": "Comarca TV", "url": "https://www.youtube.com/c/ComarcaTV/live", "logo": "http://directostv.teleame.com/wp-content/uploads/2020/10/Comarca-TV-en-vivo-Online.png"},
+   {"name": "A24", "url": "https://www.youtube.com/c/A24com/live", "logo": "https://i.imgur.com/OdhF7ym.png"}
+  ],
+  "AT": [
+   {"name": "ORF III", "url": "https://orf3.mdn.ors.at/orf/orf3/qxa/manifest.m3u8", "logo": "https://i.imgur.com/6BuiUE7.png"},
+   {"name": "oe24", "url": "https://oe24.mdn.ors.at/live/eds/oe24tv_hd/hls_nodrm/oe24tv_hd-nodrm.m3u8", "logo": "https://i.imgur.com/8UTkcPn.png"},
+   {"name": "W24", "url": "https://ms01.w24.at/W24/smil:liveevent.smil/playlist.m3u8", "logo": "https://i.imgur.com/PGb4wYw.png"},
+   {"name": "R9", "url": "https://ms01.w24.at/R9/smil:liveeventR9.smil/playlist.m3u8", "logo": "https://i.imgur.com/2fxVYsL.jpg"}
+  ],
+  "AZ": [
+   {"name": "Muz TV", "url": "https://www.youtube.com/channel/UCgHYcHd2SuX0ees5q0OWicQ/live", "logo": "https://i.imgur.com/CjySP1V.png"},
+   {"name": "Real TV", "url": "https://www.youtube.com/channel/UCjpoTfA8TXO6QfAWiAB67eA/live", "logo": "https://i.imgur.com/e2KFL0R.png"},
+   {"name": "MTV Azerbaijan", "url": "https://www.youtube.com/@MTVAzerbaijan/live", "logo": "https://i.imgur.com/lSBMeBU.png"}
+  ],
+  "BE": [
+   {"name": "Arte Belgique", "url": "https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8", "logo": "https://i.imgur.com/w7HzPQh.png"},
+   {"name": "TV5 Monde", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(fbs)/variant.m3u8", "logo": "https://i.imgur.com/7WHwYK3.png"},
+   {"name": "LN24", "url": "https://live.cdn.ln24.be/out/v1/b191621c8b9a436cad37bb36a82d2e1c/index.m3u8", "logo": "https://i.imgur.com/hePpxnn.png"}
+  ],
+  "BR": [
+   {"name": "SBT", "url": "https://www.youtube.com/watch?v=ABVQXgr2LW4", "logo": "https://logodownload.org/wp-content/uploads/2013/12/sbt-logo.png"},
+   {"name": "RBC", "url": "https://www.youtube.com/watch?v=oUdd3CsxYaE", "logo": "https://portal.rbc1.com.br/public/portal/img/layout/logorbc.png"}
+  ],
+  "BG": [
+   {"name": "Euronews Bulgaria", "url": "https://www.youtube.com/channel/UCU1i6qBMjY9El6q5L2OK8hA/live", "logo": "https://i.imgur.com/RrQVoOg.png"}
+  ],
+  "CA": [
+   {"name": "CTV News", "url": "https://www.youtube.com/c/CTVNews/live", "logo": "https://i.imgur.com/T3oBeiX.png"},
+   {"name": "ICI RDI", "url": "https://rcavlive.akamaized.net/hls/live/704025/xcanrdi/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/ICI_RDI_logo.svg/500px-ICI_RDI_logo.svg.png"},
+   {"name": "ICI Télé HD", "url": "https://rcavlive.akamaized.net/hls/live/696615/xcancbft/master.m3u8", "logo": "https://i.imgur.com/HsSi3NV.png"}
+  ],
+  "HR": [
+   {"name": "HRT 4", "url": "https://www.youtube.com/@HRT_vijesti/live", "logo": "https://i.imgur.com/VcNrY0m.png"}
+  ],
+  "CY": [
+   {"name": "TV 2020", "url": "https://www.youtube.com/@TV2020KIBRIS/live", "logo": "https://i.imgur.com/rtfsNdd.png"}
+  ],
+  "FI": [
+   {"name": "Sundom TV", "url": "https://www.youtube.com/@SundomTV/live", "logo": "https://i.imgur.com/WgwR7nJ.png"},
+   {"name": "Wör TV", "url": "https://www.youtube.com/@wor-tvr.f.4461/live", "logo": "https://i.imgur.com/P9O1jo0.png"}
+  ],
+  "DE": [
+   {"name": "Das Erste", "url": "https://daserste-live.ard-mcdn.de/daserste/live/hls/de/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Das_Erste_2014.svg/500px-Das_Erste_2014.svg.png"},
+   {"name": "3sat", "url": "https://zdf-hls-18.akamaized.net/hls/live/2016501/dach/veryhigh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/3sat_2019.svg/500px-3sat_2019.svg.png"},
+   {"name": "ARD Alpha", "url": "https://mcdn.br.de/br/fs/ard_alpha/hls/de/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/ARD_alpha.svg/500px-ARD_alpha.svg.png"},
+   {"name": "ARTE", "url": "https://artesimulcast.akamaized.net/hls/live/2030993/artelive_de/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Arte_Logo_2017.svg/250px-Arte_Logo_2017.svg.png"},
+   {"name": "Euronews Deutsch", "url": "https://www.youtube.com/euronewsde/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Euronews_2022.svg/500px-Euronews_2022.svg.png"},
+   {"name": "KiKa", "url": "https://kikageohls.akamaized.net/hls/live/2022693/livetvkika_de/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kika_2012.svg/500px-Kika_2012.svg.png"},
+   {"name": "ONE", "url": "https://mcdn-one.ard.de/ardone/hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/One_2022.svg/500px-One_2022.svg.png"},
+   {"name": "Phoenix", "url": "https://zdf-hls-19.akamaized.net/hls/live/2016502/de/veryhigh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Phoenix-logo-2018.svg/500px-Phoenix-logo-2018.svg.png"},
+   {"name": "Tagesschau24", "url": "https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Tagesschau24-2012.svg/500px-Tagesschau24-2012.svg.png"},
+   {"name": "Welt", "url": "https://w-live2weltcms.akamaized.net/hls/live/2041019/Welt-LivePGM/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Welt_TV_Logo_2016.svg/500px-Welt_TV_Logo_2016.svg.png"},
+   {"name": "ZDFinfo", "url": "https://zdf-hls-17.akamaized.net/hls/live/2016500/de/veryhigh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/ZDFinfo_2011.svg/500px-ZDFinfo_2011.svg.png"},
+   {"name": "ZDFneo", "url": "https://zdf-hls-16.akamaized.net/hls/live/2016499/de/veryhigh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ZDFneo2017_Logo.svg/500px-ZDFneo2017_Logo.svg.png"},
+   {"name": "BR Nord", "url": "https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Logo_BR_Fernsehen_2021.svg/500px-Logo_BR_Fernsehen_2021.svg.png"},
+   {"name": "BR Süd", "url": "https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Logo_BR_Fernsehen_2021.svg/500px-Logo_BR_Fernsehen_2021.svg.png"},
+   {"name": "HR", "url": "https://hrhlsde.akamaized.net/hls/live/2024526/hrhlsde/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/HR-Fernsehen_Logo_2023.svg/500px-HR-Fernsehen_Logo_2023.svg.png"},
+   {"name": "MDR Sachsen", "url": "https://mdrtvsnhls.akamaized.net/hls/live/2016928/mdrtvsn/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/500px-MDR_Logo_2017.svg.png"},
+   {"name": "MDR Sachsen-Anhalt", "url": "https://mdrtvsahls.akamaized.net/hls/live/2016879/mdrtvsa/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/500px-MDR_Logo_2017.svg.png"},
+   {"name": "MDR Thüringen", "url": "https://mdrtvthhls.akamaized.net/hls/live/2016880/mdrtvth/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/500px-MDR_Logo_2017.svg.png"},
+   {"name": "NDR Hamburg", "url": "https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_hh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/500px-Logo_NDR_Fernsehen_2017.svg.png"},
+   {"name": "NDR Mecklenburg-Vorpommern", "url": "https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_mv/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/500px-Logo_NDR_Fernsehen_2017.svg.png"},
+   {"name": "NDR Niedersachsen", "url": "https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_nds/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/500px-Logo_NDR_Fernsehen_2017.svg.png"},
+   {"name": "NDR Schleswig-Holstein", "url": "https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_sh/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/500px-Logo_NDR_Fernsehen_2017.svg.png"},
+   {"name": "RBB Berlin", "url": "https://rbb-hls-berlin.akamaized.net/hls/live/2017824/rbb_berlin/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Rbb_Fernsehen_Logo_2017.08.svg/500px-Rbb_Fernsehen_Logo_2017.08.svg.png"},
+   {"name": "RBB Brandenburg", "url": "https://rbb-hls-brandenburg.akamaized.net/hls/live/2017825/rbb_brandenburg/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Rbb_Fernsehen_Logo_2017.08.svg/500px-Rbb_Fernsehen_Logo_2017.08.svg.png"},
+   {"name": "SR", "url": "https://srfs.akamaized.net/hls/live/689649/srfsgeo/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/SR_Fernsehen_Logo_2023.svg/500px-SR_Fernsehen_Logo_2023.svg.png"},
+   {"name": "SWR Baden-Württemberg", "url": "https://swrbwd-hls.akamaized.net/hls/live/2018672/swrbwd/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/SWR_Logo_2023.svg/500px-SWR_Logo_2023.svg.png"},
+   {"name": "SWR Rheinland-Pfalz", "url": "https://swrrpd-hls.akamaized.net/hls/live/2018676/swrrpd/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/SWR_Logo_2023.svg/500px-SWR_Logo_2023.svg.png"},
+   {"name": "WDR", "url": "https://wdrfs247.akamaized.net/hls/live/681509/wdr_msl4_fs247/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Wdr_fernsehen_logo_2016.svg/500px-Wdr_fernsehen_logo_2016.svg.png"},
+   {"name": "NDR International", "url": "https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/500px-Logo_NDR_Fernsehen_2017.svg.png"}
+  ],
+  "GR": [
+   {"name": "Euronews Greek", "url": "https://www.youtube.com/euronewsGreek/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Euronews_2016_logo.svg/500px-Euronews_2016_logo.svg.png"},
+   {"name": "Blue Sky", "url": "https://www.youtube.com/channel/UCBuEruzW_f-Qpj_sABmuYSg/live", "logo": "https://i.imgur.com/rzuQslM.png"},
+   {"name": "Mad", "url": "https://www.youtube.com/c/madtvgreece/live", "logo": "https://i.imgur.com/OTTxxGe.png"},
+   {"name": "DION", "url": "https://www.youtube.com/@diontileorash/live", "logo": "https://i.imgur.com/13MverN.png"},
+   {"name": "Pontos", "url": "https://www.youtube.com/@PontosTV/live", "logo": "https://i.imgur.com/sbTxP6o.png"},
+   {"name": "Thessalia", "url": "https://www.youtube.com/c/thessaliatv1/live", "logo": "https://i.imgur.com/KXz67LY.png"}
+  ],
+  "GL": [
+   {"name": "KNR1", "url": "https://www.youtube.com/@KNRgreenland/live", "logo": "https://i.imgur.com/8Pf5SJb.png"},
+   {"name": "KNR2", "url": "https://www.youtube.com/@nutaarsiassat/live", "logo": "https://i.imgur.com/8Pf5SJb.png"}
+  ],
+  "HU": [
+   {"name": "ErdélyTV", "url": "https://www.youtube.com/channel/UCS5t4xWMT6lIZ9tcPROUd5A/live", "logo": "http://kommunikacio.ro/wp-content/uploads/2017/10/erdelytv.png"},
+   {"name": "DikhTv", "url": "https://www.youtube.com/c/DikhTvGipsyTv/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/3/34/Dikhtv.png"},
+   {"name": "Euronews Hungarian", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-hu/25075/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Euronews._2016_logo.png"},
+   {"name": "Budakalász", "url": "https://www.youtube.com/tvbudakalasz/live", "logo": "https://i.imgur.com/MGkvVQg.png"}
+  ],
+  "IN": [
+   {"name": "DD National", "url": "https://www.youtube.com/doordarshan/live", "logo": "https://i.imgur.com/MohlE5B.png"},
+   {"name": "DD News", "url": "https://www.youtube.com/c/ddnews/live", "logo": "https://i.imgur.com/znnVCEf.png"},
+   {"name": "DD India", "url": "https://www.youtube.com/DDIndia/live", "logo": "https://i.imgur.com/45uptR8.png"},
+   {"name": "DD Bharati", "url": "https://www.youtube.com/@ddbharati/live", "logo": "https://i.imgur.com/4tfUIEo.png"},
+   {"name": "DD Kisan", "url": "https://www.youtube.com/@DDKisan/live", "logo": "https://i.imgur.com/x56WJEa.png"},
+   {"name": "DD Urdu", "url": "https://www.youtube.com/@DDUrdu/live", "logo": "https://i.imgur.com/OiQPS34.png"},
+   {"name": "India Today", "url": "https://www.youtube.com/watch?v=sYZtOFzM78M", "logo": "https://i.imgur.com/C7KK3Fd.png"},
+   {"name": "Aaj Tak", "url": "https://www.youtube.com/watch?v=Nq2wYlWFucg", "logo": "https://upload.wikimedia.org/wikipedia/commons/2/28/Aaj_tak_logo.png"},
+   {"name": "India TV", "url": "https://www.youtube.com/watch?v=e1FIApIafWE", "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/6/60/India_tv_logo-en.png/500px-India_tv_logo-en.png"},
+   {"name": "TV9 Bharatvarsh", "url": "https://www.youtube.com/watch?v=nSpwwcHVp80", "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a6/TV9_Bharatvarsh.svg/500px-TV9_Bharatvarsh.svg.png"},
+   {"name": "Republic Bharat", "url": "https://www.youtube.com/@RepublicBharat/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Republic_Bharat_logo.svg/500px-Republic_Bharat_logo.svg.png"},
+   {"name": "Asianet News", "url": "https://www.youtube.com/@asianetnews/live", "logo": "https://i.imgur.com/ofntbBS.png"},
+   {"name": "Asianet Suvarna News", "url": "https://www.youtube.com/@AsianetSuvarnaNews/live", "logo": "https://i.imgur.com/zRWl97N.jpeg"},
+   {"name": "Asianet News Telugu", "url": "https://www.youtube.com/@AsianetNewsTelugu/live", "logo": "https://i.imgur.com/9wJvDMn.jpeg"},
+   {"name": "News18 Telugu", "url": "https://www.youtube.com/@News18Telugu/live", "logo": "https://i.imgur.com/NsieorM.jpeg"},
+   {"name": "News18 Marathi", "url": "https://www.youtube.com/@News18Marathi/live", "logo": "https://i.imgur.com/orxCvCa.png"},
+   {"name": "WION", "url": "https://www.youtube.com/@WION/live", "logo": "https://i.imgur.com/E8MCz6e.png"},
+   {"name": "Mirror Now", "url": "https://www.youtube.com/@mirrornow/live", "logo": "https://i.imgur.com/R4rxBNu.jpeg"},
+   {"name": "ZEE News", "url": "https://www.youtube.com/@ZEENews/live", "logo": "https://i.imgur.com/lmgtjqw.jpeg"},
+   {"name": "News24", "url": "https://www.youtube.com/@News24thinkfirst/live", "logo": "https://i.imgur.com/N5BbEek.jpeg"},
+   {"name": "Good News Today", "url": "https://www.youtube.com/@GoodNewsTodayOfficial/live", "logo": "https://i.imgur.com/vbSR4cA.png"}
+  ],
+  "IL": [
+   {"name": "9 канал", "url": "https://www.youtube.com/@israel9tv/live", "logo": "https://i.imgur.com/pttM3KQ.png"}
+  ],
+  "IT": [
+   {"name": "Rai 1", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=2606803&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/CAx7yRm.png"},
+   {"name": "Rai 2", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/zA0PTcs.png"},
+   {"name": "Rai 3", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308709&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/9kuQCIi.png"},
+   {"name": "Rai 4", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746966&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/XFkZRfv.png"},
+   {"name": "Rai 5", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=395276&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/Leu2zTO.png"},
+   {"name": "Rai Movie", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=747002&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/RKpO8CE.png"},
+   {"name": "Rai Premium", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746992&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/RKI4nFy.png"},
+   {"name": "TV 2000", "url": "https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8", "logo": "https://i.imgur.com/x7RaK3a.png"},
+   {"name": "Rai Gulp", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746953&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/lu1DPVb.png"},
+   {"name": "Rai YoYo", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746899&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/DRSa3ys.png"},
+   {"name": "Rai News 24", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=1&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/gdzGwB6.png"},
+   {"name": "Rai Storia", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746990&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/K8y5q8x.png"},
+   {"name": "Rai Scuola", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=747011&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/tmtJW6s.png"},
+   {"name": "Rai Sport", "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=358025&output=7&forceUserAgent=rainet/4.0.5", "logo": "https://i.imgur.com/xsGljsb.png"},
+   {"name": "TRM h24", "url": "https://www.youtube.com/user/trmh24/live", "logo": "https://i.imgur.com/d47CdYU.png"},
+   {"name": "Euronews Italian", "url": "https://www.youtube.com/user/euronewsit/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Euronews_2022.svg/500px-Euronews_2022.svg.png"}
+  ],
+  "JP": [
+   {"name": "NHK WORLD JAPAN", "url": "https://media-osa.hls.nhkworld.jp/hls/w/live/master.m3u8", "logo": "https://i.imgur.com/Mhw1Ihk.png"}
+  ],
+  "KE": [
+   {"name": "NTV Kenya", "url": "https://www.youtube.com/c/NTVKenyaOnline/live", "logo": "https://i.imgur.com/OpoLjfv"}
+  ],
+  "KR": [
+   {"name": "MBC TV", "url": "https://www.youtube.com/c/mbctvlive/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Munhwa_Broadcasting_Corporation.svg/500px-Munhwa_Broadcasting_Corporation.svg.png"},
+   {"name": "KBS World", "url": "https://www.youtube.com/@kbsworldtv/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/KBS_World_%282009%29.svg/500px-KBS_World_%282009%29.svg.png"},
+   {"name": "KBS Korea", "url": "https://www.youtube.com/c/kbsworldtv/live", "logo": "https://kbsworldimage.kbs.co.kr/images/layout/logo/logo_korea_n.png"},
+   {"name": "All the K-Pop", "url": "https://www.youtube.com/c/ALLTHEKPOP/live", "logo": "https://i.imgur.com/tBbTTAx.png"}
+  ],
+  "LU": [
+   {"name": "RTL Télé Lëtzebuerg", "url": "https://live-edge.rtl.lu/channel1/smil:channel1/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/RTL_Luxembourg_2023.svg/500px-RTL_Luxembourg_2023.svg.png"},
+   {"name": "RTL Zwee", "url": "https://live-edge.rtl.lu/channel2/smil:channel2/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/RTL_Zwee_2023.svg/960px-RTL_Zwee_2023.svg.png"}
+  ],
+  "MT": [
+   {"name": "TVM", "url": "https://www.youtube.com/channel/UChlf9r1rzhJ_SVM_WCKFL1g/live", "logo": "https://i.imgur.com/6jaNiUi.png"}
+  ],
+  "MN": [
+   {"name": "Mongol TV", "url": "https://www.youtube.com/c/MONGOLTVnow/live"}
+  ],
+  "NG": [
+   {"name": "Channels TV", "url": "https://www.youtube.com/@ChannelsTelevision/live", "logo": "https://i.imgur.com/O237VLC.png"},
+   {"name": "Soundcity TV", "url": "https://www.youtube.com/channel/UCGuIbAVY4_O-KOQmLkU0IKQ/live", "logo": "https://i.imgur.com/zfi4SXW.png"},
+   {"name": "TVC News", "url": "https://www.youtube.com/tvcnewsnigeria/live", "logo": "https://i.imgur.com/jaSq18B.png"}
+  ],
+  "NO": [
+   {"name": "Kanal 10 Norge", "url": "https://www.youtube.com/c/Kanal10Norge/live", "logo": "https://i.imgur.com/2fOcZfK.png"}
+  ],
+  "PY": [
+   {"name": "Unicanal", "url": "https://www.youtube.com/@unicanalpy/live", "logo": "https://i.imgur.com/brlepuX.png"},
+   {"name": "ABC TV", "url": "https://www.youtube.com/user/canalabctv/live", "logo": "https://i.imgur.com/tBdgllD.png"}
+  ],
+  "PE": [
+   {"name": "ATV+ Noticias", "url": "https://www.youtube.com/c/ATVNoticiasOficial/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Atv_noticias_logo.png"}
+  ],
+  "PL": [
+   {"name": "Euronews", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-pl/26382/index.m3u8", "logo": "https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/bc84c3b7-6008-4ee3-8f6a-e4bb4365f082-width200-quality90.jpeg"}
+  ],
+  "PT": [
+   {"name": "RTP1", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtp1HD.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/RTP1_-_Logo_2016.svg/500px-RTP1_-_Logo_2016.svg.png"},
+   {"name": "RTP2", "url": "https://streaming-live.rtp.pt/liverepeater/rtp2HD.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/en/4/4d/Rtp2_2016_logo.png"},
+   {"name": "RTP3", "url": "https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8?DVR=", "logo": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Rtp3.png"},
+   {"name": "RTP Açores", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpacoresHD.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/RTP_A%C3%A7ores_%282016%29.svg/500px-RTP_A%C3%A7ores_%282016%29.svg.png"},
+   {"name": "RTP Madeira", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpmadeira.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/en/a/ac/RTP_Madeira_2016.png"},
+   {"name": "RTP notícias", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpnHD.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Rtp3.png"},
+   {"name": "RTP Memória", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpmem.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/7/79/RtpMemoria_positivo_horiz_RGB.png"},
+   {"name": "RTP Mundo", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpi.smil/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/RTP_Mundo.svg/330px-RTP_Mundo.svg.png"},
+   {"name": "RTP África", "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpafrica.smil/playlist.m3u8", "logo": "https://i.imgur.com/ISFNy17.png"},
+   {"name": "Euronews em Português", "url": "https://www.youtube.com/euronewspt/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Euronews_2022.svg/500px-Euronews_2022.svg.png"}
+  ],
+  "RO": [
+   {"name": "Euronews România", "url": "https://www.youtube.com/euronewsro/live", "logo": "https://i.imgur.com/jUOVUXt.png"}
+  ],
+  "RU": [
+   {"name": "Euronews по-русски", "url": "https://www.youtube.com/euronewsru/live", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Euronews_2022.svg/500px-Euronews_2022.svg.png"}
+  ],
+  "SO": [
+   {"name": "Banaadir TV", "url": "https://www.youtube.com/channel/UC_IzgGt0bVMXBR_Eu6AcqRw/live", "logo": "https://www.lyngsat.com/logo/tv/bb/banaadir-tv-so.png"},
+   {"name": "Bulsho TV", "url": "https://www.youtube.com/@Bulshotv/live", "logo": "https://i.imgur.com/7qo4rb7.png"},
+   {"name": "Galmudug TV", "url": "https://www.youtube.com/channel/UCaEZkCJVKUoQNK42y-bC2Uw/live", "logo": "https://www.lyngsat.com/logo/tv/gg/galmudug-tv-so.png"},
+   {"name": "Horn Cable TV", "url": "https://www.youtube.com/@HornCableTV1/live", "logo": "https://i.imgur.com/qUqQCjP.png"},
+   {"name": "Jubbaland TV", "url": "https://www.youtube.com/@JLTVOfficial1/live", "logo": "https://i.imgur.com/SEgEYjV.png"},
+   {"name": "KGS TV", "url": "https://www.youtube.com/channel/UCiaAZAG_vm6cx3znkIqYErQ/live", "logo": "https://i.imgur.com/MCDFlCk.png"},
+   {"name": "MM Somali TV", "url": "https://www.youtube.com/@mmsomalitv/live", "logo": "https://www.lyngsat.com/logo/tv/mm/mm-somali-tv-so.png"},
+   {"name": "Rejo TV", "url": "https://www.youtube.com/channel/UCf_ntY4qKz0jFV2dRTWselQ/live", "logo": "https://www.lyngsat.com/logo/tv/rr/rejo-tv-so.png"},
+   {"name": "Sahan TV", "url": "https://www.youtube.com/channel/UCGn3y_geehf1ZgAlwtbNt2w/live", "logo": "https://i.imgur.com/fOvHhX2.png"},
+   {"name": "Shabelle TV", "url": "https://www.youtube.com/channel/UCXSorfoPFZbMraJP4XCtDQw/live", "logo": "https://www.lyngsat.com/logo/tv/ss/shabelle-tv-so.png"},
+   {"name": "Somaliland National TV", "url": "https://www.youtube.com/c/SLNTVLIVESTREAM/live", "logo": "https://i.imgur.com/FIuQNWN.png"}
+  ],
+  "ES": [
+   {"name": "La 1", "url": "https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8", "logo": "https://i.imgur.com/NbesiPn.png"},
+   {"name": "La 2", "url": "https://rtvelivestream.rtve.es/rtvesec/la2/la2_main_dvr.m3u8", "logo": "https://i.imgur.com/DmuTwDw.png"},
+   {"name": "24h", "url": "https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8", "logo": "https://i.imgur.com/ZKR2jKr.png"},
+   {"name": "tdp", "url": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8", "logo": "https://i.imgur.com/HliegRJ.png"},
+   {"name": "clan", "url": "https://rtvelivestream.rtve.es/rtvesec/clan/clan_main_dvr.m3u8", "logo": "https://i.imgur.com/38xIfQ3.png"},
+   {"name": "TVE Internacional Europe-Asia", "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_eu_main_dvr_1080.m3u8", "logo": "https://i.imgur.com/ow1HArj.png"},
+   {"name": "RNE para todos", "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_para_todos_main.m3u8", "logo": "https://graph.facebook.com/radionacionalrne/picture?width=200&height=200"},
+   {"name": "Telemadrid", "url": "https://telemadrid-23-secure2.akamaized.net/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/500px-TeleMadrid.svg.png"},
+   {"name": "IB3 Global", "url": "https://www.youtube.com/c/ib3/live", "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/spain/ib3-es.png"},
+   {"name": "ETB1", "url": "https://multimedia.eitb.eus/live-content/etb1hd-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/ETB1_2022_logo.svg/500px-ETB1_2022_logo.svg.png"},
+   {"name": "ETB2", "url": "https://multimedia.eitb.eus/live-content/etb2hd-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/ETB2_2022_logo.svg/500px-ETB2_2022_logo.svg.png"},
+   {"name": "TV3Cat", "url": "https://directes3-tv-int.3catdirectes.cat/live-content/tvi-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/TV3CAT.svg/500px-TV3CAT.svg.png"},
+   {"name": "3/24", "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8", "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/spain/3-24-es.png"},
+   {"name": "Bon Dia", "url": "https://directes-tv-int.3catdirectes.cat/live-content/bondia-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Logo_Bon_Dia_TV.png"},
+   {"name": "SX3", "url": "https://directes-tv-cat.3catdirectes.cat/live-content/super3-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/SX3_logo.svg/1920px-SX3_logo.svg.png"},
+   {"name": "El 33", "url": "https://directes-tv-cat.3catdirectes.cat/live-origin/c33-super3-hls/master.m3u8", "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/spain/el-33-es.png"},
+   {"name": "Esport3", "url": "https://directes-tv-es.3catdirectes.cat/live-origin/esport3-hls/master.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Esport3.svg/1280px-Esport3.svg.png"},
+   {"name": "La 1 (Catalunya)", "url": "https://rtvelivestream.rtve.es/rtvesec/cat/la1_cat_main_dvr.m3u8", "logo": "https://i.imgur.com/NbesiPn.png"},
+   {"name": "La 1 (Canarias)", "url": "https://rtvelivestream.rtve.es/rtvesec/can/la1_can_main_dvr.m3u8", "logo": "https://i.imgur.com/NbesiPn.png"},
+   {"name": "La 2 (Catalunya)", "url": "https://rtvelivestream.rtve.es/rtvesec/cat/la2_cat_main_dvr.m3u8", "logo": "https://i.imgur.com/DmuTwDw.png"},
+   {"name": "La 2 (Canarias)", "url": "https://ztnr.rtve.es/ztnr/5468585.m3u8", "logo": "https://i.imgur.com/DmuTwDw.png"}
+  ],
+  "SE": [
+   {"name": "Lokal-TV Uddevalla / Fyrbodal-TV", "url": "https://www.youtube.com/@LtvuSeTube/live", "logo": "https://i.imgur.com/cnLkbOT.png"}
+  ],
+  "TW": [
+   {"name": "CTV (中視)", "url": "https://www.youtube.com/c/twctvnews/live", "logo": "https://upload.wikimedia.org/wikipedia/zh/2/22/CTV_text.png"},
+   {"name": "CTV News Channel (中視新聞台)", "url": "https://www.youtube.com/watch?v=TCnaIE_SAtM", "logo": "https://upload.wikimedia.org/wikipedia/zh/6/67/CTV_News_logo.png"},
+   {"name": "PTS (公視主頻)", "url": "https://www.youtube.com/channel/UCXgIO9jJVsX5_2ideiSkfvA/live", "logo": "https://upload.wikimedia.org/wikipedia/zh/thumb/f/fb/PTS_Taiwan.svg/500px-PTS_Taiwan.svg.png"},
+   {"name": "PTS Taigi (公視台語台)", "url": "https://www.youtube.com/watch?v=6KlRR_DGhmI", "logo": "https://upload.wikimedia.org/wikipedia/zh/thumb/8/8a/PTS_Taigi.svg/500px-PTS_Taigi.svg.png"},
+   {"name": "TaiwanPlus", "url": "https://www.youtube.com/watch?v=dZp87qnWelE", "logo": "https://i.imgur.com/SfcZyqm.png"},
+   {"name": "FTV News (民視新聞台)", "url": "https://www.youtube.com/watch?v=ylYJSBUgaMA", "logo": "https://i.imgur.com/j9Gebr5.png"},
+   {"name": "TTV Main Channel (臺灣電視台)", "url": "https://www.youtube.com/watch?v=uDqQo8a7Xmk", "logo": "https://upload.wikimedia.org/wikipedia/zh/4/43/TTV_Home_Channel_with_HD_2016.png"},
+   {"name": "TTV News (台視新聞台)", "url": "https://www.youtube.com/@TTV_NEWS/live", "logo": "https://upload.wikimedia.org/wikipedia/zh/3/3f/TTV_News_Channel_with_HD_2016.png"},
+   {"name": "Congress Channel 1", "url": "https://www.youtube.com/watch?v=x6XVbD7Ln78", "logo": "https://i.imgur.com/0dVlvsz.png"},
+   {"name": "Congress Channel 2", "url": "https://www.youtube.com/watch?v=Lj8OWF6nzcg", "logo": "https://i.imgur.com/htGr996.png"}
+  ],
+  "GB": [
+   {"name": "France 24", "url": "https://www.youtube.com/c/france24english/live", "logo": "https://i.imgur.com/61MSiq9.png"},
+   {"name": "NHK World Japan", "url": "https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/NHK_World-Japan_TV.svg/500px-NHK_World-Japan_TV.svg.png"}
+  ],
+  "US": [
+   {"name": "CNBC", "url": "https://www.youtube.com/c/CNBC/live", "logo": "https://i.imgur.com/BTasyOy.png"},
+   {"name": "ABC News", "url": "https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master.m3u8", "logo": "https://i.imgur.com/7sJLzKi.png"},
+   {"name": "CBS News", "url": "https://cbsnews.akamaized.net/hls/live/2020607/cbsnlineup_8/master.m3u8", "logo": "https://i.imgur.com/nki2HDQ.png"},
+   {"name": "NASA TV Media", "url": "https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8", "logo": "https://i.imgur.com/rmyfoOI.png"}
+  ]
+ },
+ "languages": {
+  "fr": [
+   {"name": "Arte", "url": "https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8", "logo": "https://api-cdn.arte.tv/img/v2/image/j4EoSJjX26uySVWdmt3EmS/1920x1080"},
+   {"name": "France 24", "url": "https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_2300.m3u8", "logo": "https://i.imgur.com/61MSiq9.png"},
+   {"name": "TV5Monde Info", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(info)/variant.m3u8", "logo": "https://i.imgur.com/NcysrWH.png"},
+   {"name": "Euronews", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"},
+   {"name": "TV5Monde", "url": "https://ott.tv5monde.com/Content/HLS/Live/channel(fbs)/variant.m3u8", "logo": "https://i.imgur.com/uPmwTo9.png"}
+  ],
+  "en": [
+   {"name": "France 24 English", "url": "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8", "logo": "https://i.imgur.com/61MSiq9.png"},
+   {"name": "Euronews English", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"},
+   {"name": "NHK World Japan", "url": "https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8", "logo": "https://i.imgur.com/Mhw1Ihk.png"}
+  ],
+  "es": [
+   {"name": "France 24 Español", "url": "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8", "logo": "https://i.imgur.com/61MSiq9.png"},
+   {"name": "Euronews Español", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"}
+  ],
+  "ar": [
+   {"name": "France 24 عربي", "url": "https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_2300.m3u8", "logo": "https://i.imgur.com/61MSiq9.png"}
+  ],
+  "de": [
+   {"name": "Arte", "url": "https://artesimulcast.akamaized.net/hls/live/2030993/artelive_de/index.m3u8", "logo": "https://api-cdn.arte.tv/img/v2/image/j4EoSJjX26uySVWdmt3EmS/1920x1080"},
+   {"name": "Euronews Deutsch", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-de/25027/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"}
+  ],
+  "it": [
+   {"name": "Euronews Italiano", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-it/25085/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"}
+  ],
+  "pt": [
+   {"name": "Euronews Português", "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-pt/25040/index.m3u8", "logo": "https://i.imgur.com/3Lr5iAj.png"}
+  ]
+ }
+}

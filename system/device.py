@@ -253,6 +253,8 @@ def parse_sinks(text):
         props = (node.get("info") or {}).get("props") or {}
         if props.get("media.class") == "Audio/Sink":
             out.append({"id": node["id"], "name": props.get("node.name", ""),
+                        "card": props.get("alsa.card_name")
+                        or props.get("api.alsa.card.name") or "",
                         "label": props.get("node.description")
                         or props.get("node.name", "")})
     return out
@@ -263,11 +265,37 @@ def audio_sinks():
     return parse_sinks(out) if ok else []
 
 
+def tv_sink(sinks, connected=None):
+    """The HDMI output. Left alone, the sound system prefers the
+    headphone socket of the Pi 3 and 4, and the TV stays silent."""
+    hdmi = [s for s in sinks if "hdmi" in (s["name"] + s["label"]).lower()]
+    if len(hdmi) > 1:  # Pi 4 and 5: the socket where the TV is
+        if connected is None:
+            connected = [re.search(r"HDMI-A-(\d)", str(p)).group(1)
+                         for p in Path("/sys/class/drm").glob("card*-HDMI-A-*")
+                         if read_text(p / "status") == "connected"]
+        for port in connected:
+            for sink in hdmi:
+                if re.search(rf"hdmi[-_]?{int(port) - 1}\b", " ".join(
+                        (sink["name"], sink["label"], sink.get("card", ""))
+                        ).lower()):
+                    return sink
+    return hdmi[0] if hdmi else None
+
+
+def read_text(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return ""
+
+
 def set_sink(name):
-    for sink in audio_sinks():
-        if sink["name"] == name:
-            return as_user(["wpctl", "set-default", str(sink["id"])])[0]
-    return False
+    sinks = audio_sinks()
+    sink = tv_sink(sinks) if name == "auto" else next(
+        (s for s in sinks if s["name"] == name), None)
+    return bool(sink) and as_user(
+        ["wpctl", "set-default", str(sink["id"])])[0]
 
 
 # ---- HDMI-CEC ---------------------------------------------------------

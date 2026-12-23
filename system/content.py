@@ -176,10 +176,14 @@ def iptv(core, path, query):
     guide = [item(t("guide_url"), act(
         "guide_set", ask("XMLTV", core.state.data.get("guide", ""))),
         icon="clock", subtitle=core.state.data.get("guide") or "auto")]
+    free = [item(t("free_channels"), act("free_tv"), icon="live",
+                 subtitle=t("free_channels_help"),
+                 value=t("on" if core.state.data.get("freeTv", True)
+                         else "off"))]
     return screen(core.app_name("iptv"), [
         row("", [item(t("live_tv"), go("live"), icon="live",
                       subtitle=f"{len(core.channels)} · {t('live_tv')}")],
-            "wide"), row(t("playlists"), lists + add, "wide"),
+            "wide"), row(t("playlists"), free + lists + add, "wide"),
         row(t("epg"), guide, "wide")])
 
 
@@ -271,7 +275,7 @@ def jellyfin(core, path, query):
                  icon="nas", id=s["base"], subtitle=s["base"])
             for s in servers], "list"),
             row("", [item(t("server"), act("app_link", ask(
-                t("server"), "192.168.1."), app="jellyfin"), icon="edit"),
+                t("server"), core.lan_prefix()), app="jellyfin"), icon="edit"),
                 item(t("sign_in_other"), go("app/jellyfin/login"),
                      icon="key")], "list")],
             subtitle=None if servers else t("no_server_found"), refresh=8)
@@ -279,7 +283,7 @@ def jellyfin(core, path, query):
         draft = core.drafts.setdefault("jellyfin", {})
         return screen(title, [row(t("sign_in"), [
             item(t("server"), act("draft", ask(t("server"), draft.get(
-                "server", "192.168.1.")), form="jellyfin", field="server"),
+                "server", core.lan_prefix())), form="jellyfin", field="server"),
                 icon="nas", subtitle=draft.get("server") or "192.168.1.10"),
             item(t("user"), act("draft", ask(t("user"), draft.get(
                 "user", "")), form="jellyfin", field="user"),
@@ -388,6 +392,7 @@ def plex(core, path, query):
 # ---- YouTube without a browser --------------------------------------------
 def youtube(core, path, query):
     t = core.state.t
+    core.tube.warm()
     history = core.state.data.setdefault("yt_history", [])
     rows = [row("", [item(t("search"), act(
         "app_search", ask("YouTube"), app="youtube-lite"), icon="search")]

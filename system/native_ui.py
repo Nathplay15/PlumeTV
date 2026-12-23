@@ -11,6 +11,7 @@ import io
 import json
 import os
 import queue
+import re
 import random
 import subprocess
 import threading
@@ -409,6 +410,9 @@ class UI:
         elif kind == "text":
             self.wake()
             self.type_text(event["text"], whole=True)
+            if event.get("enter") and self.layers and \
+                    isinstance(self.layers[-1], TypeBox):
+                self.layers[-1].finish()
         elif kind == "key":
             if not self.wake():
                 self.press(event["key"])
@@ -1758,16 +1762,24 @@ class UI:
 class Keyboard:
     """On-screen keyboard for the search page and the dialogs."""
     GLYPHS = {"⇧": "shift", "⌫": "backspace", "␣": "space", "✓": "check"}
+    WIDE = {"⇧": 1.5, "⌫": 1.5, "␣": 4, "✓": 2.2}
+    ADDRESS = [".com", ".fr", "/", ":", "-", "http://"]
 
     def __init__(self, ui, inline=False, digits=False, box=None):
         self.ui, self.inline, self.digits, self.box = ui, inline, digits, box
-        self.shift = self.symbols = False
-        self.at = [0 if digits else 1, 0]
+        self.shift, self.page = False, "abc"
+        self.at = [0, 1] if digits else [2, 4]  # the middle: close to all
         self.build()
 
     @property
     def secret(self):
         return bool(self.box and self.box.prompt.get("secret"))
+
+    @property
+    def address(self):
+        """The answer is an address: http://... or 192.168..."""
+        return bool(self.box and re.match(
+            r"https?:|\d+\.", self.box.prompt.get("initial") or ""))
 
     def build(self):
         ui = self.ui
@@ -1777,17 +1789,27 @@ class Keyboard:
             return
         layouts = ui.keyboards["layouts"]
         letters = layouts.get(ui.boot["settings"]["language"], layouts["en"])
-        rows = ui.keyboards["symbols"][1:] if self.symbols else letters
-        self.rows = [list("1234567890"), *(list(r) for r in rows)]
-        if not self.symbols and not any("a" <= c <= "z" for r in letters
-                                        for c in r):
-            self.rows[1:1] = [list("abcdefghijklm"), list("nopqrstuvwxyz")]
-        if self.secret:  # no accents: fewer keys to cross
-            self.rows = [r for r in self.rows if r[0].isascii()
-                         or r[0] in self.GLYPHS]
-        self.rows.append(["⇧", "abc" if self.symbols else "123",
-                          *([] if self.symbols else ["@", "."]), "␣", "⌫",
-                          *([] if self.inline else ["✓"])])
+        latin = "a" <= min(letters[0]) <= "z"
+        accents = "".join(letters[3:]) if latin else ""
+        if self.page == "123":
+            rows = ui.keyboards["symbols"][1:]
+        elif self.page == "éà":
+            wide = min(10, max(5, -(-len(accents) // 3)))
+            rows = [accents[n:n + wide] for n in range(0, len(accents), wide)]
+        elif latin:
+            rows = letters[:3]
+        else:  # names and passwords also need these
+            rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm",
+                    *([] if self.secret else letters)]
+        rows = [list(r) for r in ["1234567890", *rows]]
+        rows[-1] = ["⇧", *rows[-1], "⌫"]
+        if self.address:
+            rows.append(self.ADDRESS)
+        rows.append([*(["123", "éà"] if self.page == "abc" and accents and
+                       not self.secret else
+                       ["123"] if self.page == "abc" else ["abc"]),
+                     "@", "␣", ".", *([] if self.inline else ["✓"])])
+        self.rows = rows
         self.at[0] = min(self.at[0], len(self.rows) - 1)
         self.at[1] = min(self.at[1], len(self.rows[self.at[0]]) - 1)
 
@@ -1803,8 +1825,8 @@ class Keyboard:
     def push(self, key):
         if key == "⇧":  # once: one letter; twice: until pressed again
             self.shift = {False: True, True: "lock"}.get(self.shift, False)
-        elif key in ("123", "abc"):
-            self.symbols = not self.symbols
+        elif key in ("123", "abc", "éà"):
+            self.page = key
             self.build()
         elif key == "⌫":
             self.text(self.text()[:-1])
@@ -1812,7 +1834,8 @@ class Keyboard:
             self.box.finish()
         else:
             self.text(self.text() + (" " if key == "␣" else key.upper()
-                                     if self.shift else key))
+                                     if self.shift and len(key) == 1
+                                     else key))
             if self.shift != "lock":
                 self.shift = False
 
@@ -1824,17 +1847,34 @@ class Keyboard:
             n = self.at[1] + (1 if (name == "right") != self.ui.rtl else -1)
             if 0 <= n < len(row):
                 self.at[1] = n
-            elif self.inline and n > 0 and self.ui.spots:
+            elif not self.inline:
+                self.at[1] = n % len(row)
+            elif n > 0 and self.ui.spots:
                 self.ui.search["active"] = False
                 self.ui.set_focus(0)
         elif name in ("up", "down"):
             n = self.at[0] + (1 if name == "down" else -1)
-            if 0 <= n < len(self.rows):
-                part = (self.at[1] + .5) / len(row)
-                self.at = [n, min(len(self.rows[n]) - 1,
-                                  int(part * len(self.rows[n])))]
-            elif n < 0 and self.inline:
+            if n < 0 and self.inline:
                 self.ui.tab = self.ui.here()
+            elif n < len(self.rows) or not self.inline:
+                n %= len(self.rows)
+                self.at = [n, self.under(row, self.at[1], self.rows[n])]
+        elif name == "play" and self.box:
+            self.box.finish()
+
+    def widths(self, row):
+        return [1 if self.digits else self.WIDE.get(k, 1) for k in row]
+
+    def under(self, row, at, other):
+        """The key of the other row in front of this one."""
+        def middles(keys):
+            sizes, left = self.widths(keys), 0
+            for size in sizes:
+                yield (left + size / 2) / sum(sizes)
+                left += size
+        here = list(middles(row))[at]
+        return min(enumerate(middles(other)),
+                   key=lambda m: abs(m[1] - here))[0]
 
     def click(self, x, y):
         for (left, top, wide, tall), key in getattr(self, "areas", ()):
@@ -1846,7 +1886,7 @@ class Keyboard:
         gap = self.ui.u * .5
         self.areas = []
         for r, row in enumerate(self.rows):
-            parts = [2.4 if k in "␣✓" and not self.digits else 1 for k in row]
+            parts = self.widths(row)
             unit = (width - gap * (len(row) - 1)) / sum(parts)
             left = x
             for c, key in enumerate(row):
@@ -1864,7 +1904,8 @@ class Keyboard:
             *WHITE, (150 if held == "lock" else 70) if held else 26)), x, y)
         color = DARK if on else INK
         face = ui.icon(self.GLYPHS[key], 1.8, color) if key in \
-            self.GLYPHS else ui.words(key.upper() if self.shift else key,
+            self.GLYPHS else ui.words(key.upper() if self.shift
+                                      and len(key) == 1 else key,
                                       1.5, color, 500)
         ui.put(face, x + (wide - face.get_width()) / 2,
                y + (tall - face.get_height()) / 2)
@@ -1879,19 +1920,54 @@ class TypeBox:
         self.ui, self.prompt, self.done = ui, prompt, done
         self.text, self.typed = prompt.get("initial", ""), False
         self.kb = Keyboard(ui, digits=prompt.get("digits"), box=self)
+        self.phone = {}  # how to type with a phone instead
+        self.tell({k: bool(prompt.get(k)) for k in ("secret", "digits")}
+                  | {"title": prompt["title"]}, self.got_phone)
+
+    def tell(self, args, done):
+        self.ui.later(lambda: api("/api/action", {
+            "action": "typing", "args": args}), done)
+
+    def got_phone(self, out):
+        if isinstance(out, dict) and out.get("phone"):
+            self.phone, self.ui.dirty = out, True
+
+    def close(self):
+        self.ui.layers.remove(self)
+        self.tell({}, lambda out: None)
 
     def finish(self):
-        self.ui.layers.remove(self)
+        self.close()
         self.done(self.text)
 
     def key(self, name):
         if name == "back":
-            self.ui.layers.remove(self)
+            self.close()
         elif name != "menu":
             self.kb.key(name)
 
     def state(self):
-        return self.kb.shift, self.kb.symbols
+        phone = self.phone
+        return self.kb.shift, self.kb.page, bool(phone), \
+            bool(phone and self.ui.picture(phone["qr"]))
+
+    def draw_phone(self, x, y):
+        ui, u = self.ui, self.ui.u
+        lines = ui.fonts.wrap(ui.t("type_phone"), ui.px(1.4), 600, 18 * u)[:3]
+        ui.put(ui.box(22 * u, (25 + 2 * len(lines)) * u, 1.8,
+                      (23, 26, 43)), x, y)
+        image = ui.picture(self.phone["qr"])
+        if image:
+            side = int(18 * u)
+            ui.put(ui.cards.fetch(("qr", self.phone["qr"], side), lambda:
+                   ui.surface(image.convert("RGB").resize(
+                       (side, side), Image.NEAREST))), x + 2 * u, y + 2 * u)
+        for n, line in enumerate(lines):
+            ui.put(ui.words(line, 1.4, INK, 600), x + 2 * u,
+                   y + (21 + 2 * n) * u)
+        ui.put(ui.words(self.phone["phone"].split("://")[-1].strip("/"),
+                        1.4, DIM, 500, 18 * u), x + 2 * u,
+               y + (21.4 + 2 * len(lines)) * u)
 
     def draw(self):
         ui, u = self.ui, self.ui.u
@@ -1899,6 +1975,9 @@ class TypeBox:
         tall = 4.6 * u
         high = (14.5 + len(self.kb.rows) * 5.1) * u
         x, y = (ui.width - wide) / 2, (ui.height - high) / 2
+        if self.phone:
+            x -= 12 * u
+            self.draw_phone(x + wide + 1.6 * u, y)
         ui.put(ui.box(wide, high, 1.8, (23, 26, 43)), x, y)
         x += 3 * u
         room = wide - 6 * u

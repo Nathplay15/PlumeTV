@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fakenet  # noqa: E402
-from system import device  # noqa: E402
+from system import device, player  # noqa: E402
 from system.core import Core  # noqa: E402
 from system.server import TvHandler, make_server  # noqa: E402
 
@@ -37,6 +37,13 @@ def demo_core(model="pi5", new=False, data_dir=None, language="fr"):
                 model=model, opener=fakenet.opener,
                 home=tempfile.mkdtemp(prefix="plumetv-home-"))
     core.launched = []
+    player.Jellyfin.look = staticmethod(lambda address: [])
+    core.tube.warm = lambda: None
+    core.tube.ask = lambda do, value="": [
+        {"id": f"demo-video{n}", "title": f"{value} {n + 1}",
+         "channel": "PlumeTV", "duration": 300 + n} for n in range(8)
+        ] if do == "search" else {"url": "https://v.test/1", "audio": "",
+                                  "agent": ""}
     core.run_dir = Path(tempfile.mkdtemp(prefix="plumetv-run-"))
 
     def session(message, timeout=6, name="session.sock"):
