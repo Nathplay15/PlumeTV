@@ -199,7 +199,7 @@
  "user": "Nombre de usuario",
  "web_note": "Sitio oficial del servicio a pantalla completa. Puede requerir cuenta o suscripción.",
  "web_note_drm": "Los vídeos protegidos usan Widevine L3, que los servicios suelen limitar a definición estándar.",
- "wifi_failed": "No se pudo conectar. Revisa la contraseña.",
+ "wifi_failed": "No se pudo conectar.",
  "wifi_scan": "Buscar redes",
  "wrong_pin": "Código incorrecto",
  "cat_media": "Vídeo",
@@ -298,5 +298,7 @@
  "plex_code": "En tu teléfono, abre plex.tv/link y escribe este código.",
  "jellyfin_code": "En Jellyfin en tu teléfono: tu perfil, Conexión rápida, y este código.",
  "choose_server": "Servidores encontrados en casa",
- "no_server_found": "No se encontró ningún servidor en esta red. Escribe su dirección."
+ "no_server_found": "No se encontró ningún servidor en esta red. Escribe su dirección.",
+ "wifi_refused": "La contraseña fue rechazada. Compruébela e inténtelo de nuevo.",
+ "wifi_missing": "Esta red está fuera de alcance. Acerque el aparato y busque de nuevo."
 }

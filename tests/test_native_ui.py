@@ -60,6 +60,10 @@ class NativeTest(unittest.TestCase):
         self.ui.show()
         self.until(lambda: self.ui.view)
 
+    def box(self, prompt, done):
+        from system.native_ui import TypeBox
+        return TypeBox(self.ui, prompt, done)
+
     def focused(self):
         return self.ui.spots[self.ui.focus].item
 
@@ -146,6 +150,83 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(self.ui.search["text"], "arte")
         self.until(lambda: any(s.item["title"].startswith("Arte")
                                for s in self.ui.spots))
+
+    def test_every_key_of_a_real_keyboard(self):
+        """0.3.0 on a Pi 3: any letter restarted the set-up."""
+        self.start(new=True)
+        for path in ("welcome", "welcome/wifi", "home", "search"):
+            self.go(path)
+            for typing in (False, True):
+                for name in dir(pygame):
+                    if not name.startswith("K_"):
+                        continue
+                    self.ui.layers.clear()
+                    if typing:
+                        self.ui.layers.append(self.box(
+                            {"title": "Test"}, lambda v: None))
+                    key = getattr(pygame, name)
+                    for code in (key, 1 << 30 | 261):
+                        self.ui.handle(pygame.event.Event(
+                            pygame.KEYDOWN, key=code, mod=0,
+                            unicode=chr(key) if key < 127 else ""))
+                self.ui.frame()
+
+    def test_a_mistake_does_not_restart_the_interface(self):
+        self.start()
+        with mock.patch.object(self.ui, "step", side_effect=ValueError), \
+                mock.patch("traceback.print_exc"), \
+                mock.patch("time.sleep"):
+            for _ in range(5):
+                self.assertTrue(self.ui.turn())
+            with self.assertRaises(ValueError):  # not a passing one
+                self.ui.turn()
+
+    def type_on_screen(self, text):
+        kb = self.ui.layers[-1].kb
+        for char in text:
+            for r, row in enumerate(kb.rows):
+                if char in row:
+                    kb.at = [r, row.index(char)]
+            self.press("ok")
+
+    def test_wifi_password(self):
+        self.start(new=True)
+        self.go("welcome/wifi")
+        self.until(lambda: any(s.item["title"] == "Maison"
+                               for s in self.ui.spots))
+        self.ui.set_focus(next(n for n, s in enumerate(self.ui.spots)
+                               if s.item["title"] == "Maison"))
+        self.press("ok")
+        box = self.ui.layers[-1]
+        self.assertTrue(all(c.isascii() or c in box.kb.GLYPHS
+                            for row in box.kb.rows for c in row))
+        self.type_on_screen("⇧ab⇧⇧cd⇧e")
+        self.assertEqual(box.text, "AbCDe")
+        self.type_on_screen("✓")
+        # Refused: what was typed comes back to be corrected.
+        self.until(lambda: self.ui.layers)
+        self.assertEqual(self.ui.layers[-1].text, "AbCDe")
+        self.ui.layers[-1].text = "secret"
+        self.type_on_screen("✓")
+        self.until(lambda: self.ui.stack[-1]["path"] == "welcome/apps")
+        self.assertFalse(self.ui.layers)
+        # A power cut continues from here.
+        self.until(lambda: self.core.boot()["start"] == "welcome/apps")
+
+    def test_dialog_shows_each_change(self):
+        self.start()
+        self.ui.layers.append(self.box({"title": "Test"}, print))
+        seen = set()
+        for name in ("", "right", "ok", "down", "down", "ok"):
+            if name:
+                self.ui.press(name)
+            self.ui.frame()
+            seen.add(pygame.image.tobytes(self.ui.window, "RGB"))
+        self.assertEqual(len(seen), 6)
+        first = pygame.image.tobytes(self.ui.window, "RGB")
+        self.ui.under = self.ui.behind = None  # same as painted afresh
+        self.ui.frame()
+        self.assertEqual(first, pygame.image.tobytes(self.ui.window, "RGB"))
 
     def test_first_start(self):
         self.start(new=True)

@@ -554,7 +554,7 @@ def wifi_row(core):
             nets[-1]["open"] = {"menu": True}
         else:
             nets.append(item(n["ssid"], act("wifi_join", ask(
-                f"{t('wifi_password')} · {n['ssid']}", secret=True)
+                f"{t('wifi_password')} · {n['ssid']}", secret=True, show=True)
                 if n["secure"] else None, ssid=n["ssid"]), icon="wifi",
                 id=n["ssid"], subtitle=t("secured")
                 if n["secure"] else None, value=f"{n['signal']} %"))
@@ -569,7 +569,8 @@ def wifi_hidden(core, parts, query):
     ssid = parts[2]
     t = core.state.t
     return screen(ssid, [row("", [item(t("wifi_password"), act(
-        "wifi_join", ask(t("wifi_password"), secret=True), ssid=ssid),
+        "wifi_join", ask(t("wifi_password"), secret=True, show=True),
+        ssid=ssid),
         icon="key")], "list")])
 
 
@@ -738,6 +739,11 @@ def welcome(core, parts, query):
     meta = {"wizard": True, "step": steps.index(step), "steps": len(steps)}
     nxt = {"language": "country", "country": "wifi", "wifi": "apps",
            "apps": "tour"}.get(step)
+    if not core.state.onboarded and \
+            core.state.data.get("start") != f"welcome/{step}":
+        # A cut in the middle of the set-up continues where it was.
+        core.state.data["start"] = f"welcome/{step}"
+        core.state.save()
     if step == "language" and core.waiting_for_remote():
         meta["refresh"] = 2
         spot = core.hotspot

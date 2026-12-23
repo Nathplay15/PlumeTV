@@ -1,5 +1,6 @@
 """Core tests: every screen of every model, updates, store, players,
 sessions, phone remote and inputs. No network, no hardware."""
+import importlib.util
 import hashlib
 import http.client
 import io
@@ -425,7 +426,16 @@ class OtaTest(unittest.TestCase):
 
     def test_channel(self):
         rel = [dict(self.releases[0], prerelease=True)]
-        self.assertIsNone(ota.pick_release(rel, "0.2.0", "stable"))
+        # Before 1.0 there are only pre-releases: they reach every box.
+        self.assertTrue(ota.pick_release(rel, "0.2.0", "stable"))
+        self.assertIsNone(ota.pick_release(rel, "1.0.0", "stable"))
+        name = ota.bundle_asset_name("1.1.0")
+        rel[0].update(tag_name="v1.1.0", assets=[
+            {"name": name, "browser_download_url": "x"},
+            {"name": "SHA256SUMS", "browser_download_url": "x"}])
+        self.assertIsNone(ota.pick_release(rel, "1.0.0", "stable"))
+        self.assertTrue(ota.pick_release(rel, "1.0.0", "prerelease"))
+        rel = [dict(self.releases[0], prerelease=True)]
         self.assertTrue(ota.pick_release(rel, "0.2.0", "prerelease"))
 
     def test_update_then_manual_rollback(self):
@@ -786,6 +796,49 @@ class InputsTest(unittest.TestCase):
             self.assertIsNone(core.hotspot)
             self.assertIn(core.pair_code,
                           core.screen("welcome/apps")["subtitle"])
+
+    def test_wifi_connection(self):
+        from system import device
+        real = importlib.util.spec_from_file_location("dev", device.__file__)
+        dev = importlib.util.module_from_spec(real)
+        real.loader.exec_module(dev)
+        calls, lists = [], ["", "Autre:WPA2\n", "Livebox:WPA2 WPA3\n"]
+
+        def run(cmd, *a, **k):
+            calls.append(cmd)
+            if "list" in cmd:
+                return True, lists.pop(0) if len(lists) > 1 else lists[0]
+            return answer(cmd)
+        dev.run = run
+        with mock.patch("time.sleep"), mock.patch("builtins.print"):
+            # Our own Wi-Fi just stopped: the list needs a moment.
+            answer = lambda cmd: (True, "")  # noqa: E731
+            self.assertTrue(dev.wifi_connect("Livebox", "ABCDEF12")[0])
+            added = next(c for c in calls if "add" in c)
+            self.assertEqual(added[added.index("wifi-sec.key-mgmt") + 1],
+                             "wpa-psk")
+            self.assertEqual(added[-2:], ["wifi-sec.pmf", "disable"])
+            # Refused with WPA2: WPA3 is tried, then the reason is told.
+            calls.clear()
+            answer = lambda cmd: (  # noqa: E731
+                "up" not in cmd, "Passwords or encryption keys are required"
+                if not any("sae" in c for c in calls)
+                else "The Wi-Fi network could not be found.")
+            ok, out = dev.wifi_connect("Livebox", "ABCDEF12")
+            self.assertEqual([ok, dev.wifi_reason(out)], [False, "refused"])
+            self.assertTrue(any("sae" in c for c in calls))
+            self.assertEqual(dev.wifi_reason(
+                dev.wifi_connect("Livebox", "short")[1]), "refused")
+            lists[:] = [""]
+            self.assertEqual(dev.wifi_reason(
+                dev.wifi_connect("Loin", "ABCDEF12")[1]), "missing")
+        self.assertEqual(dev.wifi_profiles("", ""), [[]])
+        with tempfile.NamedTemporaryFile("w+") as f:
+            f.write('XKBMODEL="pc105"\nXKBLAYOUT="us"\n')
+            f.flush()
+            self.assertTrue(dev.keyboard_layout("FR", f.name))
+            self.assertFalse(dev.keyboard_layout("FR", f.name))
+            self.assertIn('XKBLAYOUT="fr"', Path(f.name).read_text())
 
     def test_bluetooth_remote_pairs_alone(self):
         from system import device

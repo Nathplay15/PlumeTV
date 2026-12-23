@@ -20,9 +20,10 @@ def act(name, prompt=None, confirm=None, **args):
     return out
 
 
-def ask(title, initial="", secret=False, digits=False):
+def ask(title, initial="", secret=False, digits=False, show=False):
+    """secret: a password; show: readable while it is typed."""
     return {"title": title, "initial": initial, "secret": secret,
-            "digits": digits}
+            "digits": digits, "show": show}
 
 
 def item(title, open=None, **kw):

@@ -82,9 +82,12 @@ def pick_release(releases, current_version, channel="stable"):
     for rel in releases or []:
         if rel.get("draft"):
             continue
-        if channel == "stable" and rel.get("prerelease"):
-            continue
         version = (rel.get("tag_name") or "").lstrip("v")
+        # Before 1.0 every release is a pre-release: a box that already
+        # runs one must still get its corrections.
+        early = version.startswith("0.") and current_version.startswith("0.")
+        if channel == "stable" and rel.get("prerelease") and not early:
+            continue
         if parse_version(version) is None:
             continue
         if compare_versions(version, current_version) <= 0:

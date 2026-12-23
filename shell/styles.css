@@ -185,7 +185,7 @@ body.wizard #tabs, body.wizard #status .who { visibility: hidden; }
 .kb { display: flex; flex-direction: column; gap: .5rem; }
 .kb div { display: flex; gap: .5rem; }
 .key { flex: 1; height: 4rem; display: grid; place-items: center; border-radius: .9rem; background: #ffffff12; font-size: 1.6rem; min-width: 0; }
-.key.w2 { flex: 2.4; } .key.on { background: #ffffff38; }
+.key.w2 { flex: 2.4; } .key.on { background: #ffffff38; } .key.lock { background: #ffffff90; }
 .key.focus { background: #fff; color: #0a0c16; }
 
 /* ---- layers ---- */

@@ -15,6 +15,7 @@ import random
 import subprocess
 import threading
 import time
+import traceback
 import urllib.parse
 from datetime import datetime
 from pathlib import Path
@@ -58,6 +59,8 @@ KEYS = {pygame.K_UP: "up", pygame.K_DOWN: "down", pygame.K_LEFT: "left",
         pygame.K_AC_BACK: "back", pygame.K_F10: "menu",
         pygame.K_MENU: "menu", pygame.K_F3: "search",
         pygame.K_PAGEUP: "pageup", pygame.K_PAGEDOWN: "pagedown"}
+# SDL_SCANCODE_AUDIOSTOP and AUDIOPLAY, which pygame does not name.
+PLAY_KEYS = (1 << 30 | 260, 1 << 30 | 261)
 
 
 def rgb(text):
@@ -221,6 +224,8 @@ class UI:
         self.shift_target = {}
         self.tab = None                 # index when the header has focus
         self.layers = []
+        # Finished pictures of what is behind and in the open dialog.
+        self.behind = self.under = None
         self.toast_text = self.volume_info = None
         self.toast_end = self.volume_end = 0
         self.saver = None
@@ -290,7 +295,7 @@ class UI:
         self.margin = 5 * self.u + self.width * s.get("overscan", 0) / 200
         self.over_y = self.height * s.get("overscan", 0) / 200
         self.cards.wipe()
-        self.background = None
+        self.background = self.behind = self.under = None
         if self.view:
             self.layout()
         self.dirty = True
@@ -676,8 +681,12 @@ class UI:
             if not yes:
                 return
             if do.get("prompt"):
-                self.layers.append(TypeBox(self, do["prompt"], lambda v: (
-                    self.act(do["action"], {**do["args"], "value": v}))))
+                def send(value):  # a refused password can be corrected
+                    self.act(do["action"], {**do["args"], "value": value},
+                             lambda: self.layers.append(TypeBox(
+                                 self, {**do["prompt"], "initial": value},
+                                 send)))
+                self.layers.append(TypeBox(self, do["prompt"], send))
             else:
                 self.act(do["action"], do["args"])
         if do.get("confirm"):
@@ -688,7 +697,7 @@ class UI:
             return None
         return ask_value()
 
-    def act(self, action, args=None):
+    def act(self, action, args=None, retry=None):
         if self.busy:
             return
         self.busy = True
@@ -703,6 +712,8 @@ class UI:
             if out.get("toast"):
                 self.toast(out["toast"], "warning" if out.get("error")
                            else "check")
+            if out.get("retry") and retry and not self.layers:
+                retry()
             if out.get("boot"):
                 self.load_boot(lambda: self.follow(out))
             else:
@@ -1188,6 +1199,14 @@ class UI:
     def draw(self):
         if self.saver:
             return self.draw_saver()
+        if self.layers:
+            self.draw_layer(self.layers[-1])
+        else:
+            self.draw_screen()
+        self.draw_osd()
+        return None
+
+    def draw_screen(self):
         if self.slide:
             self.draw_slide()
         else:
@@ -1201,17 +1220,28 @@ class UI:
                 text = self.words(self.t("loading"), 1.8, DIM)
                 self.window.blit(text, ((self.width - text.get_width()) // 2,
                                         self.height * .9))
-        for layer in self.layers[-1:]:
-            veil = self.cards.fetch(("veil",), self.veil)
-            self.window.blit(veil, (0, 0))
-            layer.draw()
-        self.draw_osd()
-        return None
 
-    def veil(self):
-        out = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        out.fill((4, 5, 11, 190))
-        return out
+    def draw_layer(self, layer):
+        """A dialog. What is behind it, and all of it that a key press
+        does not change, is painted once: a Pi 3 or Zero cannot blend
+        the whole screen again for each key."""
+        state = (layer, layer.state(), self.width, self.height, self.u,
+                 self.boot["settings"]["theme"])
+        if self.under is None or self.under[0] != state:
+            if self.behind is None or self.behind[0] != state[2:]:
+                self.draw_screen()
+                veil = pygame.Surface((self.width, self.height))
+                veil.fill((4, 5, 11))
+                veil.set_alpha(190)
+                self.window.blit(veil, (0, 0))
+                self.behind = (state[2:], self.window.copy())
+            else:
+                self.window.blit(self.behind[1], (0, 0))
+            layer.draw()
+            self.under = (state, self.window.copy())
+        else:
+            self.window.blit(self.under[1], (0, 0))
+        layer.draw_focus()
 
     def draw_header(self):
         u, y = self.u, self.over_y
@@ -1524,7 +1554,7 @@ class UI:
                 if isinstance(top, TypeBox):
                     top.typed = False
                 self.press(name)
-            elif event.key in (pygame.K_AUDIOPLAY, pygame.K_AUDIOSTOP) or (
+            elif event.key in PLAY_KEYS or (
                     event.key == pygame.K_SPACE and not self.search
                     and not isinstance(top, TypeBox)):
                 self.press("play")
@@ -1630,6 +1660,8 @@ class UI:
         self.open_display()
 
     def frame(self):
+        if not self.layers:
+            self.behind = self.under = None
         self.draw()
         pygame.display.flip()
 
@@ -1637,9 +1669,25 @@ class UI:
         self.boot = api("/api/boot")
         self.open_display()
         if not self.boot["onboarded"]:
-            self.stack = [{"path": "welcome"}]
+            self.stack = [{"path": self.boot.get("start", "welcome")}]
         threading.Thread(target=self.picture_worker, daemon=True).start()
         self.show()
+
+    def turn(self):
+        """step(), but a mistake in one page or key must never take the
+        whole interface, and what the viewer was typing, with it."""
+        try:
+            going = self.step()
+            self.failures = 0
+            return going
+        except Exception:
+            self.failures = getattr(self, "failures", 0) + 1
+            if self.failures > 5:  # not passing: start again cleanly
+                raise
+            traceback.print_exc()
+            self.held = None
+            time.sleep(.1)
+            return True
 
     def step(self):
         """One turn of the loop."""
@@ -1683,6 +1731,10 @@ class Keyboard:
         self.at = [0 if digits else 1, 0]
         self.build()
 
+    @property
+    def secret(self):
+        return bool(self.box and self.box.prompt.get("secret"))
+
     def build(self):
         ui = self.ui
         if self.digits:
@@ -1696,6 +1748,9 @@ class Keyboard:
         if not self.symbols and not any("a" <= c <= "z" for r in letters
                                         for c in r):
             self.rows[1:1] = [list("abcdefghijklm"), list("nopqrstuvwxyz")]
+        if self.secret:  # no accents: fewer keys to cross
+            self.rows = [r for r in self.rows if r[0].isascii()
+                         or r[0] in self.GLYPHS]
         self.rows.append(["⇧", "abc" if self.symbols else "123",
                           *([] if self.symbols else ["@", "."]), "␣", "⌫",
                           *([] if self.inline else ["✓"])])
@@ -1712,8 +1767,8 @@ class Keyboard:
         return self.ui.search["text"]
 
     def push(self, key):
-        if key == "⇧":
-            self.shift = not self.shift
+        if key == "⇧":  # once: one letter; twice: until pressed again
+            self.shift = {False: True, True: "lock"}.get(self.shift, False)
         elif key in ("123", "abc"):
             self.symbols = not self.symbols
             self.build()
@@ -1724,7 +1779,8 @@ class Keyboard:
         else:
             self.text(self.text() + (" " if key == "␣" else key.upper()
                                      if self.shift else key))
-            self.shift = False
+            if self.shift != "lock":
+                self.shift = False
 
     def key(self, name):
         row = self.rows[self.at[0]]
@@ -1753,7 +1809,7 @@ class Keyboard:
                 self.ui.dirty = True
 
     def draw(self, x, y, width, tall, active):
-        ui, gap = self.ui, self.ui.u * .5
+        gap = self.ui.u * .5
         self.areas = []
         for r, row in enumerate(self.rows):
             parts = [2.4 if k in "␣✓" and not self.digits else 1 for k in row]
@@ -1761,19 +1817,27 @@ class Keyboard:
             left = x
             for c, key in enumerate(row):
                 wide = unit * parts[c]
-                on = active and [r, c] == self.at
-                held = key == "⇧" and self.shift
-                ui.put(ui.box(wide, tall, .8, (*WHITE, 255) if on else (
-                    *WHITE, 70 if held else 26)), left, y)
-                color = DARK if on else INK
-                face = ui.icon(self.GLYPHS[key], 1.8, color) if key in \
-                    self.GLYPHS else ui.words(key.upper() if self.shift
-                                              else key, 1.5, color, 500)
-                ui.put(face, left + (wide - face.get_width()) / 2,
-                       y + (tall - face.get_height()) / 2)
+                self.draw_key((left, y, wide, tall), key,
+                              active and [r, c] == self.at)
                 self.areas.append(((left, y, wide, tall), key))
                 left += wide + gap
             y += tall + gap
+
+    def draw_key(self, area, key, on):
+        ui, (x, y, wide, tall) = self.ui, area
+        held = key == "⇧" and self.shift
+        ui.put(ui.box(wide, tall, .8, (*WHITE, 255) if on else (
+            *WHITE, (150 if held == "lock" else 70) if held else 26)), x, y)
+        color = DARK if on else INK
+        face = ui.icon(self.GLYPHS[key], 1.8, color) if key in \
+            self.GLYPHS else ui.words(key.upper() if self.shift else key,
+                                      1.5, color, 500)
+        ui.put(face, x + (wide - face.get_width()) / 2,
+               y + (tall - face.get_height()) / 2)
+
+    def draw_focus(self):
+        n = sum(len(r) for r in self.rows[:self.at[0]]) + self.at[1]
+        self.draw_key(*self.areas[n], True)
 
 
 class TypeBox:
@@ -1792,6 +1856,9 @@ class TypeBox:
         elif name != "menu":
             self.kb.key(name)
 
+    def state(self):
+        return self.kb.shift, self.kb.symbols
+
     def draw(self):
         ui, u = self.ui, self.ui.u
         wide = (34 if self.prompt.get("digits") else 74) * u
@@ -1804,13 +1871,19 @@ class TypeBox:
         ui.put(ui.words(self.prompt["title"], 2, INK, 600, room), x,
                y + 2 * u)
         ui.put(ui.box(room, 4.8 * u, 1.2, (*WHITE, 30)), x, y + 5.6 * u)
-        shown = "●" * len(self.text) if self.prompt.get("secret") else \
-            self.text
+        self.field = x, y + 6.7 * u, room
+        self.kb.draw(x, y + 11.6 * u, room, tall, False)
+
+    def draw_focus(self):
+        ui, u, (x, y, room) = self.ui, self.ui.u, self.field
+        shown = self.text
+        if self.prompt.get("secret") and not self.prompt.get("show"):
+            shown = "●" * len(shown)
         while shown and ui.fonts.width(shown + "|", ui.px(1.8)) > \
                 room - 3 * u:
             shown = shown[1:]
-        ui.put(ui.words(shown + "|", 1.8), x + 1.5 * u, y + 6.7 * u)
-        self.kb.draw(x, y + 11.6 * u, room, tall, True)
+        ui.put(ui.words(shown + "|", 1.8), x + 1.5 * u, y)
+        self.kb.draw_focus()
 
 
 class ListBox:
@@ -1829,6 +1902,12 @@ class ListBox:
         elif name in ("ok", "back", "menu"):
             self.ui.layers.remove(self)
             self.done(self.at if name == "ok" else None)
+
+    def state(self):
+        return self.at
+
+    def draw_focus(self):
+        """All of it is in draw(): it is small."""
 
     def draw(self):
         ui, u = self.ui, self.ui.u
@@ -1875,7 +1954,7 @@ def run(agent):
     ui.frame()
     # Only now tell the core the interface works (update watchdog).
     threading.Thread(target=ui.listener, daemon=True).start()
-    while ui.step():
+    while ui.turn():
         pass
 
 

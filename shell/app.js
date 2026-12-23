@@ -344,7 +344,9 @@ async function activate(item) {
     if (value === null) return;
     args.value = value;
   }
-  return act(open.action, args);
+  const out = await act(open.action, args);
+  // A refused password can be corrected.
+  if (out?.retry && !layers.length) return activate({ open: { ...open, confirm: null, prompt: { ...open.prompt, initial: args.value } } });
 }
 
 let busy = false;
@@ -366,6 +368,7 @@ async function act(action, args = {}) {
   if (out.goto) return push(out.goto, out.replace);
   if (out.back) return back();
   if (out.reload) return show({ keep: true });
+  return out;
 }
 
 async function adjust(item, step, pressed) {
@@ -430,16 +433,16 @@ function confirmBox(text) {
 
 /* On-screen keyboard, shared by dialogs and the search page. `api` has
    get/set (the text), done, and leave(direction). */
-function keyboard(api, digits) {
+function keyboard(api, digits, secret) {
   let shift = false, symbols = false, at = [digits ? 0 : 1, 0], rows = [];
   const node = el("div", "kb"), lang = boot.settings.language;
   const press = (key) => {
-    if (key === "⇧") shift = !shift;
+    if (key === "⇧") shift = shift ? shift !== "lock" && "lock" : true;  // twice: locked
     else if (key === "123" || key === "abc") { symbols = !symbols; at = [at[0], at[1]]; }
     else if (key === "⌫") api.set([...api.get()].slice(0, -1).join(""));
     else if (key === "␣") api.set(api.get() + " ");
     else if (key === "✓") return api.done();
-    else if (key) { api.set(api.get() + (shift ? key.toLocaleUpperCase() : key)); if (shift) { shift = false; } else return; }
+    else if (key) { api.set(api.get() + (shift ? key.toLocaleUpperCase() : key)); if (shift && shift !== "lock") { shift = false; } else return; }
     draw();
   };
   const special = { "⇧": "shift", "⌫": "backspace", "␣": "space", "✓": "check" };
@@ -450,10 +453,11 @@ function keyboard(api, digits) {
     if (!digits) rows.push(["⇧", symbols ? "abc" : "123", ...(symbols ? [] : ["@", "."]), "␣", "⌫", ...(api.inline ? [] : ["✓"])]);
     const latin = !digits && !symbols && !/[a-z]/.test(letters.join(""));
     if (latin) rows.splice(1, 0, [..."abcdefghijklm"], [..."nopqrstuvwxyz"]);
+    if (secret && !digits) rows = rows.filter((r) => r[0] < "\x7f" || special[r[0]]);
     at = [Math.min(at[0], rows.length - 1), at[1]];
     at[1] = Math.min(at[1], rows[at[0]].length - 1);
     node.replaceChildren(...rows.map((r, y) => el("div", "", ...r.map((k, x) => {
-      const key = el("span", "key" + (k === "␣" || k === "✓" ? " w2" : "") + (k === "⇧" && shift ? " on" : ""),
+      const key = el("span", "key" + (k === "␣" || k === "✓" ? " w2" : "") + (k === "⇧" && shift ? " on" + (shift === "lock" ? " lock" : "") : ""),
         special[k] ? icon(special[k]) : shift ? k.toLocaleUpperCase() : k);
       key.classList.toggle("focus", api.active !== false && !tabFocus && y === at[0] && x === at[1]);
       key.onmouseenter = () => { if (mouse()) { at = [y, x]; api.active = true; paint(); } };
@@ -480,9 +484,9 @@ function keyboard(api, digits) {
 function typeBox(prompt) {
   let text = prompt.initial || "";
   const field = el("div", "field"), title = el("h2", "", prompt.title);
-  const draw = () => field.replaceChildren(prompt.secret ? "●".repeat([...text].length) : text, el("i", "caret"));
+  const draw = () => field.replaceChildren(prompt.secret && !prompt.show ? "●".repeat([...text].length) : text, el("i", "caret"));
   const api = { get: () => text, set: (v) => { text = v; draw(); }, done: () => box.layer.close(text) };
-  const kb = keyboard(api, prompt.digits);
+  const kb = keyboard(api, prompt.digits, prompt.secret);
   const box = el("div", "box " + (prompt.digits ? "pad" : "typing"), title, field, kb.node);
   draw();
   const result = layer(box, (name, event) => {
@@ -755,7 +759,7 @@ setInterval(() => loadBoot().catch(() => {}), 600000);
     } catch { await new Promise((r) => setTimeout(r, 700)); }
   }
   if (location.hash.length > 1) stack = [{ path: decodeURIComponent(location.hash.slice(1)) }];
-  if (!boot.onboarded) stack = [{ path: "welcome" }];
+  if (!boot.onboarded) stack = [{ path: boot.start || "welcome" }];
   await show();
   listen();
 })();

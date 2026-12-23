@@ -444,6 +444,8 @@ class Core(Actions):
         if s["timezone"]:
             device.set_timezone(s["timezone"])
         device.wifi_country(s["country"])
+        if self.state.light:  # above it, programs get plain US keys
+            device.keyboard_layout(s["country"])
         device.cec_setup()
         if s["cecWake"]:
             device.cec_wake()
@@ -627,6 +629,7 @@ class Core(Actions):
                 "settings": s, "strings": self.state.strings(),
                 "rtl": bool(self.state.strings().get("_rtl")),
                 "onboarded": self.state.onboarded,
+                "start": self.state.data.get("start", "welcome"),
                 "profile": {"id": p["id"], "name": p["name"],
                             "kids": p["kids"], "guest": p["guest"]},
                 "weather": self.weather_badge(),

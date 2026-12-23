@@ -199,7 +199,7 @@
  "user": "Benutzername",
  "web_note": "Offizielle Website des Dienstes im Vollbild. Ein Konto oder Abo kann nötig sein.",
  "web_note_drm": "Geschützte Videos nutzen Widevine L3, das Dienste meist auf SD-Qualität beschränken.",
- "wifi_failed": "Verbindung fehlgeschlagen. Prüfe das Passwort.",
+ "wifi_failed": "Verbindung fehlgeschlagen.",
  "wifi_scan": "Netzwerke suchen",
  "wrong_pin": "Falscher Code",
  "cat_media": "Video",
@@ -298,5 +298,7 @@
  "plex_code": "Am Handy plex.tv/link öffnen und diesen Code eingeben.",
  "jellyfin_code": "In Jellyfin am Handy: Ihr Profil, Quick Connect, dann dieser Code.",
  "choose_server": "Zu Hause gefundene Server",
- "no_server_found": "Kein Server in diesem Netz gefunden. Adresse eingeben."
+ "no_server_found": "Kein Server in diesem Netz gefunden. Adresse eingeben.",
+ "wifi_refused": "Das Passwort wurde abgelehnt. Bitte prüfen und erneut versuchen.",
+ "wifi_missing": "Dieses Netz ist außer Reichweite. Box näher stellen und erneut suchen."
 }

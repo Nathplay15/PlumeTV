@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.1
+
+First corrections from a real Pi 3.
+
+- Fixed: any letter typed on a plugged keyboard restarted the native
+  interface, and with it the set-up. A mistake in one page can no longer
+  close the interface, and an interrupted set-up continues where it was.
+- Wi-Fi: networks that offer WPA2 and WPA3 together, and a network chosen
+  right after the box's own Wi-Fi stops. The message now tells a refused
+  password from a network out of reach; what was typed can be corrected.
+- The on-screen keyboard answers much faster on Zero and Pi 3. Pressing
+  shift twice keeps capitals; passwords do without the accents row, and
+  the Wi-Fi one is readable.
+- A plugged keyboard follows the country (AZERTY, QWERTZ...) on Zero and
+  Pi 3.
+- Updates: versions before 1.0 are now offered to every box. From 0.3.0,
+  choose the pre-release channel once.
+
 ## 0.3.0
 
 Rebuilt so that everything shown on screen really works. Cards with

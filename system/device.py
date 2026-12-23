@@ -7,6 +7,7 @@ import pwd
 import re
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 USER = "plumetv"
@@ -63,16 +64,99 @@ def wifi_scan():
     return parse_wifi(out) if ok else []
 
 
+def wifi_find(ssid, tries=4):
+    """How this network is protected ("WPA2 WPA3", "" when open), or None.
+    Right after our own Wi-Fi stops, the list is empty for a while."""
+    for n in range(tries):
+        ok, out = run(["nmcli", "-t", "-f", "SSID,SECURITY", "device",
+                       "wifi", "list", "--rescan", "yes" if n else "auto"],
+                      30)
+        found = [p for p in map(split_terse, out.splitlines() if ok else [])
+                 if len(p) > 1 and p[0] == ssid]
+        if found:
+            return " ".join(p[1] for p in found).replace("--", "").strip()
+        time.sleep(1.5)
+    return None
+
+
+def wifi_profiles(security, password):
+    """Settings to try, best first. `nmcli device wifi connect` guesses
+    them, and guesses wrong with routers that offer WPA2 and WPA3 at
+    once: the radio of the Pi often fails WPA3, so WPA2 goes first."""
+    if security == "" or security is None and not password:
+        return [[]]
+    wpa2 = ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password]
+    wpa3 = ["wifi-sec.key-mgmt", "sae", "wifi-sec.psk", password]
+    if security and "WEP" in security:
+        return [["wifi-sec.key-mgmt", "none", "wifi-sec.wep-key0", password]]
+    if security and "WPA3" in security and "WPA2" not in security and \
+            "WPA1" not in security:
+        return [wpa3]
+    return [[*wpa2, "wifi-sec.pmf", "disable"],
+            wpa3 if security and "WPA3" in security else wpa2]
+
+
 def wifi_connect(ssid, password=""):
-    # A stale saved profile with a wrong password would be reused.
-    run(["nmcli", "connection", "delete", "id", ssid])
-    cmd = ["nmcli", "--wait", "40", "device", "wifi", "connect", ssid]
-    if password:
-        cmd += ["password", password]
-    ok, out = run(cmd, 50)
-    if not ok:
+    security = wifi_find(ssid)
+    if security and "WEP" not in security and not re.fullmatch(
+            r"[ -~]{8,63}|[0-9a-fA-F]{64}", password):
+        return False, "invalid password"
+    errors = []
+    for extra in wifi_profiles(security, password):
+        if errors:  # start afresh: the radio may be stuck after our Wi-Fi
+            run(["nmcli", "radio", "wifi", "off"])
+            time.sleep(1)
+            run(["nmcli", "radio", "wifi", "on"])
+            wifi_find(ssid, 6)
+        # A stale saved profile with a wrong password would be reused.
         run(["nmcli", "connection", "delete", "id", ssid])
-    return ok, out
+        ok, out = run(["nmcli", "connection", "add", "type", "wifi", "ifname",
+                       "*", "con-name", ssid, "ssid", ssid, "wifi.hidden",
+                       "yes" if security is None else "no", *extra])
+        if ok:
+            ok, out = run(["nmcli", "--wait", "35", "connection", "up", "id",
+                           ssid], 45)
+        if ok:
+            return True, out
+        print(f"wifi: {security} {extra[1:2]}: {out}", flush=True)
+        errors.append(out)
+    run(["nmcli", "connection", "delete", "id", ssid])
+    # With WPA3 a wrong password reads "network could not be found".
+    refused = [x for x in errors if wifi_reason(x) == "refused"]
+    if security is None and not refused:
+        return False, "not found"
+    return False, (refused or errors)[0]
+
+
+def wifi_reason(out):
+    """refused | missing | failed, from what NetworkManager said."""
+    low = out.lower()
+    if "secrets" in low or "password" in low:
+        return "refused"
+    return "missing" if "not found" in low or "could not be found" in low \
+        else "failed"
+
+
+# Console layouts (kbd names follow X11); anything else keeps US keys.
+LAYOUTS = {"FR": "fr", "BE": "be", "CH": "ch", "DE": "de", "AT": "de",
+           "ES": "es", "IT": "it", "PT": "pt", "GB": "gb", "IE": "gb",
+           "SE": "se", "NO": "no", "DK": "dk", "FI": "fi", "PL": "pl",
+           "CZ": "cz", "SK": "sk", "HU": "hu", "RO": "ro", "TR": "tr",
+           "BR": "br", "LU": "fr"}
+
+
+def keyboard_layout(country, path="/etc/default/keyboard"):
+    """The letters printed on a plugged keyboard. True when changed."""
+    want = LAYOUTS.get(country, "us")
+    try:
+        old = Path(path).read_text()
+        new = re.sub(r'(?m)^XKBLAYOUT=.*$', f'XKBLAYOUT="{want}"', old)
+        if new == old:
+            return False
+        Path(path).write_text(new)
+    except OSError:
+        return False
+    return run(["setupcon", "-k", "--force"], 60)[0]
 
 
 def wifi_country(code):
