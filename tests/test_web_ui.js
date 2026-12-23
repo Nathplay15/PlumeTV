@@ -76,6 +76,19 @@ async function main() {
         return f && (f.dataset.id || f.innerText) === b;
       }, before);
     }),
+    test("OK held opens the options, a short press opens the app", PORT, "", async (p) => {
+      await p.waitForFunction(() => document.querySelector("#tip.on"));
+      const layers = () => p.evaluate(() => document.getElementById("layer").childElementCount);
+      await p.keyboard.down("Enter");
+      await wait(1000);
+      await p.keyboard.up("Enter");
+      assert.ok(await layers() > 0);
+      await p.screenshot({ path: process.env.SHOT || "/dev/null", type: "png" });
+      await p.keyboard.press("Escape");
+      await wait(300);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction(() => location.hash.length > 1 || !document.querySelector(".spot"));
+    }),
     test("typing searches everywhere", PORT, "#search", async (p) => {
       await p.keyboard.type("arte");
       await p.waitForFunction(() => /Arte/.test(document.body.innerText));

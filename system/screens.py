@@ -27,10 +27,19 @@ def fold(text):
                    if not unicodedata.combining(c))
 
 
-def problem(core, text):
-    return screen("", [row("", [item(core.state.t("retry"),
-                                     {"reload": True}, icon="restart")],
-                           "wide")], hero={"title": text, "icon": "warning"})
+def problem(core, text, help="", network=False):
+    t = core.state.t
+    buttons = [item(t("retry"), {"reload": True}, icon="restart")]
+    if network:
+        buttons.append(item(t("network"), go("settings/network"),
+                            icon="wifi"))
+    return screen("", [row("", buttons, "wide")], hero={
+        "title": text, "text": help, "icon": "warning"})
+
+
+def hint(core, key):
+    """One line under a setting that its name does not explain."""
+    return core.state.strings().get(f"hint_{key}")
 
 
 def app_item(core, app, menu=True, **kw):
@@ -353,16 +362,17 @@ def control(core, key, label, icon=None, fmt=None):
     value = s[key]
     if isinstance(value, bool):
         return item(label, act("toggle", key=key), icon=icon, id=key,
+                    subtitle=hint(core, key),
                     value=t("on") if value else t("off"),
                     control={"type": "toggle", "on": value})
     fmt = fmt or (lambda v: str(v))
     if key in RANGES:
         lo, hi, step = RANGES[key]
         return item(label, None, icon=icon, id=key, value=fmt(value),
-                    control={"type": "range", "key": key, "value": value,
+                    subtitle=hint(core, key), control={"type": "range", "key": key, "value": value,
                              "min": lo, "max": hi, "step": step})
     return item(label, None, icon=icon, id=key, value=fmt(value),
-                control={"type": "choice", "key": key, "value": value,
+                subtitle=hint(core, key), control={"type": "choice", "key": key, "value": value,
                          "options": [{"value": o, "label": fmt(o)}
                                      for o in CHOICES[key]]})
 
@@ -371,7 +381,7 @@ def choice(core, key, label, options, icon=None):
     value = core.state.settings[key]
     shown = dict(options).get(value, value)
     return item(label, None, icon=icon, id=key, value=str(shown),
-                control={"type": "choice", "key": key, "value": value,
+                subtitle=hint(core, key), control={"type": "choice", "key": key, "value": value,
                          "options": [{"value": v, "label": lab}
                                      for v, lab in options]})
 

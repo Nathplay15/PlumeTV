@@ -167,7 +167,7 @@ class Core(Actions):
         fresh = self.state.dir / "bin/yt-dlp"
         return str(fresh) if fresh.exists() else "yt-dlp"
 
-    def youtube_search(self, text):
+    def youtube_search(self, text, remember=True):
         def search():
             entries = self.tube.ask("search", text)
             for e in entries:
@@ -175,12 +175,13 @@ class Core(Actions):
                 e["length"] = f"{secs // 60}:{secs % 60:02d}" if secs else ""
             return [e for e in entries if re.fullmatch(
                 r"[\w-]{11}", e.get("id") or "")]
-        history = self.state.data.setdefault("yt_history", [])
-        if text in history:
-            history.remove(text)
-        history.insert(0, text)
-        del history[10:]
-        self.state.save()
+        if remember:
+            history = self.state.data.setdefault("yt_history", [])
+            if text in history:
+                history.remove(text)
+            history.insert(0, text)
+            del history[10:]
+            self.state.save()
         return self.cached(f"yt:{text}", 600, search)
 
     def weather(self):
@@ -755,7 +756,11 @@ class Core(Actions):
             key = "bad_login" if exc.code in (401, 403) else "server_error"
             result = screens.problem(self, self.state.t(key))
         except (OSError, TimeoutError):
-            result = screens.problem(self, self.state.t("offline"))
+            # A server that is off is not a broken connection.
+            online = bool(device.network_status())
+            result = screens.problem(self, *map(self.state.t, (
+                "no_answer", "help_no_answer") if online
+                else ("offline", "help_offline")), network=not online)
         except (ValueError, KeyError, IndexError, TypeError, StopIteration,
                 AttributeError) as exc:
             print(f"screen {parts}: {exc!r}", file=sys.stderr)

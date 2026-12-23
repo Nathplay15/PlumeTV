@@ -159,6 +159,8 @@ def answer(url, data):
         return {"Items": jelly_items()}
     if u.netloc == "img.test":
         return picture(u.path)
+    if u.netloc == "itunes.apple.com" and "/rss/" in u.path:
+        return {"feed": {"entry": [{"id": {"attributes": {"im:id": "1"}}}]}}
     if u.netloc == "itunes.apple.com":
         return {"results": [{"collectionId": 1, "collectionName": "Sciences",
                              "feedUrl": "http://pod.test/feed",

@@ -190,6 +190,7 @@ async function show({ keep = false } = {}) {
   else if (!data.rows.some((r) => r.items.length) && data.empty) scroll.append(el("div", "empty", icon("feather"), data.empty));
   $("page").replaceChildren(scroll);
   view.scroll = scroll;
+  $("tip").classList.remove("on");
   restoreFocus(spot, data.focus);
   if (data.refresh) refreshTimer = setTimeout(() => show({ keep: true }), data.refresh * 1000);
 }
@@ -228,6 +229,8 @@ function focus(node, still) {
   row.last = node;
   if (!still) reveal(node, row);
   spotlight(node.item);
+  $("tip").textContent = t("hold_ok");
+  $("tip").classList.toggle("on", !!node.item.menu && !tabFocus);
 }
 
 function reveal(node, row) {
@@ -291,6 +294,7 @@ function spotlight(item) {
 
 function focusTab(tab) {
   tabFocus = true;
+  $("tip").classList.remove("on");
   $("top").classList.remove("away");
   focused?.classList.remove("focus");
   document.querySelectorAll(".key.focus").forEach((k) => k.classList.remove("focus"));
@@ -710,6 +714,15 @@ function text(chars, whole) {
   show();
 }
 
+let waiting = null;
+addEventListener("keyup", (e) => {
+  if (KEYS[e.key] !== "ok" || !waiting) return;
+  const { item, timer } = waiting;
+  clearTimeout(timer);
+  waiting = null;
+  activate(item);
+});
+
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   const name = KEYS[e.key];
@@ -720,6 +733,14 @@ addEventListener("keydown", (e) => {
     if (layers.at(-1)?.erase) return layers.at(-1).erase();
     if (view?.search && view.search.api.get()) return view.search.api.set([...view.search.api.get()].slice(0, -1).join(""));
     return press("back", e);
+  }
+  // OK held on something that has options opens them: many remotes have no Menu key.
+  if (name === "ok" && !layers.length && !slide && !tabFocus && !view?.search?.api.active && focused?.item.menu) {
+    e.preventDefault();
+    if (e.repeat || waiting) return;
+    const item = focused.item;
+    waiting = { item, timer: setTimeout(() => { waiting = null; openMenu(item); }, 700) };
+    return;
   }
   if (name) { e.preventDefault(); if (name !== "ok") typed = ""; if (e.repeat && (name === "ok" || name === "back")) return; return press(name, e); }
   if (e.key === " " && !typing) { e.preventDefault(); return press("play", e); }

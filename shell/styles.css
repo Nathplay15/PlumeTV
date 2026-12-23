@@ -112,8 +112,11 @@ body.app #glow, body.app #art { display: none; }
 .s-app .card::after, .s-appgrid .card::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(165deg, #ffffff1c, transparent 45%); }
 .s-app .card img, .s-appgrid .card img { width: 66%; height: 50%; object-fit: contain; }
-.s-app .label { opacity: 0; } .s-app .it.focus .label { opacity: 1; }
+.s-app .label { opacity: .65; } .s-app .it.focus .label { opacity: 1; }
 .s-app .label, .s-appgrid .label { text-align: center; }
+.tip { position: fixed; bottom: 1.2rem; inset-inline-end: 5.4rem; padding: .5rem 1.2rem; border-radius: 1.4rem; z-index: 5;
+  background: #0a0c16d8; font-size: 1.2rem; font-weight: 500; opacity: 0; transition: opacity var(--speed); pointer-events: none; }
+.tip.on { opacity: 1; }
 .word { font-weight: 600; font-size: 1.6rem; max-width: 100%; overflow-wrap: anywhere; text-align: center; padding: 0 1rem; line-height: 1.15; letter-spacing: -.01em; }
 .s-appgrid .track { row-gap: 1.6rem; }
 .s-video .it { width: 25rem; } .s-video .card { height: 14rem; }

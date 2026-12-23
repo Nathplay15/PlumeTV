@@ -293,6 +293,15 @@ class State:
         self.profile["recents"] = [app_id, *recents][:12]
         self.save()
 
+    def push_played(self, entry):
+        """The last ones of each app, for its first page."""
+        old = [p for p in self.profile.get("played", [])
+               if p["key"] != entry["key"]]
+        mine = [p for p in old if p["app"] == entry["app"]][:11]
+        self.profile["played"] = [entry, *mine, *(
+            p for p in old if p["app"] != entry["app"])]
+        self.save()
+
     def remember_position(self, entry, position, duration):
         """Continue watching: kept between 1 and 95 % of the video."""
         items = [i for i in self.profile["continue"]

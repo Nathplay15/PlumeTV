@@ -119,6 +119,30 @@ class NativeTest(unittest.TestCase):
             ui.step()
         self.assertGreater(len(seen), 2)  # held down: goes on
 
+    def test_ok_held_opens_the_options(self):
+        self.start()
+        ui = self.ui
+
+        def key(kind):
+            pygame.event.post(pygame.event.Event(
+                kind, key=pygame.K_RETURN, unicode="", mod=0))
+        self.assertTrue(ui.spots[ui.focus].item.get("menu"))
+        with mock.patch.object(ui, "activate") as opened:
+            key(pygame.KEYDOWN)
+            ui.step()
+            opened.assert_not_called()
+            key(pygame.KEYUP)
+            ui.step()
+            opened.assert_called_once()  # a short press
+            key(pygame.KEYDOWN)
+            end = time.time() + 1.2
+            while time.time() < end:
+                ui.step()
+            key(pygame.KEYUP)
+            ui.step()
+            opened.assert_called_once()
+        self.assertEqual(len(ui.layers), 1)
+
     def test_screen_mode_suits_a_small_board(self):
         from system.native_ui import small_mode
         self.assertEqual(small_mode([(5120, 2160), (1920, 1080),

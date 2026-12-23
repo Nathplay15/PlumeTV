@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.3
+
+- Hold OK on a card to open its options (favourites, move, delete): many
+  TV remotes have no Menu key. The screen says so when there are some.
+- Apps open on something to do: YouTube shows what was watched, past
+  searches and ideas; Radio shows your stations, the last ones and more
+  kinds of the country; Music shows popular podcasts.
+- Radio: hold OK on a station to keep it in "My stations".
+- Photos, Files, Music, Karaoke, Cameras, Network folders and the
+  assistant say what to do when they are empty, and offer it.
+- Settings: plain names and one line of explanation where it helps.
+- A server that is switched off is no longer called a lost connection.
+- The name of each app is always shown under its card.
+
 ## 0.3.2
 
 - Sound goes to the TV by default. The sound system could choose the

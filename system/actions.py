@@ -273,6 +273,11 @@ class Actions:
                  "app": app, "live": live, "url": url, "audio": audio,
                  "yt": yt, "retry": retry,
                  "session": found.get("session", "")}
+        if app in ("youtube-lite", "radio", "music") and key and title:
+            self.state.push_played({k: v for k, v in {
+                "url": url, "title": title, "app": app, "key": key,
+                "image": image, "audio": audio, "live": live,
+                "yt": yt}.items() if v})
         return self.launch(cmd, "audio" if audio else "player", app, title,
                            entry=entry)
 
@@ -321,6 +326,20 @@ class Actions:
         on = self.state.toggle_favorite(f"tv:{id}")
         return {"reload": True, "toast": ("★ " if on else "☆ ")
                 + self.state.t("favorites")}
+
+    def do_radio_keep(self, station):
+        """On or off the first row of the radio."""
+        args = {k: station.get(k) for k in (
+            "url", "title", "app", "key", "audio", "live", "image")}
+        if not player.valid_url(str(args["url"]), []):
+            raise ValueError("url not allowed")
+        mine = self.state.profile.setdefault("radios", [])
+        left = [r for r in mine if r["key"] != args["key"]]
+        on = len(left) == len(mine)
+        self.state.profile["radios"] = [args, *left][:40] if on else left
+        self.state.save()
+        return {"reload": True, "toast": ("★ " if on else "☆ ")
+                + self.state.t("my_radios")}
 
     def do_forget_position(self, key):
         p = self.state.profile

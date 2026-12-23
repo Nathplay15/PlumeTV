@@ -103,6 +103,7 @@ class Inputs:
         self.web = False        # our extension runs in the page
         self.remap = {}         # name -> keys this program expects
         self.open = {}          # path -> (device, kind)
+        self.ok_down = False    # held in the interface
         self.held = {}          # name -> (since, next repeat)
         self.axes = {}
         self.lock = threading.RLock()
@@ -127,7 +128,7 @@ class Inputs:
         self.swap = s["buttonLayout"] == "swap-ab"
         self.dead = s["stickDeadzone"] / 100
         with self.lock:
-            self.held.clear()
+            self.let_go()
         self.regrab()
 
     def devices(self):
@@ -146,7 +147,7 @@ class Inputs:
     def switch(self, mode, quiet=False):
         self.mode = mode
         with self.lock:
-            self.held.clear()
+            self.let_go()
             # Hide the pointer in the corner, or bring it to the middle.
             far = (-900, -500) if mode == "pointer" else (9000, 9000)
             if self.core.running and not self.core.state.light \
@@ -237,7 +238,7 @@ class Inputs:
 
     def overlay_changed(self):
         with self.lock:
-            self.held.clear()
+            self.let_go()
         self.regrab()
 
     @property
@@ -337,13 +338,35 @@ class Inputs:
         with self.lock:
             if not down:
                 self.held.pop(name, None)
+                if name == "ok":
+                    self.ok_up()
                 return
             if name in self.held:
                 return
             self.held[name] = [now, now + (.016 if self.pointing
                                            and name in ARROWS else .42)]
-        self.tap(name) if not (self.pointing and name in ARROWS) \
-            else self.move(name, 6)
+        if name == "ok" and self.mode == "keys" and not (
+                self.core.running or self.core.overlay
+                or self.direct_player):
+            # The interface tells a short press from a long one.
+            self.last_remote, self.seen = now, True
+            self.core.active_at = time.time()
+            if not self.system_key(name):
+                self.ok_down = True
+                self.emit(KEYS["ok"], 1)
+        elif self.pointing and name in ARROWS:
+            self.move(name, 6)
+        else:
+            self.tap(name)
+
+    def ok_up(self):
+        if self.ok_down:
+            self.ok_down = False
+            self.emit(KEYS["ok"], 0)
+
+    def let_go(self):
+        self.held.clear()
+        self.ok_up()
 
     def repeat(self):
         now = time.monotonic()
@@ -464,7 +487,7 @@ class Inputs:
                                         getattr(device, "ours", False))
                 except OSError:  # unplugged
                     self.open.pop(path, None)
-                    self.held.clear()
+                    self.let_go()
                     device.close()
             if self.pending:
                 self.regrab()

@@ -2,12 +2,13 @@
 screen; both front-ends draw the same result."""
 import json
 import random
-
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import device, live
@@ -25,6 +26,30 @@ CORES = {".nes": "nestopia", ".gb": "gambatte", ".gbc": "gambatte",
          ".pce": "mednafen_pce_fast", ".nds": "desmume",
          ".cue": "mednafen_psx", ".chd": "mednafen_psx"}
 HEAVY_CORES = {"mednafen_psx", "desmume"}
+
+
+def played(core, app):
+    """What this profile played there, to find it again in one press."""
+    return [item(e["title"], act("play", **e), id=e["key"],
+                 image=e.get("image"), icon="play" if e.get("audio")
+                 else "video") for e in core.state.profile.get("played", [])
+            if e["app"] == app][:12]
+
+
+def together(*jobs):
+    """Several requests at once; one that fails leaves its row empty."""
+    def safely(job):
+        try:
+            return job()
+        except (OSError, ValueError, KeyError, TypeError,
+                AttributeError) as exc:
+            print(f"row: {exc!r}", file=sys.stderr)
+            return exc
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        done = list(pool.map(safely, jobs))
+    if all(isinstance(d, Exception) for d in done):
+        raise done[0]
+    return [[] if isinstance(d, Exception) else d for d in done]
 
 
 def quote(value):
@@ -91,12 +116,15 @@ def files_app(kinds, app, style="list"):
                   for d in core.drives()]
         drives += [item(n["name"], go(f"app/{app}/dir/{quote(n['path'])}"),
                         icon="nas", id=n["path"]) for n in core.nas_mounts()]
+        plugged = bool(drives)
         local = core.state.dir / "media"
         if local.is_dir() and any(local.iterdir()):
             drives.append(item("PlumeTV", go(
                 f"app/{app}/dir/{quote(local)}"), icon="folder"))
-        return screen(core.app_name(app), [row(t("storage"), drives, "wide")],
-                      empty=t("plug_usb"), refresh=4)
+        drives.append(item(t("open_network_folder"), go(
+            "app/nas-discovery"), icon="nas", id="network"))
+        return screen(core.app_name(app), [row("", drives, "wide")],
+                      subtitle=None if plugged else t("help_usb"), refresh=4)
     return browse
 
 
@@ -121,7 +149,7 @@ def photo_frame(core, path, query):
                 break
     if not pics:
         return screen(core.app_name("photo-frame"), [],
-                      empty=core.state.t("plug_usb"), refresh=4)
+                      empty=core.state.t("help_usb"), refresh=4)
     random.shuffle(pics)
     return {"title": "", "layout": "slideshow", "rows": [], "start": 0,
             "auto": True, "images": [f"/photo?path={quote(p)}" for p in pics]}
@@ -395,20 +423,31 @@ def youtube(core, path, query):
     core.tube.warm()
     history = core.state.data.setdefault("yt_history", [])
     rows = [row("", [item(t("search"), act(
-        "app_search", ask("YouTube"), app="youtube-lite"), icon="search")]
-        + [item(h, go(f"app/youtube-lite/q/{quote(h)}"), icon="history")
-           for h in history[:6]], "wide")]
-    if path[:1] == ["q"]:
+        "app_search", ask("YouTube"), app="youtube-lite"), icon="search")], "wide")]
+    if path[:1] in (["q"], ["topic"]):
         results = [item(v["title"], act(
             "play", url=f"https://www.youtube.com/watch?v={v['id']}",
             title=v["title"], app="youtube-lite", key=f"yt:{v['id']}",
             image=f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg", yt=True),
             image=f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg",
             subtitle=v.get("channel") or "", id=v["id"],
-            badge=v.get("length")) for v in core.youtube_search(path[1])]
+            badge=v.get("length")) for v in core.youtube_search(
+                path[1], path[0] == "q")]
         rows.insert(0, row(path[1], results, "video"))
         if not results:
             return screen("YouTube", rows, empty=t("no_results"))
+        return screen("YouTube", rows)
+    rows += [row(t("watched"), played(core, "youtube-lite"), "video"),
+             row(t("past_searches"), [item(h, go(
+                 f"app/youtube-lite/q/{quote(h)}"), icon="history")
+                 for h in history[:6]], "wide"),
+             row(t("ideas"), [item(t(f"topic_{k}"), go(
+                 f"app/youtube-lite/topic/{quote(t(f'topic_{k}'))}"),
+                 icon=icon, id=k) for k, icon in (
+                     ("music", "music"), ("news", "live"),
+                     ("cartoons", "star"), ("documentary", "video"),
+                     ("cooking", "timer"), ("sport", "game"),
+                     ("travel", "globe"), ("comedy", "mic"))], "tile")]
     return screen("YouTube", rows)
 
 
@@ -419,19 +458,27 @@ RADIO = "https://de1.api.radio-browser.info/json/stations"
 def radio(core, path, query):
     t = core.state.t
     country = core.state.settings["country"] or "FR"
+    mine = core.state.profile.get("radios", [])
+
+    def station(play):
+        """Hold OK: keep it on the first row, or not any more."""
+        args = play["args"]
+        kept = any(r["key"] == args["key"] for r in mine)
+        return item(args["title"][:60], play, id=args["key"], icon="mic",
+                    image=args.get("image"), menu=[item(
+                        t("drop_radio" if kept else "keep_radio"),
+                        act("radio_keep", station=args), icon="star")])
 
     def stations(url):
         out = []
-        for s in core.http.json(url):
+        for s in url if isinstance(url, list) else core.http.json(url):
             if not s.get("url_resolved"):
                 continue
             key = f"radio:{s['stationuuid']}"
             play = act("play", url=s["url_resolved"], title=s["name"].strip(),
                        app="radio", key=key, audio=True, live=True,
                        image=s.get("favicon"))
-            out.append(item(s["name"].strip()[:60], play, id=key, icon="mic",
-                            image=s.get("favicon"),
-                            subtitle=(s.get("tags") or "").split(",")[0]))
+            out.append(station(play))
         return out
     top = "?hidebroken=true&order=clickcount&reverse=true&limit=40"
     find = item(t("search"), act("app_search", ask(t("radio_search")),
@@ -440,28 +487,55 @@ def radio(core, path, query):
         return screen(path[1], [row("", stations(
             f"{RADIO}/search{top}&name={quote(path[1])}"), "square")],
             empty=t("no_results"))
-    rows = [row("", [find], "wide"),
-            row(country, stations(f"{RADIO}/bycountrycodeexact/{country}"
-                                  f"{top}"), "square")]
-    rows += [row(tag.capitalize(), stations(
-        f"{RADIO}/bytagexact/{tag}{top}"), "square")
-        for tag in ("jazz", "rock", "classical")]
-    return screen(core.app_name("radio"), rows)
+    kinds = [("pop", "Pop"), ("rock", "Rock"), ("news", t("topic_news")),
+             ("jazz", "Jazz"), ("classical", t("topic_classical"))]
+    urls = [f"{RADIO}/bycountrycodeexact/{country}{top}"] + [
+        f"{RADIO}/search{top}&countrycode={country}&tag={tag}"
+        for tag, _ in kinds]
+    # Kept for ten minutes: the way back from a station is immediate.
+    found = core.cached(f"radio:{country}", 600, lambda: together(*(
+        lambda u=u: core.http.json(u) for u in urls)))
+    recent = [station(act("play", **e))
+              for e in core.state.profile.get("played", [])
+              if e["app"] == "radio"][:12]
+    return screen(core.app_name("radio"), [
+        row("", [find], "wide"),
+        row(t("my_radios"), [station(act("play", **r)) for r in mine],
+            "square"),
+        row(t("listened"), recent, "square"),
+        *(row(name, stations(data), "square") for name, data in zip(
+            [core.countries().get(country, country)]
+            + [n for _, n in kinds], found))])
+
+
+ITUNES = "https://itunes.apple.com"
 
 
 def music(core, path, query):
     t = core.state.t
     if path[:1] in (["dir"], ["show"]):
         return files_app(AUDIO, "music")(core, path, query)
-    if path[:1] == ["q"]:
-        data = core.http.json("https://itunes.apple.com/search?media=podcast"
-                              f"&limit=30&term={quote(path[1])}")
-        return screen(path[1], [row(t("podcasts"), [item(
-            p["collectionName"], go(
-                f"app/music/feed/{quote(p['feedUrl'])}"),
+
+    def shows(data):
+        return [item(p["collectionName"], go(
+            f"app/music/feed/{quote(p['feedUrl'])}"),
             image=p.get("artworkUrl600"), id=str(p["collectionId"]),
-            subtitle=p.get("artistName", "")) for p in data.get("results", [])
-            if p.get("feedUrl")], "square")], empty=t("no_results"))
+            icon="mic", subtitle=p.get("artistName", ""))
+            for p in data.get("results", []) if p.get("feedUrl")]
+
+    def popular():
+        """The most followed ones of the country."""
+        land = (core.state.settings["country"] or "FR").lower()
+        top = core.http.json(f"{ITUNES}/{land}/rss/toppodcasts/limit=20/json",
+                             timeout=6)
+        ids = [e["id"]["attributes"]["im:id"] for e in top["feed"]["entry"]]
+        return core.http.json(f"{ITUNES}/lookup?country={land}"
+                              f"&id={','.join(ids)}", timeout=6)
+    if path[:1] == ["q"]:
+        data = core.http.json(f"{ITUNES}/search?media=podcast"
+                              f"&limit=30&term={quote(path[1])}")
+        return screen(path[1], [row(t("podcasts"), shows(data), "square")],
+                      empty=t("no_results"))
     if path[:1] == ["feed"]:
         title, episodes = core.podcast(path[1])
         return screen(title, [row("", [item(e["title"], act(
@@ -469,10 +543,20 @@ def music(core, path, query):
             key=e["url"]), icon="play", subtitle=e["date"], id=e["url"])
             for e in episodes], "list")], empty=t("no_media"))
     base = files_app(AUDIO, "music")(core, [], query)
-    base["rows"].insert(0, row(t("podcasts"), [item(t("search"), act(
-        "app_search", ask(t("podcasts")), app="music"), icon="search")],
-        "wide"))
-    base.pop("empty", None)
+    try:
+        top = shows(core.cached("podcasts", 6 * 3600, popular))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"podcasts: {exc!r}", file=sys.stderr)
+        top = []
+    base["rows"][0]["title"] = t("topic_music")
+    base["rows"] = [r for r in (
+        row(t("listened"), played(core, "music"), "list"),
+        row(t("podcasts"), [item(t("search"), act(
+            "app_search", ask(t("podcasts")), app="music"), icon="search")],
+            "wide"),
+        row(t("popular_podcasts"), top, "square"), *base["rows"])
+        if r["items"]]
+    base["refresh"] = 30
     return base
 
 
@@ -557,7 +641,8 @@ def cameras(core, path, query):
             for c in core.state.data.get("cameras", [])]
     return screen(core.app_name("home-cameras"), [row("", cams + [item(
         t("add_camera"), act("camera_add", ask("RTSP / HTTP", "rtsp://")),
-        icon="plus")], "wide")])
+        icon="plus")], "wide")], subtitle=None if cams else t(
+            "help_cameras"))
 
 
 def nas(core, path, query):
@@ -586,7 +671,8 @@ def nas(core, path, query):
                           row(t("network"), hosts + [item(
                               t("server"), act("nas_open", ask(
                                   t("server"), "192.168.1.")),
-                              icon="plus")], "wide")])
+                              icon="plus", subtitle=t("other_computer"))],
+                              "wide")], subtitle=t("help_nas"))
 
 
 def downloads(core, path, query):
@@ -614,14 +700,17 @@ def repair(core, path, query):
         return {"title": t("logs"), "layout": "text", "rows": [],
                 "text": out or "—"}
     return screen(core.app_name("repair-mode"), [row("", [
-        item(t("restart_ui"), act("restart_ui"), icon="restart"),
+        item(t("restart_ui"), act("restart_ui"), icon="restart",
+             subtitle=t("hint_restart_ui")),
         item(t("restart"), act("reboot", confirm=t("restart") + " ?"),
              icon="power"),
         item(t("rollback"), act("ota_rollback", confirm=t("rollback") + " ?"),
-             icon="restore"),
-        item(t("logs"), go("app/repair-mode/logs"), icon="file"),
+             icon="restore", subtitle=t("hint_rollback")),
+        item(t("logs"), go("app/repair-mode/logs"), icon="file",
+             subtitle=t("hint_logs")),
         item(t("factory_reset"), act("factory_reset", confirm=t(
-            "factory_reset") + " ?"), icon="trash")], "wide")])
+            "factory_reset") + " ?"), icon="trash",
+             subtitle=t("hint_factory_reset"))], "list")])
 
 
 # ---- AI assistant (own key, official APIs) --------------------------------------
@@ -675,7 +764,8 @@ def assistant(core, path, query):
     if provider not in AI:
         return screen(title, [row(t("ai_provider"), [item(
             name, act("set", key="aiProvider", value=pid), icon="robot",
-            id=pid) for pid, (name, *_) in AI.items()], "wide")])
+            id=pid) for pid, (name, *_) in AI.items()], "wide")],
+            subtitle=t("help_ai_pick"))
     needs_key = AI[provider][3] and not core.state.secrets.get("ai_key")
     needs_host = provider == "ollama" and not s["aiEndpoint"]
     rows = []
@@ -699,7 +789,8 @@ def assistant(core, path, query):
         return screen(title, rows, hero={"title": core.last_answer[0],
                                          "text": core.last_answer[1],
                                          "icon": "robot"})
-    return screen(title, rows)
+    return screen(title, rows, subtitle=t("help_ai_key")
+                  if needs_key else None)
 
 
 # ---- family games: memory, tic-tac-toe, quiz -------------------------------------

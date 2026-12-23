@@ -126,6 +126,40 @@ class ScreensTest(unittest.TestCase):
         self.assertGreater(len(used), 100)
         self.assertEqual(sorted(used - set(english)), [])
 
+    def test_app_first_pages(self):
+        """Each app opens on something to do, not on an empty page."""
+        c = demo_core("pi3")
+        titles = lambda path: [r["title"] for r in c.screen(path)["rows"]]  # noqa: E731,E501
+        self.assertEqual(len(c.screen("app/youtube-lite")["rows"][-1][
+            "items"]), 8)
+        c.youtube_search = lambda text, remember=True: []
+        page = c.screen("app/radio")
+        first = page["rows"][1]["items"][0]
+        keep = first["menu"][0]["open"]
+        self.assertFalse(c.action(keep["action"], keep["args"]).get("error"))
+        c.state.push_played({k: v for k, v in first["open"]["args"].items()})
+        self.assertEqual(titles("app/radio")[1:3], [
+            c.state.t("my_radios"), c.state.t("listened")])
+        c.action(keep["action"], keep["args"])
+        self.assertNotIn(c.state.t("my_radios"), titles("app/radio"))
+        self.assertIn(c.state.t("popular_podcasts"), titles("app/music"))
+        page = c.screen("app/photos")
+        self.assertTrue(page["subtitle"])
+        self.assertEqual(page["rows"][0]["items"][-1]["id"], "network")
+
+    def test_silent_server_is_not_a_cut_cable(self):
+        from system import device
+        core = demo_core("pi3")
+        for links, title, buttons in (([{"name": "x"}], "no_answer", 1),
+                                      ([], "offline", 2)):
+            with mock.patch.object(device, "network_status",
+                                   return_value=links), \
+                    mock.patch("system.screens.render",
+                               side_effect=OSError("down")):
+                page = core.screen("app/jellyfin")
+            self.assertEqual(page["hero"]["title"], core.state.t(title))
+            self.assertEqual(len(page["rows"][0]["items"]), buttons)
+
 
 class RemoteHelpTest(unittest.TestCase):
     def test_explained_once_then_opens(self):
@@ -801,6 +835,19 @@ class InputsTest(unittest.TestCase):
         e = self.mod.e
         self.inputs.on_pad(mock.Mock(path="/dev/x"), mock.Mock(
             type=e.EV_KEY, code=code, value=value))
+
+    def test_ok_can_be_held(self):
+        """The interface hears the press and the release apart."""
+        self.core.running = self.core.overlay = None
+        ok, name = self.mod.KEYS["ok"], "ok"
+        keys = lambda: [s for s in self.sent if ok in s]  # noqa: E731
+        self.inputs.hold(name, True)
+        down = len(keys())
+        self.inputs.hold(name, False)
+        self.assertEqual((down, len(keys())), (1, 2))
+        self.inputs.hold(name, True)
+        self.inputs.let_go()  # the remote disappears: never left down
+        self.assertEqual(len(keys()), 4)
 
     def test_pad_buttons_are_keys(self):
         e = self.mod.e

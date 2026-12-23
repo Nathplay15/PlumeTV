@@ -293,7 +293,7 @@ class UI:
         # Repeated in step(): the timer of pygame counts a press twice
         # when a picture takes longer to draw than the press itself.
         pygame.key.set_repeat()
-        self.held = None
+        self.held = self.waiting = None
         self.measure()
 
     def reopen(self):
@@ -826,6 +826,14 @@ class UI:
                 i is not None and self.activate(item["menu"][i])))
 
     # -- keys -------------------------------------------------------------------------
+    LONG = .7  # OK held: the options, for remotes without a Menu key
+
+    def ok_released(self):
+        item, self.waiting = self.waiting, None
+        if item:
+            self.activate(item[0])
+            self.dirty = True
+
     def wake(self):
         self.last_input = time.time()
         if self.saver:
@@ -864,6 +872,9 @@ class UI:
             return None
         item = self.spots[self.focus].item
         if name == "ok":
+            if item.get("menu") and self.held:  # a long press opens it
+                self.waiting = item, time.monotonic() + self.LONG
+                return None
             return self.activate(item)
         if name == "menu":
             return self.open_menu(item)
@@ -1363,6 +1374,8 @@ class UI:
             if self.scroll < 3 * self.u or self.search or \
                     self.tab is not None:
                 self.draw_header()
+            if self.view:
+                self.draw_tip()
             if getattr(self, "slow_at", 0) and time.time() > self.slow_at:
                 text = self.words(self.t("loading"), 1.8, DIM)
                 self.window.blit(text, ((self.width - text.get_width()) // 2,
@@ -1534,15 +1547,29 @@ class UI:
             self.draw_spot(*front, True)
         self.window.set_clip(None)
 
+    def draw_tip(self):
+        """Many people never learn that a card has options."""
+        if self.tab is not None or not 0 <= self.focus < len(self.spots) or \
+                not self.spots[self.focus].item.get("menu") or \
+                (self.search and self.search["active"]):
+            return
+        text = self.words(self.t("hold_ok"), 1.2, INK, 500)
+        w, h = text.get_width() + 2.4 * self.u, 2.9 * self.u
+        x = self.margin if self.rtl else self.width - self.margin - w
+        y = self.height - h - 1.2 * self.u - self.over_y
+        self.put(self.box(w, h, 1.4, (*DARK, 215)), x, y)
+        self.put(text, x + 1.2 * self.u, y + .62 * self.u)
+
     def draw_spot(self, spot, x, y, on):
         if spot.style in BUTTONS:
             return self.put(self.pill(spot, on), x, y)
         surface, edge, dx, dy = self.card(spot, on)
         self.put(surface, x - dx - edge, y - dy - edge)
-        if not spot.label or (spot.style == "app" and not on):
+        if not spot.label:
             return None
         room = spot.w
-        title = self.words(spot.item["title"], 1.3, INK, 500, room)
+        title = self.words(spot.item["title"], 1.3, DIM if spot.style == "app"
+                           and not on else INK, 500, room)
         centre = spot.style in ("app", "appgrid", "square")
         at = y + spot.h + self.u * (1.1 if on else .8)
         self.put(title, x + (room - title.get_width()) / 2 if centre else x,
@@ -1848,7 +1875,7 @@ class UI:
             if self.failures > 5:  # not passing: start again cleanly
                 raise
             traceback.print_exc()
-            self.held = None
+            self.held = self.waiting = None
             time.sleep(.1)
             return True
 
@@ -1884,12 +1911,18 @@ class UI:
             elif event.type == pygame.KEYUP and self.held and \
                     event.key == self.held[0].key:
                 self.held = None
+                self.ok_released()
             self.handle(event)
             event = pygame.event.poll()
         # Every release was read: what is left is really held down.
         if self.held and time.monotonic() >= self.held[1]:
             self.held = (self.held[0], time.monotonic() + .095)
-            self.handle(self.held[0])
+            if KEYS.get(self.held[0].key) != "ok":
+                self.handle(self.held[0])
+            elif self.waiting and time.monotonic() >= self.waiting[1]:
+                item, self.waiting = self.waiting, None
+                self.open_menu(item[0])
+                self.dirty = True
         self.drain()
         return True
 
