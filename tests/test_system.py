@@ -713,6 +713,33 @@ class InputsTest(unittest.TestCase):
         self.core.overlay_event({"event": "closed"})
         self.assertIsNone(self.core.overlay)
 
+    def test_a_remote_that_says_it_is_a_keyboard(self):
+        e = self.mod.e
+        self.overlay()
+        pressed = [e.KEY_F10]
+        device = mock.Mock(ours=False, active_keys=lambda: pressed)
+        self.inputs.open = {"x": (device, "keyboard")}
+
+        def key(code):
+            for value in (1, 0):
+                self.inputs.on_key(mock.Mock(type=e.EV_KEY, code=code,
+                                             value=value), "keyboard")
+        self.assertTrue(self.core.show_overlay("menu"))
+        device.grab.assert_not_called()  # the program sees the release
+        pressed.clear()
+        self.assertTrue(self.inputs.pending)
+        self.inputs.regrab()
+        device.grab.assert_called_once()
+        key(e.KEY_RIGHT)
+        self.assertEqual(self.told[-1], {"cmd": "key", "name": "right"})
+        self.sent.clear()
+        key(e.KEY_B)  # typing still works
+        key(e.KEY_SPACE)
+        self.assertEqual([c for _, c, v in self.sent if v],
+                         [e.KEY_B, e.KEY_SPACE])
+        self.core.close_overlay()
+        device.ungrab.assert_called_once()
+
     def test_keyboard_opens_only_for_a_remote(self):
         self.overlay()
         self.core.overlay_event({"event": "field"})

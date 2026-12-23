@@ -106,6 +106,7 @@ class Inputs:
         self.held = {}          # name -> (since, next repeat)
         self.axes = {}
         self.lock = threading.RLock()
+        self.pending = False    # a device to take once released
         self.seen = False      # somebody can drive the box
         self.last_remote = -99  # when a remote or a pad was last used
         self.reload()
@@ -163,11 +164,17 @@ class Inputs:
     def regrab(self):
         """Pads are ours except in games; remotes only while they
         drive the pointer, otherwise their arrows reach the page."""
+        self.pending = False
         for device, kind in list(self.open.values()):
-            want = (kind == "pad" and self.enabled and not self.pad_free) or (
-                kind == "remote" and self.translated)
+            want = (kind == "pad" and self.enabled and not self.pad_free) \
+                or self.drives(kind)
             try:
                 if want and not getattr(device, "ours", False):
+                    if device.active_keys():
+                        # Taken now, the program would never see the key
+                        # released and would repeat it for ever.
+                        self.pending = True
+                        continue
                     device.grab()
                 elif not want and getattr(device, "ours", False):
                     device.ungrab()
@@ -210,6 +217,14 @@ class Inputs:
         """The plain keys of a remote must not reach the program."""
         return self.mode == "pointer" or bool(self.remap) \
             or bool(self.core.overlay)
+
+    def drives(self, kind):
+        """The arrows of this device are for us. Many remotes have a
+        whole keyboard on their back, or say so: what we do not use is
+        passed on to the program."""
+        return kind == "remote" and self.translated or \
+            kind == "keyboard" and (self.mode == "pointer"
+                                    or bool(self.core.overlay))
 
     @property
     def pointing(self):
@@ -380,10 +395,11 @@ class Inputs:
             self.hold(pair[0], now < 0)
             self.hold(pair[1], now > 0)
 
-    def on_key(self, event, kind):
+    def on_key(self, event, kind, ours=True):
         if event.type != e.EV_KEY or event.value == 2:
             return
         self.seen = True
+        driven = ours and self.drives(kind)
         special = SPECIAL.get(event.code)
         run = self.core.running
         if event.code == e.KEY_F10 and run and run["kind"] != "player":
@@ -392,12 +408,13 @@ class Inputs:
         if kind == "keyboard" and event.code == e.KEY_HOME:
             special = None
         plain = PLAIN.get(event.code)
+        if kind == "keyboard" and driven and event.code == e.KEY_SPACE:
+            plain = None
         if special:
-            if kind == "remote" and self.translated or \
+            if driven or \
                     special not in ("play",) or self.direct_player:
                 self.hold(special, bool(event.value))
-        elif plain and (self.direct_player or (
-                kind == "remote" and self.translated)):
+        elif plain and (self.direct_player or driven):
             self.hold(plain, bool(event.value))
         elif plain == "back" and event.value:  # let it act, watch a hold
             with self.lock:
@@ -405,6 +422,8 @@ class Inputs:
                 self.held["back"] = [now, now + 1.05]
         elif plain == "back":
             self.hold("back", False)
+        elif kind == "keyboard" and driven and not plain:
+            self.emit(event.code, event.value)
 
     def scan(self):
         for path in evdev.list_devices():
@@ -441,11 +460,14 @@ class Inputs:
                         if kind == "pad":
                             self.on_pad(device, event)
                         else:
-                            self.on_key(event, kind)
+                            self.on_key(event, kind,
+                                        getattr(device, "ours", False))
                 except OSError:  # unplugged
                     self.open.pop(path, None)
                     self.held.clear()
                     device.close()
+            if self.pending:
+                self.regrab()
             try:
                 self.repeat()
             except Exception as exc:
