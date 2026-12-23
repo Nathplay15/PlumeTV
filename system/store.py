@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from . import device
 from .session import labwc
 from .state import read_json, write_json
 
@@ -79,12 +80,17 @@ class Store:
 
     def upgrade(self):
         """Debian's corrections, for the system and the installed apps.
-        Settings files changed by PlumeTV are kept."""
+        Settings files changed by PlumeTV are kept. A new kernel is a
+        new package: the old one stays until the new one has started."""
+        old = [k for k in device.old_kernels() if Path(
+            f"/var/lib/dpkg/info/linux-image-{k}.list").exists()]
         steps = [["dpkg", "--configure", "-a"],  # after a power cut
                  ["apt-get", "update"],
-                 ["apt-get", "upgrade", "-y",
+                 ["apt-get", "upgrade", "-y", "--with-new-pkgs",
                   "-o", "Dpkg::Options::=--force-confdef",
                   "-o", "Dpkg::Options::=--force-confold"],
+                 *([["apt-get", "purge", "-y", *(
+                     f"linux-image-{k}" for k in old)]] if old else []),
                  ["apt-get", "clean"]]
         try:
             for step in steps:

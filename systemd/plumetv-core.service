@@ -1,6 +1,7 @@
 [Unit]
 Description=PlumeTV core (settings, apps, remotes, updates)
-After=dbus.service NetworkManager.service systemd-tmpfiles-setup.service
+# Not after the network: the first picture would wait for it.
+After=dbus.service systemd-tmpfiles-setup.service
 Wants=NetworkManager.service
 
 [Service]

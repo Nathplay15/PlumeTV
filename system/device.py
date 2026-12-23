@@ -350,6 +350,52 @@ def set_sink(name):
 
 
 # ---- HDMI-CEC ---------------------------------------------------------
+def kernel_key(release):
+    """((version numbers), kind of board) of 6.12.47+rpt-rpi-v7."""
+    version, _, board = release.partition("+")
+    return tuple(int(n) for n in re.findall(r"\d+", version)), board
+
+
+def kernels(modules="/lib/modules"):
+    """What is installed, complete, the newest last."""
+    return sorted((p.parent.name for p in Path(modules).glob(
+        "*/modules.dep")), key=kernel_key)
+
+
+def kernel_waiting(modules="/lib/modules", running=None):
+    """The newer one that the next start will use, or None."""
+    running = running or os.uname().release
+    mine = kernel_key(running)
+    newer = [k for k in kernels(modules) if kernel_key(k)[1] == mine[1]
+             and kernel_key(k)[0] > mine[0]]
+    return newer[-1] if newer else None
+
+
+def old_kernels(modules="/lib/modules", running=None):
+    """All but the newest of each board, and the one that runs."""
+    newest = {kernel_key(k)[1]: k for k in kernels(modules)}
+    keep = {running or os.uname().release, *newest.values()}
+    return [k for k in kernels(modules) if k not in keep]
+
+
+def login_barrier_off(etc="/etc/systemd/system"):
+    """Debian holds every session, ours included, until the network is
+    there. An empty file of the same name takes that rule away."""
+    rule = Path(etc) / "user@.service.d/10-login-barrier.conf"
+    if not rule.exists():
+        rule.parent.mkdir(parents=True, exist_ok=True)
+        rule.touch()
+
+
+def idle_units(light):
+    """Text consoles, smart cards, LVM checks... The start-up chip
+    that rpi-eeprom-update cares for exists on Pi 4 and 5 only."""
+    return ["keyboard-setup.service", "console-setup.service",
+            "openvpn.service", "e2scrub_reap.service",
+            "e2scrub_all.timer", "pcscd.socket"] + (
+                ["rpi-eeprom-update.service"] if light else [])
+
+
 def cec_devices():
     return sorted(str(p) for p in Path("/dev").glob("cec*"))
 

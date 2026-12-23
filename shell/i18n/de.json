@@ -380,5 +380,9 @@
  "check_failed": "Es geht noch nicht",
  "check_failed_help": "HDMI-Kabel und Eingang des Fernsehers prüfen, dann von vorn. Das Protokoll zeigt, was die Box gefunden hat.",
  "check_other": "Anderer Player gewählt, noch einmal versuchen",
- "hint_repair": "Protokoll, Neustart, Reparatur"
+ "hint_repair": "Protokoll, Neustart, Reparatur",
+ "subtitle_delay": "Untertitel-Verzögerung",
+ "from_start": "Von vorn beginnen",
+ "film_keys": "OK: Pause  ·  ◀ ▶: spulen  ·  ▼: Optionen",
+ "live_keys": "▲ ▼: Sender  ·  OK: Optionen"
 }

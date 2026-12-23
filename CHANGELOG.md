@@ -2,6 +2,16 @@
 
 ## 0.3.4
 
+- New panel during films and channels: title, time bar, and options with
+  the arrows. Language, subtitles and their delay, volume, sleep timer,
+  start again, next episode. The same on every Raspberry Pi. Left and
+  right: several presses make one jump, a held key goes faster.
+- What is chosen there for an episode is kept for the whole series.
+- The first picture no longer waits for the network at each start, and
+  services that a TV never uses are off.
+- New Linux kernels are installed at night too. The box restarts between
+  2 and 6 when nobody watches and nothing records, without waking the TV.
+- Compilers and other unused packages left the image (150 MB).
 - New "Check sound and picture": plays a sound, then a short film, and
   changes the output or the player until you hear and see them. Offered at
   the end of the set-up and at the top of Settings > System.

@@ -380,5 +380,9 @@
  "check_failed": "Todavía no funciona",
  "check_failed_help": "Revisa el cable HDMI y la entrada de la tele y empieza de nuevo. El registro dice qué encontró la caja.",
  "check_other": "Otro reproductor elegido, prueba otra vez",
- "hint_repair": "Registro, reinicio, reparaciones"
+ "hint_repair": "Registro, reinicio, reparaciones",
+ "subtitle_delay": "Retraso de subtítulos",
+ "from_start": "Volver a empezar",
+ "film_keys": "OK: pausa  ·  ◀ ▶: mover  ·  ▼: opciones",
+ "live_keys": "▲ ▼: canal  ·  OK: opciones"
 }

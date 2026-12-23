@@ -1,6 +1,8 @@
 [Unit]
 Description=PlumeTV screen
-After=plumetv-core.service systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service
+# systemd-user-sessions, which waits for the network, normally allows
+# logins: done below instead.
+After=plumetv-core.service systemd-tmpfiles-setup.service plymouth-quit-wait.service getty@tty1.service
 Wants=plumetv-core.service
 Conflicts=getty@tty1.service
 
@@ -25,6 +27,7 @@ Environment=QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
 Environment=WLR_LIBINPUT_NO_DEVICES=1
 Environment=SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/plumetv/gamecontrollerdb.txt
 # A session only gets the screen while its console is in front.
+ExecStartPre=-+/usr/bin/rm -f /run/nologin
 ExecStartPre=-+/usr/bin/chvt 1
 ExecStart=/usr/bin/python3 /opt/plumetv/system/session.py
 # Before the core and its background work.

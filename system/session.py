@@ -57,14 +57,6 @@ class Agent:
         if cmd == "stop":
             self.stop()
             return {"ok": True}
-        if cmd == "osd":
-            text = str(message.get("text", ""))
-            if self.engine == "vlc":
-                threading.Thread(target=self.note, args=(text,),
-                                 daemon=True).start()
-            else:
-                self.mpv("show-text", text, 6000)
-            return {"ok": True}
         return {"ok": False, "error": "unknown command"}
 
     def launch(self, argv, kind):
@@ -105,13 +97,6 @@ class Agent:
                         return reply.get("data")
         except (OSError, ValueError):
             return None
-
-    def note(self, text):
-        """A few words above the film, with VLC."""
-        path = self.run / "note.txt"
-        path.write_text(text)
-        time.sleep(8)
-        path.write_text(" ")
 
     def look(self, engine):
         """What the player does: seconds played, length, anything on

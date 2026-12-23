@@ -380,5 +380,9 @@
  "check_failed": "Non funziona ancora",
  "check_failed_help": "Controlla il cavo HDMI e l'ingresso della TV, poi ricomincia. Il registro dice cosa ha trovato il box.",
  "check_other": "Altro lettore scelto, riprova",
- "hint_repair": "Registro, riavvio, riparazioni"
+ "hint_repair": "Registro, riavvio, riparazioni",
+ "subtitle_delay": "Ritardo sottotitoli",
+ "from_start": "Ricomincia dall'inizio",
+ "film_keys": "OK: pausa  ·  ◀ ▶: sposta  ·  ▼: opzioni",
+ "live_keys": "▲ ▼: canale  ·  OK: opzioni"
 }

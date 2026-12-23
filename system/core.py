@@ -24,7 +24,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from system import content, device, live, ota, player, screens, vlc  # noqa: E402,E501
+from system import (content, device, live, ota, panel, player,  # noqa: E402
+                    screens, vlc)
 from system.actions import Actions, compile_gently  # noqa: E402
 from system.tube import Tube, is_page  # noqa: E402
 from system.state import MODELS, State  # noqa: E402
@@ -70,6 +71,7 @@ class Core(Actions):
         self.last_answer = None
         self.last_beat = 0
         self.inputs = None
+        self.panel = panel.Panel(self)
         self.sleep_at = 0
         self.wifi_cache, self.bt_cache, self.modes_cache = [], [], []
         self._weather = (0, None)
@@ -370,6 +372,8 @@ class Core(Actions):
             if self.inputs:
                 self.inputs.set_mode(keys, kind == "game", kind == "web",
                                      remote)
+            if kind == "player":
+                self.panel.begin(info)
         return {"reload": audio, "toast": f"♪ {title}" if audio else None}
 
     def stop_running(self):
@@ -439,7 +443,8 @@ class Core(Actions):
             and here > length - max(15, length * .03) and self.in_a_row < 3 \
             and not self.state.time_over
 
-    def play_next(self, entry):
+    def play_next(self, entry, now=False):
+        """now: asked for with the remote, during the film."""
         client = content.jelly_client(self)
         try:
             it = client.after(entry["series"], entry["key"][9:])
@@ -449,12 +454,15 @@ class Core(Actions):
         if not it:
             return
         title = content.jelly_item(self, client, it)["title"]
-        self.toast(self.state.t("next_soon", title=title), "next")
-        began = time.time()
-        time.sleep(6)
-        if self.active_at > began or self.running:
-            return  # a key was pressed: stay here
-        self.in_a_row += 1
+        if now:
+            self.stop_running()
+        else:
+            self.toast(self.state.t("next_soon", title=title), "next")
+            began = time.time()
+            time.sleep(6)
+            if self.active_at > began or self.running:
+                return  # a key was pressed: stay here
+            self.in_a_row += 1
         active = self.active_at
         out = self.action("play", {
             "url": client.file(it["Id"]), "title": title, "app": "jellyfin",
@@ -491,6 +499,16 @@ class Core(Actions):
             self.emit("refresh")
 
     # -- live TV ------------------------------------------------------
+    def first_channels(self, wait=300):
+        """The box starts before the network: the known channels at
+        once, then the new ones and the guide when it is there."""
+        if not device.network_status():
+            self.load_channels(guide=False)
+            end = time.monotonic() + wait
+            while not device.network_status() and time.monotonic() < end:
+                time.sleep(2)
+        self.load_channels()
+
     def load_channels(self, guide=True):
         channels, guides = [], []
         for n, plist in enumerate(self.state.data.get("playlists", [])):
@@ -564,8 +582,7 @@ class Core(Actions):
             device.set_timezone(s["timezone"])
         device.wifi_country(s["country"])
         device.cec_setup()
-        if s["cecWake"]:
-            device.cec_wake()
+        self.wake_tv()
         ready = False
         end = time.monotonic() + 60
         while time.monotonic() < end:  # the TV session's PipeWire
@@ -578,6 +595,21 @@ class Core(Actions):
         device.set_volume(s["volume"], s["muted"])
         if s["resolution"] != "auto" and not self.state.light:
             device.set_resolution(s["resolution"])
+
+    def wake_tv(self):
+        """A start of our own at night must not light up the bedroom."""
+        quiet = time.time() - self.state.data.pop("quiet", 0) < 900
+        if self.state.settings["cecWake"] and not quiet:
+            device.cec_wake()
+
+    def tidy_services(self):
+        """Once: what a TV never uses slows down each start."""
+        if self.state.data.get("tidied") != 1:
+            self.state.data["tidied"] = 1
+            self.state.save()
+            device.login_barrier_off()
+            for unit in device.idle_units(self.state.light):
+                device.run(["systemctl", "disable", unit], 30)
 
     def tick(self):
         """Once a second: timers, recordings, sleep, guest expiry."""
@@ -598,7 +630,7 @@ class Core(Actions):
             for x in due:
                 self.emit("alarm", text=f"{x['label']}")
                 if self.running and self.running["kind"] == "player":
-                    self.session({"cmd": "osd", "text": f"{x['label']}"})
+                    self.panel.say(str(x["label"]), 10)
         for rec in self.state.data.get("recordings", []):
             if rec["state"] == "planned" and rec["start"] - 30 <= now:
                 rec["state"] = "missed" if rec["stop"] < now else "running"
@@ -642,17 +674,21 @@ class Core(Actions):
         unplugged at night. Never while something plays or records."""
         since = now - self.state.data.get("upgraded", 0)
         if not self.state.settings["autoUpdates"] or since < 20 * 3600 or \
-                not self.state.onboarded or self.running or \
-                self.now_playing or self.jobs or \
-                now - self.active_at < 1800:
-            return False
-        if any(r["state"] == "running" or r["state"] == "planned"
-               and r["start"] < now + 3 * 3600
-               for r in self.state.data.get("recordings", [])):
+                not self.state.onboarded or self.jobs or \
+                not self.nobody(now):
             return False
         used, total = device.disk_usage("/")
         return total - used > 1e9 and (
             3 <= time.localtime(now).tm_hour < 5 or since > 3 * 86400)
+
+    def nobody(self, now=None):
+        """Nothing plays or records, and no key for half an hour."""
+        now = now or time.time()
+        if self.running or self.now_playing or now - self.active_at < 1800:
+            return False
+        return not any(r["state"] == "running" or r["state"] == "planned"
+                       and r["start"] < now + 3 * 3600
+                       for r in self.state.data.get("recordings", []))
 
     def upgrade(self):
         browser = Path("/usr/lib/chromium/chromium")
@@ -660,6 +696,14 @@ class Core(Actions):
         ok, message = self.store.upgrade()
         if not ok:  # tried again tomorrow, nobody has to be disturbed
             print(f"upgrade: {message}", file=sys.stderr)
+        new = device.kernel_waiting()
+        if ok and new and new != self.state.data.get("kernel") and \
+                2 <= time.localtime().tm_hour < 6 and self.nobody():
+            print(f"upgrade: restart for kernel {new}", flush=True)
+            self.state.data.update(kernel=new, quiet=time.time())
+            self.state.save()
+            device.run(["systemctl", "reboot"])
+            return
         if before and browser.exists() and not self.running and \
                 browser.stat().st_mtime != before:
             self.do_restart_ui()  # the old one is gone from the disk
@@ -718,7 +762,7 @@ class Core(Actions):
         # and would translate it again at each start.
         compile_gently(self.state.root / "system")
         self.spawn("settings", self.apply_settings)
-        self.spawn("channels", self.load_channels)
+        self.spawn("channels", self.first_channels)
         last_channels = last_update = time.time()
         tool = False
         while True:
@@ -729,6 +773,7 @@ class Core(Actions):
                     tool = True
                     self.spawn("tool", self.first_youtube_tool)
                     self.spawn("player", self.first_player)
+                    self.spawn("tidy", self.tidy_services)
                 if time.time() - last_channels > 6 * 3600:
                     last_channels = time.time()
                     self.spawn("channels", self.load_channels)

@@ -293,9 +293,7 @@ class Actions:
             engine = "vlc" if real else "mpv"
             real = real or url
         if engine == "vlc":
-            cmd = vlc.command(real, self.state.settings, note=any(
-                x["due"] > time.time()
-                for x in self.state.data.get("timers", [])), **options)
+            cmd = vlc.command(real, self.state.settings, **options)
         else:
             cmd = player.mpv_command(
                 real, self.state.model, self.state.settings, audio=audio,
@@ -303,7 +301,8 @@ class Actions:
                 ytdl=self.youtube_tool() if pages else None, **options)
         entry = {"key": key, "title": title, "image": image or "",
                  "app": app, "live": live, "url": url, "audio": audio,
-                 "series": series,
+                 "series": series, "of": series or film,
+                 "names": found.get("names"),
                  "yt": yt, "retry": retry, "engine": engine, "again": again,
                  "session": found.get("session", "")}
         if app in ("youtube-lite", "radio", "music") and key and title:

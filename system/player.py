@@ -403,7 +403,12 @@ class Jellyfin:
                 subs = [self.base + now["DeliveryUrl"].replace(
                     ".subrip", ".srt")]
                 numbers["text_track"] = len(texts)  # added at the end
-        return {"url": url, "subs": subs, **numbers,
+        # In the order of the file, for the options during the film.
+        names = {k: [track_id(s) for s in inside if s["Type"] == k]
+                 for k in ("Audio", "Subtitle")} if streams else {}
+        if subs and names:
+            names["Subtitle"].append(track_id(text))
+        return {"url": url, "subs": subs, **numbers, "names": names,
                 "session": data.get("PlaySessionId") or ""}
 
     def stopped(self, item_id, session, seconds, over=True):

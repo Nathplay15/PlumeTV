@@ -20,7 +20,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import (content, device, live, ota, player,  # noqa: E402
+from system import (content, device, live, ota, panel, player,  # noqa: E402
                     server, state, tube, vlc)
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
@@ -319,6 +319,153 @@ class NightUpgradeTest(unittest.TestCase):
         self.assertIn("Dpkg::Options::=--force-confold", calls[2])
         self.assertFalse(self.core.store.upgrade()[0])
         self.assertEqual(len(calls), 6)  # stops at the failure
+
+
+    def test_new_kernel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("6.12.9+rpt-rpi-v7", "6.12.47+rpt-rpi-v7",
+                         "6.12.62+rpt-rpi-v7", "6.12.62+rpt-rpi-v8"):
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / "modules.dep").touch()
+            run = "6.12.47+rpt-rpi-v7"
+            self.assertEqual(device.kernel_waiting(tmp, run),
+                             "6.12.62+rpt-rpi-v7")
+            self.assertIsNone(device.kernel_waiting(
+                tmp, "6.12.62+rpt-rpi-v7"))
+            self.assertIsNone(device.kernel_waiting(tmp, "6.18.0-generic"))
+            self.assertEqual(device.old_kernels(tmp, run),
+                             ["6.12.9+rpt-rpi-v7"])
+
+    def test_restart_only_at_night_and_once(self):
+        core, calls = self.core, []
+        core.store.upgrade = lambda: (True, "")
+
+        def night(hour):
+            calls.clear()
+            clock = time.localtime(self.night + (hour - 3) * 3600)
+            with mock.patch.object(device, "kernel_waiting",
+                                   return_value="k2"), \
+                    mock.patch.object(device, "run", side_effect=lambda c, *_:
+                                      calls.append(c) or (True, "")), \
+                    mock.patch("system.core.time.localtime",
+                               return_value=clock):
+                core.upgrade()
+            return ["systemctl", "reboot"] in calls
+        self.assertFalse(night(15))
+        core.active_at = time.time()
+        self.assertFalse(night(3))
+        core.active_at = 0
+        self.assertTrue(night(3))
+        self.assertFalse(night(3))  # it did not start: no loop
+        with mock.patch.object(device, "cec_wake") as wake:
+            core.wake_tv()
+            wake.assert_not_called()  # the TV stays off
+            core.wake_tv()
+            wake.assert_called()
+
+
+    def test_channels_before_the_network(self):
+        core = self.core
+        with mock.patch.object(device, "network_status",
+                               side_effect=[[], [], [{"name": "e"}]]), \
+                mock.patch("system.core.time.sleep"), \
+                mock.patch.object(core, "load_channels") as load:
+            core.first_channels()
+        self.assertEqual(load.call_args_list,
+                         [mock.call(guide=False), mock.call()])
+
+
+class PanelTest(unittest.TestCase):
+    """What the remote does during a film."""
+    class Player:
+        def __init__(self):
+            self.did, self.view, self.here, self.paused = [], None, 100, False
+
+        def look(self):
+            return {"position": self.here, "duration": 6000,
+                    "paused": self.paused, "title": "Chaîne"}
+
+        def tracks(self, kind):
+            return [{"id": n, "on": n == 1, "language": code, "title": ""}
+                    for n, code in ((1, "en"), (2, "fr"))]
+
+        def show(self, view):
+            self.view = view
+
+        def __getattr__(self, name):
+            return lambda *a: self.did.append((name, *a))
+
+    def start(self, **entry):
+        core = demo_core("pi3")
+        core.running = {"token": 9, "kind": "player", "entry": {
+            "title": "Film", "engine": "vlc", **entry}}
+        self.panel, self.tv = panel.Panel(core), self.Player()
+        with mock.patch.object(panel.threading, "Thread"), \
+                mock.patch.object(panel, "Vlc", return_value=self.tv):
+            self.panel.begin(core.running)
+        core.session = mock.Mock(return_value={"ok": True})
+        self.step()
+        return core
+
+    def step(self):
+        self.assertTrue(self.panel.step(9, self.tv))
+
+    def press(self, *names):
+        for name in names:
+            self.panel.key(name)
+            self.step()
+
+    def test_film(self):
+        core = self.start()
+        self.assertEqual(self.tv.view["right"], "1:40:00")
+        self.panel.key("ok")
+        self.step()
+        self.assertEqual(self.tv.did, [("pause",)])
+        for _ in range(3):
+            self.panel.key("right")
+        self.assertEqual(self.panel.target, 190)
+        self.panel.seek_at = 0
+        self.step()  # three presses, one jump
+        self.assertEqual(self.tv.did[1:], [("seek", 190)])
+        self.press("back")
+        self.assertIsNone(self.tv.view)
+        core.session.assert_not_called()
+        self.press("back")
+        core.session.assert_called_with({"cmd": "stop"})
+
+    def test_options(self):
+        core = self.start(series="s", of="s", names={
+            "Audio": ["a-en", "a-fr"], "Subtitle": ["s-en", "s-fr"]})
+        self.press("down")
+        self.assertEqual(self.tv.view["rows"][0][1], "English")
+        self.press("right")
+        self.assertIn(("choose", "Audio", 2), self.tv.did)
+        self.press("down", "left")
+        self.assertIn(("choose", "Subtitle", None), self.tv.did)
+        self.assertEqual(core.state.data["tracks"]["s"],
+                         {"Audio": "a-fr", "Subtitle": "none"})
+        volume = core.state.settings["volume"]
+        self.press("down", "left")
+        self.assertEqual(core.state.settings["volume"], volume - 5)
+        for view in (self.tv.view, {"title": "{x}\\ 5 %"}):
+            self.assertTrue(panel.as_text(view))
+            self.assertNotIn("{x}", panel.as_drawing(view))
+
+    def test_channels(self):
+        self.start(live=True)
+        self.assertEqual(self.tv.view["title"], "Chaîne")
+        self.press("up", "down", "right")
+        self.assertEqual(self.tv.did, [("zap", 1), ("zap", -1)])
+        self.press("ok")
+        self.assertTrue(self.tv.view["rows"])
+
+    def test_leaves_with_the_film(self):
+        core = self.start()
+        self.panel.until = 0
+        self.step()
+        self.assertIsNone(self.tv.view)
+        core.running = None
+        self.assertFalse(self.panel.step(9, self.tv))
 
 
 class MediaServerTest(unittest.TestCase):

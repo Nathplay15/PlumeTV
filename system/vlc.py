@@ -15,10 +15,6 @@ NOTE = f"{RUNTIME}/note.txt"
 PACKAGES = ["vlc-bin", "vlc-plugin-base"]
 BANDS = (60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000)
 SUB_SIZE = {"small": 20, "medium": 16, "large": 12, "xlarge": 9}
-KEYS = {"ok": "key key-play-pause", "play": "key key-play-pause",
-        "left": "key key-jump-short", "right": "key key-jump+medium",
-        "menu": "key key-subtitle-track", "pageup": "prev",
-        "pagedown": "next"}
 
 
 def equalizer(preset):
@@ -33,7 +29,7 @@ def equalizer(preset):
 
 
 def command(url, settings, title="", start=0, live=False, sound="",
-            agent="", subs=(), card=None, note=False,
+            agent="", subs=(), card=None,
             sound_track=None, text_track=None):
     """card: ALSA name of the TV, None for the sound server."""
     cmd = ["vlc", "-I", "dummy", "--extraintf", "oldrc",
@@ -71,9 +67,10 @@ def command(url, settings, title="", start=0, live=False, sound="",
     if extra:
         cmd.append("--input-slave=" + "#".join(
             x.replace("#", "%23") for x in extra))
-    if note:  # a timer runs: its text can appear above the film
-        cmd += ["--sub-source=marq", f"--marq-file={NOTE}",
-                "--marq-refresh=1000", "--marq-position=8"]
+    # Title, time and options (system/panel.py), at the top: the
+    # subtitles are at the bottom.
+    cmd += ["--no-osd", "--sub-source=marq", f"--marq-file={NOTE}",
+            "--marq-refresh=250", "--marq-position=4", "--marq-y=40"]
     if title:
         cmd.append(f"--meta-title={title}")
     if start:

@@ -380,5 +380,9 @@
  "check_failed": "Still not working",
  "check_failed_help": "Check the HDMI cable and the input of the TV, then start again. The system log says what the box found.",
  "check_other": "Other player chosen, try again",
- "hint_repair": "System log, restart, repairs"
+ "hint_repair": "System log, restart, repairs",
+ "subtitle_delay": "Subtitle delay",
+ "from_start": "Start again from the beginning",
+ "film_keys": "OK: pause  ·  ◀ ▶: move  ·  ▼: options",
+ "live_keys": "▲ ▼: channel  ·  OK: options"
 }

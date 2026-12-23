@@ -1,14 +1,10 @@
--- Up/Down zap on live playlists, and show/raise the seek bar on videos.
-local function step(dir)
-  if mp.get_property_number("playlist-count", 1) > 1 then
-    mp.command(dir == "up" and "playlist-next" or "playlist-prev")
-  else
-    mp.commandv("add", "volume", dir == "up" and 5 or -5)
-    mp.osd_message(string.format("%d %%", mp.get_property_number("volume", 100)))
-  end
-end
-mp.register_script_message("up", function() step("up") end)
-mp.register_script_message("down", function() step("down") end)
+-- Title, time and options: drawn by system/panel.py, shown here.
+local panel = mp.create_osd_overlay("ass-events")
+panel.res_x, panel.res_y = 1280, 720
+mp.register_script_message("panel", function(drawing)
+  panel.data = drawing
+  if drawing == "" then panel:remove() else panel:update() end
+end)
 -- Some films play badly with the direct path of the video chip on the
 -- small models: change to the copying one when pictures are lost.
 local lost, timer = 0, nil
@@ -26,7 +22,6 @@ local function watch()
   lost = now
 end
 mp.register_event("file-loaded", function()
-  mp.osd_message(mp.get_property("media-title", ""), 4)
   if timer then timer:kill() end
   if not mp.get_property("video-codec") then return end
   timer = mp.add_timeout(6, function()

@@ -6,17 +6,13 @@ interface, mpv and web pages need no special case. In web pages made
 for a mouse, the arrows of a remote move a pointer instead.
 """
 import collections
-import json
 import select
-import socket
 import threading
 import time
 import unicodedata
 
 import evdev
 from evdev import ecodes as e
-
-from system import vlc
 
 NAME = "PlumeTV remote"
 KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT,
@@ -25,11 +21,6 @@ KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT,
         "pageup": e.KEY_PAGEUP, "pagedown": e.KEY_PAGEDOWN}
 MODIFIERS = {"ctrl": e.KEY_LEFTCTRL, "alt": e.KEY_LEFTALT,
              "shift": e.KEY_LEFTSHIFT}
-# Names mpv understands, used on the light profile where mpv draws
-# straight on the screen and has no keyboard of its own.
-MPV = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT",
-       "ok": "ENTER", "back": "ESC", "play": "PLAYPAUSE", "menu": "MENU",
-       "pageup": "PGUP", "pagedown": "PGDWN"}
 # Remote-control keys that desktops ignore.
 SPECIAL = {
     e.KEY_BACK: "back", e.KEY_EXIT: "back", e.KEY_OK: "ok",
@@ -205,33 +196,10 @@ class Inputs:
     def press_combo(self, text):
         self.press_codes(combo(text))
 
-    def mpv(self, name):
-        try:
-            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-                s.settimeout(1)
-                s.connect("/run/plumetv/mpv.sock")
-                s.sendall(json.dumps({"command": [
-                    "keypress", MPV[name]]}).encode() + b"\n")
-        except OSError:
-            pass
-
-    def vlc(self, name):
-        live = self.core.running["entry"].get("live")
-        if name == "back":  # through the session: the place is kept
-            self.core.session({"cmd": "stop"})
-        elif name in ("up", "down"):
-            if live:
-                vlc.tell("next" if name == "up" else "prev")
-            else:
-                self.core.action("volume", {"delta": 5 if name == "up"
-                                            else -5})
-        elif name in vlc.KEYS:
-            vlc.tell(vlc.KEYS[name])
-
     @property
     def translated(self):
         """The plain keys of a remote must not reach the program."""
-        return self.mode == "pointer" or bool(self.remap) \
+        return self.direct_player or self.mode == "pointer" or bool(self.remap) \
             or bool(self.core.overlay)
 
     def drives(self, kind):
@@ -240,7 +208,8 @@ class Inputs:
         passed on to the program."""
         return kind == "remote" and self.translated or \
             kind == "keyboard" and (self.mode == "pointer"
-                                    or bool(self.core.overlay))
+                                    or bool(self.core.overlay)
+                                    or self.direct_player)
 
     @property
     def pointing(self):
@@ -259,7 +228,7 @@ class Inputs:
     @property
     def direct_player(self):
         run = self.core.running
-        return self.core.state.light and run and run["kind"] == "player"
+        return bool(run) and run["kind"] == "player"
 
     def system_key(self, name):
         """Keys the core always handles. True when consumed."""
@@ -275,6 +244,10 @@ class Inputs:
             self.core.action("volume", {"mute": True})
         else:
             return False
+        if name != "home" and self.direct_player:
+            s = self.core.state.settings
+            self.core.panel.say(self.core.state.t("volume") + (
+                " : —" if s["muted"] else f" : {s['volume']} %"), 2)
         return True
 
     def tap(self, name):
@@ -288,10 +261,7 @@ class Inputs:
         if self.system_key(name):
             return
         if self.direct_player:
-            if (self.core.running["entry"] or {}).get("engine") == "vlc":
-                self.vlc(name)
-            elif name in MPV:
-                self.mpv(name)
+            self.core.panel.key(name)
         elif self.mode == "pointer" and name in (*ARROWS, "ok"):
             self.tap_pointer(name)
         elif name in self.remap:
@@ -448,7 +418,8 @@ class Inputs:
         if kind == "keyboard" and event.code == e.KEY_HOME:
             special = None
         plain = PLAIN.get(event.code)
-        if kind == "keyboard" and driven and event.code == e.KEY_SPACE:
+        if kind == "keyboard" and driven and event.code == e.KEY_SPACE \
+                and not self.direct_player:
             plain = None
         if special:
             if driven or \

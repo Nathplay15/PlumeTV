@@ -36,6 +36,9 @@ install -D -m 644 "${SRC}/image/files/chromium-policy.json" \
   "${ROOTFS_DIR}/etc/chromium/policies/managed/plumetv.json"
 install -m 755 "${SRC}/image/files/plumetvctl" \
   "${ROOTFS_DIR}/usr/local/bin/plumetvctl"
+# The screen does not wait for the network (system/device.py).
+install -D -m 644 /dev/null \
+  "${ROOTFS_DIR}/etc/systemd/system/user@.service.d/10-login-barrier.conf"
 # The keyboard shown above Debian apps uses the interface font.
 install -D -m 644 -t "${ROOTFS_DIR}/usr/share/fonts/truetype/plumetv" \
   "${SRC}"/shell/fonts/Outfit-*.ttf
@@ -69,6 +72,15 @@ set -e
 # sudo then asks for the password.
 passwd -l plumetv
 rm -f /etc/sudoers.d/010_*nopasswd
+# Compilers, kernel headers and remote access to a desktop: 150 MB that
+# a TV never uses, and that each update would download again.
+unused=$(dpkg-query -W -f '${Package}\n' | grep -E \
+  '^(linux-headers-.*|g(cc|\+\+)-[0-9]+-.*-linux-gnu.*|rpi-connect-lite)$' \
+  || true)
+if [ -n "$unused" ]; then
+  # shellcheck disable=SC2086
+  apt-get purge -y $unused
+fi
 for group in video render input audio; do
   adduser plumetv "$group"
 done

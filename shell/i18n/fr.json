@@ -380,5 +380,9 @@
  "check_failed": "Ça ne marche pas encore",
  "check_failed_help": "Vérifiez le câble HDMI et l'entrée de la télé, puis recommencez. Le journal système dit ce que la box a trouvé.",
  "check_other": "Autre lecteur choisi, réessayez",
- "hint_repair": "Journal système, redémarrage, réparations"
+ "hint_repair": "Journal système, redémarrage, réparations",
+ "subtitle_delay": "Décalage des sous-titres",
+ "from_start": "Reprendre au début",
+ "film_keys": "OK : pause  ·  ◀ ▶ : avancer  ·  ▼ : options",
+ "live_keys": "▲ ▼ : chaîne  ·  OK : options"
 }
