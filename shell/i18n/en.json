@@ -293,5 +293,10 @@
  "time_limit": "That's all for today",
  "time_bedtime": "Time to sleep",
  "time_over_text": "A parent can add 30 minutes.",
- "more_time": "30 more minutes"
+ "more_time": "30 more minutes",
+ "sign_in_other": "Sign in another way",
+ "plex_code": "On your phone, open plex.tv/link and type this code.",
+ "jellyfin_code": "In Jellyfin on your phone: your profile, Quick Connect, then this code.",
+ "choose_server": "Servers found at home",
+ "no_server_found": "No server found on this network. Type its address."
 }

@@ -175,6 +175,14 @@ class State:
         self._strings = {}
         self.end_guest_if_needed(force=True)
 
+    @property
+    def device_id(self):
+        """Random name of this box for media servers."""
+        if not self.data.get("device"):
+            self.data["device"] = "plumetv-" + os.urandom(8).hex()
+            self.save()
+        return self.data["device"]
+
     # -- persistence ------------------------------------------------
     def save(self):
         with self.lock:

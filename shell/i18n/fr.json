@@ -293,5 +293,10 @@
  "time_limit": "C'est fini pour aujourd'hui",
  "time_bedtime": "C'est l'heure de dormir",
  "time_over_text": "Un parent peut ajouter 30 minutes.",
- "more_time": "30 minutes de plus"
+ "more_time": "30 minutes de plus",
+ "sign_in_other": "Se connecter autrement",
+ "plex_code": "Sur votre téléphone, ouvrez plex.tv/link et tapez ce code.",
+ "jellyfin_code": "Dans Jellyfin sur votre téléphone : votre profil, Connexion rapide, puis ce code.",
+ "choose_server": "Serveurs trouvés chez vous",
+ "no_server_found": "Aucun serveur trouvé sur ce réseau. Indiquez son adresse."
 }

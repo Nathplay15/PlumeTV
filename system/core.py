@@ -60,6 +60,8 @@ class Core(Actions):
         self.channels = []
         self.drafts, self.games, self.downloads = {}, {}, {}
         self.jobs = {}
+        self.links = {}       # codes waiting to be accepted on a phone
+        self.jelly_found = (0, [])
         self.running = None          # {"id", "kind", "input", ...}
         self.now_playing = None      # background audio
         self.last_answer = None
@@ -208,6 +210,13 @@ class Core(Actions):
     def remote_url(self):
         host = device.HOTSPOT_IP if self.hotspot else device.lan_address()
         return f"http://{host}:8090/?c={self.pair_code}" if host else ""
+
+    def jellyfin_servers(self):
+        when, found = self.jelly_found
+        if time.time() - when > 20:
+            found = player.Jellyfin.discover()
+            self.jelly_found = (time.time(), found)
+        return found
 
     # -- first start without anything plugged in ----------------------
     def waiting_for_remote(self):

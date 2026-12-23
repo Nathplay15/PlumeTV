@@ -1,5 +1,8 @@
 """Playback commands and media-server clients (Jellyfin, Plex)."""
 import json
+import socket
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -113,6 +116,51 @@ class Jellyfin:
             self.base += ":8096"
         self.token, self.user, self.http = token, user, Http(opener)
 
+    @staticmethod
+    def discover(timeout=2):
+        """Servers of the home network answer this broadcast."""
+        found = {}
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            s.settimeout(timeout)
+            try:
+                s.sendto(b"Who is JellyfinServer?",
+                         ("255.255.255.255", 7359))
+                end = time.monotonic() + timeout
+                while time.monotonic() < end:
+                    data = json.loads(s.recv(4096))
+                    if str(data["Address"]).startswith("http"):
+                        found[data["Id"]] = {"name": str(data["Name"]),
+                                             "base": data["Address"]}
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        return list(found.values())
+
+    def quick_start(self):
+        """Quick Connect: a code to accept in a signed-in Jellyfin."""
+        url = f"{self.base}/QuickConnect/Initiate"
+        try:
+            data = self.http.json(url, self._auth(), {})
+        except urllib.error.HTTPError as exc:
+            if exc.code != 405:
+                raise
+            data = self.http.json(url, self._auth())  # before 10.9
+        return {"code": data["Code"], "secret": data["Secret"]}
+
+    def quick_poll(self, secret):
+        """The login once the code was accepted, else None."""
+        if not self._get("/QuickConnect/Connect", secret=secret).get(
+                "Authenticated"):
+            return None
+        return self._signed_in(self.http.json(
+            f"{self.base}/Users/AuthenticateWithQuickConnect",
+            self._auth(), {"Secret": secret}))
+
+    def _signed_in(self, data):
+        self.token = data["AccessToken"]
+        self.user = data["User"]["Id"]
+        return {"base": self.base, "token": self.token, "user": self.user}
+
     def _auth(self):
         head = ('MediaBrowser Client="PlumeTV", Device="PlumeTV", '
                 'DeviceId="plumetv", Version="1.0"')
@@ -121,12 +169,9 @@ class Jellyfin:
         return {"Authorization": head}
 
     def login(self, name, password):
-        data = self.http.json(f"{self.base}/Users/AuthenticateByName",
-                              self._auth(), {"Username": name,
-                                             "Pw": password})
-        self.token = data["AccessToken"]
-        self.user = data["User"]["Id"]
-        return {"base": self.base, "token": self.token, "user": self.user}
+        return self._signed_in(self.http.json(
+            f"{self.base}/Users/AuthenticateByName", self._auth(),
+            {"Username": name, "Pw": password}))
 
     def _get(self, path, **params):
         query = urllib.parse.urlencode(params)
@@ -182,7 +227,8 @@ class Plex:
     def __init__(self, base, token, opener=None):
         base = base.strip().rstrip("/")
         self.base = base if "://" in base else f"http://{base}"
-        if urllib.parse.urlsplit(self.base).port is None:
+        if urllib.parse.urlsplit(self.base).port is None and \
+                self.base.startswith("http://"):
             self.base += ":32400"
         self.token, self.http = token, Http(opener)
 
@@ -209,8 +255,71 @@ class Plex:
         return self.url("/photo/:/transcode?width=280&height=420&url="
                         + urllib.parse.quote(thumb, safe=""))
 
-    def stream(self, item):
+    def stream(self, item, model, device):
+        """The file itself, or H.264 1080p made by the server when a
+        light model cannot decode it."""
         try:
-            return self.url(item["Media"][0]["Part"][0]["key"])
+            media = item["Media"][0]
+            direct = self.url(media["Part"][0]["key"])
         except (KeyError, IndexError):
             return ""
+        if model in ("pi4", "pi5") or item.get("type") == "track" or (
+                media.get("videoCodec") == "h264"
+                and (media.get("height") or 0) <= 1088):
+            return direct
+        return self.url(
+            "/video/:/transcode/universal/start.m3u8?"
+            + urllib.parse.urlencode({
+                "path": item["key"], "protocol": "hls", "mediaIndex": 0,
+                "partIndex": 0, "directPlay": 0, "directStream": 1,
+                "fastSeek": 1, "videoResolution": "1920x1080",
+                "maxVideoBitrate": 8000, "videoQuality": 90,
+                "session": f"{device}-{item.get('ratingKey')}",
+                "X-Plex-Client-Identifier": device,
+                "X-Plex-Product": "PlumeTV", "X-Plex-Platform": "Linux"}))
+
+
+class PlexAccount:
+    """Sign-in with a short code typed on plex.tv/link."""
+
+    def __init__(self, device, opener=None):
+        self.http = Http(opener)
+        self.head = {"X-Plex-Client-Identifier": device,
+                     "X-Plex-Product": "PlumeTV",
+                     "X-Plex-Device-Name": "PlumeTV"}
+
+    def start(self):
+        data = self.http.json("https://plex.tv/api/v2/pins", self.head, {})
+        return {"code": data["code"], "id": data["id"]}
+
+    def poll(self, pin):
+        """The login once the code was typed, else None."""
+        token = self.http.json(f"https://plex.tv/api/v2/pins/{int(pin)}",
+                               self.head).get("authToken")
+        return self.server(token) if token else None
+
+    def server(self, token):
+        """First server that answers, at home before the internet."""
+        devices = self.http.json(
+            "https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1",
+            {**self.head, "X-Plex-Token": token})
+        ways = []
+        for dev in devices:
+            if "server" not in (dev.get("provides") or "").split(","):
+                continue
+            for c in dev.get("connections") or []:
+                rank = (not dev.get("owned"), not c.get("local"),
+                        bool(c.get("relay")))
+                key = dev.get("accessToken") or token
+                if c.get("local"):
+                    ways.append((rank, f"http://{c['address']}:{c['port']}",
+                                 key))
+                ways.append((rank, c["uri"], key))
+        for _, base, key in sorted(ways, key=lambda w: w[0]):
+            client = Plex(base, key, self.http.opener)
+            try:
+                self.http.json(client.url("/library/sections"), timeout=4)
+            except (OSError, ValueError):
+                continue
+            return {"base": client.base, "token": key}
+        raise OSError("no Plex server answers")

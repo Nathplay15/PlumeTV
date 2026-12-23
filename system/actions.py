@@ -366,6 +366,11 @@ class Actions:
         self.drafts.pop("jellyfin")
         return {"reload": True, "toast": "✓ Jellyfin"}
 
+    def do_app_link(self, app, value):
+        base = player.Jellyfin(value).base
+        return {"goto": f"app/{app}/code/"
+                        + urllib.parse.quote(base, safe="")}
+
     def do_plex_login(self):
         d = self.drafts.get("plex", {})
         client = player.Plex(d["server"], d["token"], self.opener)

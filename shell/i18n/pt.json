@@ -293,5 +293,10 @@
  "time_limit": "Por hoje é tudo",
  "time_bedtime": "São horas de dormir",
  "time_over_text": "Um adulto pode adicionar 30 minutos.",
- "more_time": "Mais 30 minutos"
+ "more_time": "Mais 30 minutos",
+ "sign_in_other": "Entrar de outra forma",
+ "plex_code": "No telefone, abra plex.tv/link e escreva este código.",
+ "jellyfin_code": "No Jellyfin no telefone: o seu perfil, Ligação rápida, depois este código.",
+ "choose_server": "Servidores encontrados em casa",
+ "no_server_found": "Nenhum servidor encontrado nesta rede. Escreva o endereço."
 }

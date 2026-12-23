@@ -78,8 +78,39 @@ def picture(seed):
     return out.getvalue()
 
 
+ACCEPTED = set()  # codes that somebody typed on a phone
+
+
+def plex(u, data):
+    if u.netloc == "plex.tv":
+        if u.path == "/api/v2/pins":
+            return {"id": 7, "code": "K7QX", "authToken": None}
+        if u.path == "/api/v2/pins/7":
+            return {"id": 7, "code": "K7QX",
+                    "authToken": "tok" if "plex" in ACCEPTED else None}
+        return [{"name": "Player", "provides": "player"},
+                {"name": "NAS", "provides": "server", "owned": True,
+                 "accessToken": "srv", "connections": [
+                     {"uri": "https://far.test:32400", "local": False,
+                      "relay": False, "address": "9.9.9.9", "port": 32400},
+                     {"uri": "https://near.test:32400", "local": True,
+                      "relay": False, "address": "plex.test",
+                      "port": 32400}]}]
+    if "sections" in u.path and u.path.endswith("sections"):
+        return {"MediaContainer": {"Directory": [
+            {"key": "1", "title": "Films"}]}}
+    return {"MediaContainer": {"Metadata": [
+        {"ratingKey": str(n), "key": f"/library/metadata/{n}",
+         "type": "movie", "title": name, "year": year, "Media": [
+             {"videoCodec": "hevc" if n else "h264", "height": 1080,
+              "Part": [{"key": f"/library/parts/{n}/file.mkv"}]}]}
+        for n, (name, year) in enumerate(FILMS)]}}
+
+
 def answer(url, data):
     u = urllib.parse.urlsplit(url)
+    if u.netloc in ("plex.tv", "plex.test:32400"):
+        return plex(u, data)
     if u.netloc == "tv.test":
         return guide() if "guide" in u.path else playlist()
     if "radio-browser" in u.netloc:
@@ -98,6 +129,12 @@ def answer(url, data):
         if "AuthenticateByName" in u.path:
             if json.loads(data)["Pw"] != "secret":
                 raise urllib.error.HTTPError(url, 401, "no", Message(), None)
+            return {"AccessToken": "tok", "User": {"Id": "u1"}}
+        if "QuickConnect/Initiate" in u.path:
+            return {"Code": "482913", "Secret": "s3"}
+        if "QuickConnect/Connect" in u.path:
+            return {"Authenticated": "jellyfin" in ACCEPTED}
+        if "WithQuickConnect" in u.path:
             return {"AccessToken": "tok", "User": {"Id": "u1"}}
         if "Images" in u.path:
             return picture(u.path)

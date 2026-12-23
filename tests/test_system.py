@@ -284,6 +284,53 @@ class NightUpgradeTest(unittest.TestCase):
         self.assertEqual(len(calls), 6)  # stops at the failure
 
 
+class MediaServerTest(unittest.TestCase):
+    def setUp(self):
+        import fakenet
+        self.accepted = fakenet.ACCEPTED
+        self.accepted.clear()
+        self.addCleanup(self.accepted.clear)
+
+    def test_plex_with_a_code(self):
+        core = demo_core("zero2")
+        page = core.screen("app/plex")
+        self.assertEqual(page["hero"]["title"], "K7QX")
+        self.assertTrue(page["refresh"])
+        self.assertIn("hero", core.screen("app/plex"))
+        self.accepted.add("plex")
+        self.assertIn("rows", core.screen("app/plex"))
+        # At home first, with the key of that server.
+        self.assertEqual(core.state.secrets["plex"], {
+            "base": "http://plex.test:32400", "token": "srv"})
+        films = core.screen("app/plex/in/%2Fx/Films")["rows"][0]["items"]
+        self.assertIn("file.mkv", json.dumps(films[0]))
+        self.assertIn("transcode/universal", json.dumps(films[1]))
+        core.state.model = "pi5"
+        films = core.screen("app/plex/in/%2Fx/Films")["rows"][0]["items"]
+        self.assertIn("/library/parts/1/file.mkv", json.dumps(films[1]))
+
+    def test_jellyfin_found_then_code(self):
+        core = demo_core("pi5")
+        core.action("forget", {"key": "jellyfin"})
+        with mock.patch.object(player.Jellyfin, "discover", lambda: [
+                {"name": "NAS", "base": "http://jelly.test:8096"}]):
+            page = core.screen("app/jellyfin")
+        self.assertIn("NAS", json.dumps(page))
+        path = core.action("app_link", {"app": "jellyfin", "value":
+                                        "jelly.test"})["goto"]
+        self.assertEqual(core.screen(path)["hero"]["title"], "482913")
+        self.accepted.add("jellyfin")
+        self.assertNotIn("hero", core.screen(path))
+        self.assertEqual(core.state.secrets["jellyfin"]["token"], "tok")
+
+    def test_jellyfin_without_quick_connect(self):
+        core = demo_core("pi5")
+        core.action("forget", {"key": "jellyfin"})
+        page = core.screen("app/jellyfin/code/http%3A%2F%2Fold.test%3A8096")
+        self.assertIn("http://old.test:8096", json.dumps(page))
+        self.assertIn("jellyfin_login", json.dumps(page))
+
+
 class LiveTest(unittest.TestCase):
     def test_playlist_with_commas_and_junk(self):
         found, _ = live.parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="a" '

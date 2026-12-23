@@ -4,13 +4,14 @@ import json
 import random
 
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from . import device, live
-from .player import Jellyfin, Plex
+from .player import Jellyfin, Plex, PlexAccount
 from .widgets import act, ask, go, item, row, screen
 
 VIDEO = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".ts", ".m2ts", ".webm",
@@ -207,9 +208,73 @@ def jelly_item(core, client, it):
                 **common)
 
 
+def link_code(core, app, start, poll):
+    """A code to accept on a phone. Returns (code, login): the login is
+    None until then. A new code replaces an old one after 10 minutes."""
+    pin = core.links.get(app)
+    if not pin or time.time() - pin["at"] > 600:
+        pin = core.links[app] = {**start(), "at": time.time()}
+        return pin["code"], None
+    try:
+        login = poll(pin)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (400, 404):  # forgotten by the server
+            core.links.pop(app, None)
+            return pin["code"], None
+        raise
+    if login:
+        core.links.pop(app, None)
+        core.state.set_secret(app, login)
+    return pin["code"], login
+
+
+def code_screen(core, title, code, steps, manual):
+    t = core.state.t
+    return screen(title, [row("", [item(t("sign_in_other"), go(manual),
+                                        icon="key")], "wide")],
+                  hero={"title": code, "text": steps, "icon": "phone"},
+                  refresh=3)
+
+
+def jelly_code(core, base):
+    """Quick Connect for the server at this address."""
+    client = Jellyfin(base, opener=core.opener)
+    code, login = link_code(
+        core, "jellyfin", lambda: {**client.quick_start(), "base": base},
+        lambda pin: client.quick_poll(pin["secret"]))
+    return None if login else code_screen(
+        core, core.app_name("jellyfin"), code, core.state.t("jellyfin_code"),
+        "app/jellyfin/login")
+
+
 def jellyfin(core, path, query):
     t, client = core.state.t, jelly_client(core)
     title = core.app_name("jellyfin")
+    if not client and path[:1] == ["code"] and len(path) > 1:
+        if (core.links.get("jellyfin") or {}).get("base") != path[1]:
+            core.links.pop("jellyfin", None)
+        try:
+            waiting = jelly_code(core, path[1])
+        except (OSError, ValueError, KeyError):
+            # Switched off on this server, or gone: ask for a password.
+            core.links.pop("jellyfin", None)
+            core.drafts["jellyfin"] = {"server": path[1]}
+            path = ["login"]
+        else:
+            if waiting:
+                return waiting
+            client, path = jelly_client(core), []
+    if not client and path[:1] != ["login"]:
+        servers = core.jellyfin_servers()
+        return screen(title, [row(t("choose_server"), [
+            item(s["name"], go("app/jellyfin/code/" + quote(s["base"])),
+                 icon="nas", id=s["base"], subtitle=s["base"])
+            for s in servers], "list"),
+            row("", [item(t("server"), act("app_link", ask(
+                t("server"), "192.168.1."), app="jellyfin"), icon="edit"),
+                item(t("sign_in_other"), go("app/jellyfin/login"),
+                     icon="key")], "list")],
+            subtitle=None if servers else t("no_server_found"), refresh=8)
     if not client:
         draft = core.drafts.setdefault("jellyfin", {})
         return screen(title, [row(t("sign_in"), [
@@ -270,6 +335,13 @@ def jellyfin(core, path, query):
 def plex(core, path, query):
     t, saved = core.state.t, core.state.secrets.get("plex")
     title = core.app_name("plex")
+    if not saved and path[:1] != ["login"]:
+        account = PlexAccount(core.state.device_id, core.opener)
+        code, saved = link_code(core, "plex", account.start,
+                                lambda pin: account.poll(pin["id"]))
+        if not saved:
+            return code_screen(core, title, code, t("plex_code"),
+                               "app/plex/login")
     if not saved:
         draft = core.drafts.setdefault("plex", {})
         return screen(title, [row(t("sign_in"), [
@@ -292,7 +364,8 @@ def plex(core, path, query):
             return item(name, go(f"app/plex/in/{quote(m['key'])}/"
                                  f"{quote(name)}"), **common)
         pos, length = m.get("viewOffset", 0), m.get("duration", 0)
-        play = act("play", url=client.stream(m), title=name, app="plex",
+        play = act("play", url=client.stream(
+            m, core.state.model, core.state.device_id), title=name, app="plex",
                    key=f"plex:{m.get('ratingKey')}", image=common["image"],
                    start=pos // 1000)
         return item(name, play, progress=round(100 * pos / length)

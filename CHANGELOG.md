@@ -15,6 +15,8 @@ Rebuilt so that everything shown on screen really works. Cards with
   button, on-screen keyboard, video keys, pointer on demand,
   and a keyboard and quick menu above any program.
 - Debian corrections installed at night, when the box is not used.
+- Plex and Jellyfin: sign in with a short code on the phone; Jellyfin
+  servers of the home are found by themselves.
 - Children: time per day and bedtime, a parent can add 30 minutes.
 - First start without plugging anything in: TV remote, phone through the
   Wi-Fi of the box, or a Bluetooth remote that pairs by itself.
