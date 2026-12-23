@@ -5543,54 +5543,6 @@
    "logo": true
   },
   {
-   "id": "vlc",
-   "name": "VLC",
-   "type": "debian",
-   "models": [
-    "zero2",
-    "pi3",
-    "pi4",
-    "pi5"
-   ],
-   "category": "media",
-   "install": {
-    "method": "apt",
-    "package": "vlc",
-    "command": [
-     "vlc",
-     "--fullscreen"
-    ],
-    "input": "pointer",
-    "remote": {
-     "ok": "space",
-     "play": "space",
-     "left": "alt+left",
-     "right": "alt+right",
-     "up": "ctrl+up",
-     "down": "ctrl+down",
-     "pageup": "p",
-     "pagedown": "n"
-    }
-   },
-   "permissions": [
-    "files",
-    "network"
-   ],
-   "version": "0.1.0",
-   "size_kb": 90000,
-   "license": "GPL-2.0-or-later",
-   "description": "The universal media player: files, discs, streams, subtitles. Hardware decoding on Pi 4/5, software fallback on older models.",
-   "countries": [
-    "*"
-   ],
-   "languages": [
-    "en"
-   ],
-   "drm": false,
-   "color": "#2b1c0b",
-   "logo": true
-  },
-  {
    "id": "voyo-web",
    "name": "Voyo",
    "type": "web",

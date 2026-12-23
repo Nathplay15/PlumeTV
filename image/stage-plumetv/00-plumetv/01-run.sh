@@ -56,6 +56,11 @@ if [ "$PROFILE" = "full" ]; then
   on_chroot <<'CHROOT'
 apt-get install -y --no-install-recommends chromium
 CHROOT
+else
+  # The video player of the small boards (system/vlc.py).
+  on_chroot <<'CHROOT'
+apt-get install -y --no-install-recommends vlc-bin vlc-plugin-base
+CHROOT
 fi
 
 on_chroot <<'CHROOT'

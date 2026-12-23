@@ -437,6 +437,9 @@ def settings(core, parts, query):
                        "display"),
                 control(core, "overscan", t("overscan"), "display",
                         lambda v: f"{v} %"),
+                *([control(core, "videoPlayer", t("video_player"), "video",
+                           lambda v: {"auto": "Auto", "vlc": "VLC"}.get(v, v))]
+                  if core.vlc_ready() else []),
                 control(core, "nightMode", t("night_mode"), "night", word),
                 control(core, "cecWake", t("cec_wake"), "power"),
                 control(core, "cecSleep", t("cec_sleep"), "sleep")]

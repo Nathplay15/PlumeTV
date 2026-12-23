@@ -2,7 +2,7 @@
 
 One JSON file per app in `catalog/apps/`, checked by
 `tools/validate_catalog.py`; `tools/build_catalog_index.py` makes the
-index the box reads. 233 apps, of which 190 are websites. The store
+index the box reads. 232 apps, of which 190 are websites. The store
 only shows what the current Pi can run, and puts the services of your
 country first without hiding the others.
 

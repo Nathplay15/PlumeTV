@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | Image | lite | lite | lite | full | full |
 | Interface | native | native | native | web | web |
-| Apps in the store | 27 | 33 | 36 | 233 | 233 |
+| Apps in the store | 27 | 32 | 35 | 232 | 233 |
 | Live TV, radio, music, photos, USB | yes | yes | yes | yes | yes |
 | Jellyfin, Plex | server converts to H.264 720p if needed | same | same | direct | direct |
 | YouTube without a browser | search and play | yes | yes | yes | yes |

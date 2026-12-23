@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from system import content, device, live, ota, player, screens  # noqa: E402
+from system import content, device, live, ota, player, screens, vlc  # noqa: E402,E501
 from system.actions import Actions, compile_gently  # noqa: E402
 from system.tube import Tube, is_page  # noqa: E402
 from system.state import MODELS, State  # noqa: E402
@@ -63,6 +63,7 @@ class Core(Actions):
         self.jobs = {}
         self.links = {}       # codes waiting to be accepted on a phone
         self.jelly_found = (0, [])
+        self.leaving = None          # just stopped, may still report
         self.running = None          # {"id", "kind", "input", ...}
         self.now_playing = None      # background audio
         self.last_answer = None
@@ -372,6 +373,7 @@ class Core(Actions):
 
     def stop_running(self):
         if self.running or self.now_playing:
+            self.leaving = self.running or self.now_playing
             self.session({"cmd": "stop"})
         self.running = self.now_playing = None
         if self.overlay:
@@ -382,28 +384,32 @@ class Core(Actions):
 
     def session_event(self, event):
         """The session agent reports the end of a program."""
+        left = self.leaving
+        if left and left["token"] == event.get("token"):
+            self.leaving = None  # stopped by us: only the place is kept
+            self.keep_place(left, event)
         for slot in ("running", "now_playing"):
             info = getattr(self, slot)
             if not info or info["token"] != event.get("token"):
                 continue
             entry = info["entry"]
-            if entry.get("key") and not entry.get("live"):
-                self.state.remember_position(
-                    entry, event.get("position") or 0,
-                    event.get("duration") or 0)
-            quick = time.time() - info["since"] < 12
+            self.keep_place(info, event)
+            blank = event.get("blank")  # it ran, nothing on the screen
+            quick = blank or time.time() - info["since"] < 12
             if event.get("code") and quick and entry.get("yt"):
                 self.tube.doubt()  # another way at the next try
-            film = entry.get("key", "").partition("jellyfin:")[2]
-            again = film or entry.get("yt")
-            if film:
-                self.spawn(f"stopped-{info['token']}", self.tell_jellyfin,
-                           film, entry, event.get("position") or 0)
+            again = entry.get("again") and (
+                info["kind"] == "player" or entry.get("yt"))
+            if entry.get("retry") == "blank" and not blank and \
+                    event.get("shown"):  # the player that suits this board
+                self.state.data["engine"] = entry["engine"]
+                self.state.save()
             if event.get("code") and quick and not event.get("stopped"):
                 if again and not entry.get("retry"):
                     # Once more, the other way: converted by the server.
                     setattr(self, slot, None)
-                    self.spawn("retry", self.play_again, entry)
+                    self.spawn("retry", self.play_again, entry,
+                               "blank" if blank else True)
                     return
                 self.toast(self.state.t("playback_failed" if info["kind"] in (
                     "player", "audio") else "cannot_start"), "warning")
@@ -415,6 +421,17 @@ class Core(Actions):
                 self.inputs.set_mode("keys")
             self.emit("refresh")
 
+    def keep_place(self, info, event):
+        entry, here = info["entry"], event.get("position") or 0
+        if entry.get("key") and not entry.get("live"):
+            self.state.remember_position({k: v for k, v in entry.items()
+                                          if k != "again"}, here,
+                                         event.get("duration") or 0)
+        film = entry.get("key", "").partition("jellyfin:")[2]
+        if film:
+            self.spawn(f"stopped-{info['token']}", self.tell_jellyfin,
+                       film, entry, here)
+
     def tell_jellyfin(self, film, entry, position):
         try:
             content.jelly_client(self).stopped(
@@ -422,9 +439,11 @@ class Core(Actions):
         except (OSError, ValueError, AttributeError) as exc:
             print(f"jellyfin: {exc}", file=sys.stderr)
 
-    def play_again(self, entry):
-        out = self.action("play", {**{k: entry[k] for k in (
-            "url", "title", "app", "key", "image", "yt")}, "retry": True})
+    def play_again(self, entry, why=True):
+        """Converted by the server, and with the other player."""
+        out = self.action("play", {
+            **entry["again"], "retry": why,
+            "engine": "mpv" if entry.get("engine") == "vlc" else "vlc"})
         if out.get("error"):
             self.toast(out["toast"], "warning")
             self.emit("refresh")
@@ -497,6 +516,8 @@ class Core(Actions):
     def apply_settings(self):
         """Push saved settings to the hardware at start-up."""
         s = self.state.settings
+        for line in device.sound_report():
+            print(line, file=sys.stderr)  # for the report of the box
         if s["timezone"]:
             device.set_timezone(s["timezone"])
         device.wifi_country(s["country"])
@@ -665,6 +686,7 @@ class Core(Actions):
                 if not tool and time.time() - last_update > 45:
                     tool = True
                     self.spawn("tool", self.first_youtube_tool)
+                    self.spawn("player", self.first_player)
                 if time.time() - last_channels > 6 * 3600:
                     last_channels = time.time()
                     self.spawn("channels", self.load_channels)
@@ -681,6 +703,15 @@ class Core(Actions):
     def needs_youtube_tool(self):
         return self.is_installed("youtube-lite") or any(
             is_page(c["url"]) for c in self.channels)
+
+    def first_player(self):
+        """Boxes updated from an image without VLC."""
+        while self.state.light and self.which("vlc") is None:
+            ok, message = self.store.apt(vlc.PACKAGES)
+            if ok:
+                break
+            print(f"vlc: {message}", file=sys.stderr)
+            time.sleep(600)
 
     def first_youtube_tool(self):
         """Right after the first start: the one of the image is old."""

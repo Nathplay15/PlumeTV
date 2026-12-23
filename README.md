@@ -18,7 +18,7 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Interface | native, no browser | web, full screen |
 | Live TV, Jellyfin, Plex, radio, YouTube, USB, photos | yes | yes |
 | Netflix, Disney+, France TV and other sites | **no** | yes, often SD |
-| Apps in the store | 27 to 36 | 233 |
+| Apps in the store | 27 to 35 | 232 |
 
 Netflix and similar services cannot run on a Pi Zero or 3: see
 [docs/compatibility.md](docs/compatibility.md).

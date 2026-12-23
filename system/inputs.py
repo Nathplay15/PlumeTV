@@ -16,6 +16,8 @@ import unicodedata
 import evdev
 from evdev import ecodes as e
 
+from system import vlc
+
 NAME = "PlumeTV remote"
 KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT,
         "right": e.KEY_RIGHT, "ok": e.KEY_ENTER, "back": e.KEY_ESC,
@@ -213,6 +215,19 @@ class Inputs:
         except OSError:
             pass
 
+    def vlc(self, name):
+        live = self.core.running["entry"].get("live")
+        if name == "back":  # through the session: the place is kept
+            self.core.session({"cmd": "stop"})
+        elif name in ("up", "down"):
+            if live:
+                vlc.tell("next" if name == "up" else "prev")
+            else:
+                self.core.action("volume", {"delta": 5 if name == "up"
+                                            else -5})
+        elif name in vlc.KEYS:
+            vlc.tell(vlc.KEYS[name])
+
     @property
     def translated(self):
         """The plain keys of a remote must not reach the program."""
@@ -273,7 +288,9 @@ class Inputs:
         if self.system_key(name):
             return
         if self.direct_player:
-            if name in MPV:
+            if (self.core.running["entry"] or {}).get("engine") == "vlc":
+                self.vlc(name)
+            elif name in MPV:
                 self.mpv(name)
         elif self.mode == "pointer" and name in (*ARROWS, "ok"):
             self.tap_pointer(name)

@@ -21,6 +21,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from system import vlc  # noqa: E402
 from system.state import LIGHT, detect_model  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -44,7 +45,7 @@ class Agent:
         self.run, self.before, self.after = Path(run), before, after
         self.report = report or (lambda event: api("/api/session", event))
         self.proc = None
-        self.token = 0
+        self.token, self.engine = 0, ""
         self.stopping = False
         self.position = (0, 0)
         self.lock = threading.RLock()
@@ -57,7 +58,12 @@ class Agent:
             self.stop()
             return {"ok": True}
         if cmd == "osd":
-            self.mpv("show-text", str(message.get("text", "")), 6000)
+            text = str(message.get("text", ""))
+            if self.engine == "vlc":
+                threading.Thread(target=self.note, args=(text,),
+                                 daemon=True).start()
+            else:
+                self.mpv("show-text", text, 6000)
             return {"ok": True}
         return {"ok": False, "error": "unknown command"}
 
@@ -67,7 +73,11 @@ class Agent:
             visible = kind != "audio"
             if visible and self.before:
                 self.before()
-            (self.run / "mpv.sock").unlink(missing_ok=True)
+            for name in ("mpv.sock", "vlc.sock", "note.txt"):
+                (self.run / name).unlink(missing_ok=True)
+            self.engine = argv[0]
+            if argv[0] == "vlc":
+                (self.run / "note.txt").write_text(" ")
             try:
                 self.proc = subprocess.Popen(
                     argv, stdin=subprocess.DEVNULL, start_new_session=True)
@@ -78,8 +88,8 @@ class Agent:
             self.token += 1
             self.stopping, self.position = False, (0, 0)
             threading.Thread(target=self.watch, daemon=True, args=(
-                self.proc, self.token, visible,
-                argv[0] == "mpv")).start()
+                self.proc, self.token, visible, argv[0],
+                kind == "player")).start()
             return {"ok": True, "token": self.token}
 
     def mpv(self, *command):
@@ -96,14 +106,48 @@ class Agent:
         except (OSError, ValueError):
             return None
 
-    def watch(self, proc, token, visible, is_mpv):
-        position = (0, 0)
+    def note(self, text):
+        """A few words above the film, with VLC."""
+        path = self.run / "note.txt"
+        path.write_text(text)
+        time.sleep(8)
+        path.write_text(" ")
+
+    def look(self, engine):
+        """What the player does: seconds played, length, anything on
+        the screen. None while it does not answer."""
+        if engine == "vlc":
+            now = vlc.health(self.run / "vlc.sock")
+            return now and {**now, "seen": now["shown"] > 0}
+        here = self.mpv("get_property", "time-pos")
+        if here is None:
+            return None
+        return {"position": here, "duration": self.mpv(
+            "get_property", "duration") or 0, "seen": here > 0}
+
+    PATIENCE = 25  # seconds for the first picture, slow servers included
+
+    def watch(self, proc, token, visible, engine, film=False):
+        position, since, seen, blank = (0, 0), time.monotonic(), False, False
         while proc.poll() is None:
-            if is_mpv:
-                now = self.mpv("get_property", "time-pos")
-                if now:
-                    position = (now, self.mpv("get_property", "duration")
-                                or position[1])
+            if engine in ("mpv", "vlc"):
+                now = self.look(engine)
+                if now and now["position"]:
+                    position = (now["position"],
+                                now["duration"] or position[1])
+                if now and now["seen"] and not seen:
+                    seen = True
+                    print(f"player: {engine} works, {now}", flush=True)
+                if film and not seen and not self.stopping and \
+                        time.monotonic() - since > self.PATIENCE:
+                    print(f"player: {engine} shows nothing, {now}",
+                          flush=True)
+                    blank = True
+                    self.kill_group(proc, signal.SIGTERM)
+                    try:
+                        proc.wait(4)
+                    except subprocess.TimeoutExpired:
+                        self.kill_group(proc, signal.SIGKILL)
             for _ in range(20):
                 if proc.poll() is not None:
                     break
@@ -117,7 +161,11 @@ class Agent:
                 if visible and self.after:
                     self.after()
         try:
-            self.report({"token": token, "code": proc.returncode,
+            # VLC says that all is well even when it could not open.
+            code = proc.returncode or int(blank or (
+                engine == "vlc" and film and not seen and not stopped))
+            self.report({"token": token, "code": code, "blank": blank,
+                         "shown": seen,
                          "stopped": stopped, "position": position[0],
                          "duration": position[1]})
         except OSError:

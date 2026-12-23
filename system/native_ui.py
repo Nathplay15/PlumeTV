@@ -25,6 +25,8 @@ from pathlib import Path
 import pygame
 from PIL import Image, ImageDraw, ImageFont
 
+from .device import tv_card
+from .player import tv_sound
 from .session import api
 from .state import detect_model
 
@@ -976,7 +978,7 @@ class UI:
         try:
             self.alarm_proc = subprocess.Popen(
                 ["mpv", "--no-config", "--no-video", "--no-terminal",
-                 f"av://lavfi:{beep}"], stdin=subprocess.DEVNULL)
+                 *tv_sound(tv_card()), f"av://lavfi:{beep}"], stdin=subprocess.DEVNULL)
         except OSError:
             self.alarm_proc = None
 

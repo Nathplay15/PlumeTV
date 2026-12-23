@@ -350,5 +350,7 @@
  "topic_travel": "Viaggi",
  "topic_comedy": "Comicità",
  "topic_classical": "Classica",
- "hold_ok": "Tieni premuto OK: opzioni"
+ "hold_ok": "Tieni premuto OK: opzioni",
+ "video_player": "Lettore video",
+ "hint_videoPlayer": "Auto cambia da solo se un film non si vede"
 }

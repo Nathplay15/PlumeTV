@@ -14,10 +14,12 @@ from system import tube
 HERE = Path(__file__).resolve().parent
 RUNTIME = "/run/plumetv"
 
-# Zero-copy decoders first, software last. Pi Zero/3 have an H.264
-# block (V4L2 M2M); Pi 4 adds HEVC; Pi 5 only decodes HEVC in hardware.
-HWDEC = {"zero": "v4l2m2m,v4l2m2m-copy", "zero2": "v4l2m2m,v4l2m2m-copy",
-         "pi3": "v4l2m2m,v4l2m2m-copy", "pi4": "drm,v4l2m2m,v4l2m2m-copy",
+# Pi 4 decodes H.264 and HEVC in hardware, Pi 5 only HEVC. The small
+# boards normally use VLC (system/vlc.py). Without it, pictures are
+# copied: on their direct path mpv puts the video on a layer of its own
+# that may never appear, below subtitles that do.
+HWDEC = {"zero": "v4l2m2m-copy", "zero2": "v4l2m2m-copy",
+         "pi3": "v4l2m2m-copy", "pi4": "drm,v4l2m2m,v4l2m2m-copy",
          "pi5": "drm,drm-copy"}
 EQ_BANDS = (60, 230, 910, 3600, 14000)
 EQ_PRESETS = {"flat": (0, 0, 0, 0, 0), "movie": (4, 2, -1, 1, 3),
@@ -37,6 +39,16 @@ def eq_filter(preset):
         for f, g in zip(EQ_BANDS, gains)) + "]"
 
 
+def tv_sound(card):
+    """card: ALSA name of the TV. The small boards talk to it directly,
+    as Raspberry Pi advises without a desktop; the sound server, which
+    may have started before the TV was found, is only the second try."""
+    if not card:
+        return ["--ao=pipewire,alsa"]
+    return ["--ao=alsa,pipewire",
+            f"--audio-device=alsa/sysdefault:CARD={card}"]
+
+
 def valid_url(url, roots=()):
     """Streams, or files below an allowed media root."""
     if url.split("://", 1)[0].lower() in (
@@ -50,11 +62,11 @@ def valid_url(url, roots=()):
 
 def mpv_command(url, model, settings, title="", start=0, audio=False,
                 live=False, playlist_start=None, ytdl=None,
-                sound="", agent="", subs=()):
+                sound="", agent="", subs=(), card=None):
     """ytdl: path of yt-dlp, when the list has pages of channels;
-    sound: address of a separate sound track."""
+    sound: address of a separate sound track; card: see tv_sound."""
     cmd = ["mpv", f"--config-dir={HERE / 'mpv'}",
-           f"--input-ipc-server={RUNTIME}/mpv.sock", "--ao=pipewire,alsa",
+           f"--input-ipc-server={RUNTIME}/mpv.sock", *tv_sound(card),
            f"--audio-delay={settings['audioDelayMs'] / 1000:.3f}"]
     # Warnings only, in the journal: they are in the report of the box.
     cmd += ["--msg-level=all=warn", "--term-status-msg=",

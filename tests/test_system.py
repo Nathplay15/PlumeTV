@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,8 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import device, live, ota, player, server, state, tube  # noqa: E402
+from system import (device, live, ota, player, server, state,  # noqa: E402
+                    tube, vlc)
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
 
@@ -365,7 +367,7 @@ class MediaServerTest(unittest.TestCase):
         argv = core.launched[-1]["argv"]
         self.assertIn("static=true", argv[-1])  # this board can play it
         self.assertNotIn("api_key", argv[-1])   # refused by Jellyfin 12
-        self.assertIn("--sub-file=http://jelly.test:8096/Videos/x/fr.srt",
+        self.assertIn("--input-slave=http://jelly.test:8096/Videos/x/fr.srt",
                       argv)
         self.assertNotIn("en.srt", str(argv))
         core.action("play", {**watch, "key": "jellyfin:f1"})
@@ -515,8 +517,14 @@ class LiveTest(unittest.TestCase):
                 mock.patch.object(core, "launch", return_value={}) as run:
             core.do_channel("b")
             text = Path(tmp, "live.m3u").read_text()
-        self.assertIn("https://x/b.m3u8", text)
-        self.assertIn("--ytdl=yes", run.call_args[0][0])
+            self.assertIn("https://x/b.m3u8", text)
+            self.assertEqual(run.call_args[0][0][0], "vlc")
+            turned = Path(tmp, "turned.m3u").read_text().split()
+            self.assertEqual([x for x in turned if "//" in x],
+                             ["https://x/b.m3u8", "https://x/a.m3u8"])
+            core.state.settings["videoPlayer"] = "mpv"
+            core.do_channel("b")
+            self.assertIn("--ytdl=yes", run.call_args[0][0])
 
     def test_playlist_with_commas_and_junk(self):
         found, _ = live.parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="a" '
@@ -554,6 +562,100 @@ class PlayerTest(unittest.TestCase):
             done = subprocess.run([*cmd[:-2], "--version"],
                                   capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+
+class VlcTest(unittest.TestCase):
+    """The player of the small boards, without a screen."""
+    settings = dict(state.DEFAULT_SETTINGS)
+
+    def test_command(self):
+        cmd = vlc.command("http://x/a#b", self.settings, start=9, card="tv",
+                          sound="http://x/s", subs=["http://x/t.srt"])
+        self.assertIn("--alsa-audio-device=sysdefault:CARD=tv", cmd)
+        self.assertIn("--input-slave=http://x/s#http://x/t.srt", cmd)
+        self.assertEqual(cmd[-2:], ["--", "http://x/a#b"])
+        self.assertEqual(device.tv_card(
+            " 0 [Headphones     ]: bcm\n 1 [vc4hdmi        ]: vc4"), "vc4hdmi")
+        self.assertIsNone(device.tv_card(" 0 [vc4hdmi0       ]: vc4"))
+
+    def test_first_sound_is_not_at_full_volume(self):
+        calls = []
+        with mock.patch.object(device, "wait_for_sound"), \
+                mock.patch.object(device, "tv_card", return_value="tv"), \
+                mock.patch.object(device, "as_user"), \
+                mock.patch.object(device, "run", side_effect=lambda c, **k:
+                                  calls.append(c) or (False, "")):
+            device.ready_card("tv", 70, False)
+            self.assertEqual([c[0] for c in calls],
+                             ["amixer", "aplay", "amixer"])
+            self.assertEqual(calls[-1][-2:], ["PCM", "82%"])
+            device.set_volume(70, True)
+            self.assertEqual(calls[-1][-1], "0%")
+
+    def test_other_player_after_a_black_screen(self):
+        core = demo_core("pi3")
+        core.which = lambda name: "/usr/bin/" + name
+        sent = []
+        core.session = lambda m, *a: sent.append(m) or {
+            "ok": True, "token": len(sent)}
+        core.spawn = lambda name, work, *args: name == "retry" and work(*args)
+        core.action("play", {"url": "http://x/film.mkv", "title": "Film",
+                             "key": "http://x/film.mkv"})
+        self.assertEqual(sent[-1]["argv"][0], "vlc")
+        core.session_event({"token": core.running["token"], "code": 1,
+                            "blank": True})
+        launched = [m for m in sent if m["cmd"] == "launch"]
+        self.assertEqual([m["argv"][0] for m in launched], ["vlc", "mpv"])
+        core.session_event({"token": core.running["token"], "code": 0,
+                            "shown": True, "position": 90, "duration": 900})
+        self.assertEqual(core.state.data["engine"], "mpv")  # remembered
+        self.assertEqual(core.state.profile["continue"][0]["position"], 90)
+        core.action("set", {"key": "videoPlayer", "value": "vlc"})
+        self.assertEqual(core.video_engine(), "vlc")
+
+    @unittest.skipUnless(shutil.which("vlc") and shutil.which("ffmpeg")
+                         and os.geteuid() != 0, "vlc, or run as root")
+    def test_real_vlc(self):
+        self.run_real()
+
+    def run_real(self):
+        from system import session
+        with tempfile.TemporaryDirectory(dir="/tmp") as run:
+            film = f"{run}/a.mkv"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi",
+                            "-i", "testsrc=d=120:s=320x180", "-f", "lavfi",
+                            "-i", "sine=d=120", film], check=True)
+            events = []
+            agent = session.Agent(run, report=events.append)
+
+            def play(url):
+                cmd = vlc.command(url, self.settings, start=5)
+                cmd = [{"--vout=drm_vout,any": "--vout=vdummy"}.get(c, c)
+                       for c in cmd]
+                cmd[cmd.index("--rc-unix") + 1] = f"{run}/vlc.sock"
+                agent.launch([*cmd[:-2], "--aout=adummy", *cmd[-2:]],
+                             "player")
+
+            def wait(ready, seconds=12):
+                end = time.time() + seconds
+                while not ready() and time.time() < end:
+                    time.sleep(.1)
+            play(film)
+            path = f"{run}/vlc.sock"
+            wait(lambda: (vlc.health(path) or {}).get("shown"))
+            before = vlc.health(path)
+            vlc.tell(vlc.KEYS["right"], path=path)
+            self.assertGreaterEqual(before["position"], 5)
+            self.assertGreater(before["heard"], 0)
+            time.sleep(2.5)
+            agent.stop()
+            wait(lambda: events)
+            self.assertTrue(events[0]["stopped"] and events[0]["shown"])
+            self.assertGreater(events[0]["position"], 30)
+            self.assertGreater(events[0]["duration"], 110)
+            play("http://127.0.0.1:9/nothing.mkv")
+            wait(lambda: len(events) == 2)
+            self.assertEqual(events[1]["code"], 1)  # VLC itself says 0
 
 
 class StoreTest(unittest.TestCase):

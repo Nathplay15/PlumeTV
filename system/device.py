@@ -2,6 +2,7 @@
 drives, services. Every call goes through run() so it is testable and
 never raises on a missing tool; callers get (ok, output)."""
 import json
+import math
 import os
 import pwd
 import re
@@ -236,7 +237,57 @@ def vpn_import(path):
 
 
 # ---- sound ------------------------------------------------------------
+def tv_card(text=None):
+    """ALSA name of the HDMI output of the boards that have only one."""
+    if text is None:
+        text = read_text("/proc/asound/cards")
+    found = re.search(r"\[(vc4hdmi)\s*\]", text)
+    return found[1] if found else None
+
+
+def sound_report():
+    """What Linux knows of the sound outputs and of the TV."""
+    out = [f"sound: {line.strip()}" for line in read_text(
+        "/proc/asound/cards").splitlines() if "[" in line]
+    for path in sorted(Path("/proc/asound").glob("vc4hdmi*/eld#*")):
+        out += [f"tv sound: {line}" for line in read_text(path).splitlines()
+                if line.startswith(("monitor_present", "eld_valid",
+                                    "monitor_name", "sad_count"))]
+    for path in sorted(Path("/sys/class/drm").glob("card*-HDMI-A-*")):
+        out.append(f"screen: {path.name} {read_text(path / 'status')} "
+                   f"{read_text(path / 'enabled')}")
+    return out or ["sound: no card"]
+
+
+def wait_for_sound(card, seconds=3):
+    """The previous program may still hold it for a moment."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        state = read_text(f"/proc/asound/{card}/pcm0p/sub0/status")
+        if state in ("", "closed"):
+            return True
+        time.sleep(.1)
+    return False
+
+
+def ready_card(card, percent, muted):
+    """The volume of the TV output only exists after a first sound:
+    make a silent one, or a film would start at full volume."""
+    wait_for_sound(card)
+    if not run(["amixer", "-c", card, "sget", "PCM"], timeout=5)[0]:
+        run(["aplay", "-q", "-D", f"sysdefault:CARD={card}", "-f",
+             "S16_LE", "-r", "48000", "-c", "2", "-d", "1", "/dev/zero"],
+            timeout=6)
+        set_volume(percent, muted)
+
+
 def set_volume(percent, muted=False):
+    card = tv_card()
+    if card:  # exists from the first sound on; same curve as below
+        level = 0 if muted or not percent else max(1, round(
+            100 * (1 + 60 * math.log10(percent / 100) / 51)))
+        run(["amixer", "-q", "-c", card, "sset", "PCM", f"{level}%"],
+            timeout=5)
     as_user(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@",
              f"{percent / 100:.2f}"], timeout=5)
     as_user(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@",

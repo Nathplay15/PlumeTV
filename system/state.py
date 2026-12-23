@@ -28,6 +28,7 @@ DEFAULT_SETTINGS = {
     "cecWake": True, "cecSleep": True,
     # sound
     "volume": 70, "muted": False, "audioOutput": "auto",
+    "videoPlayer": "auto",
     "passthrough": False, "audioDelayMs": 0, "eqPreset": "flat",
     # accessibility
     "subtitles": True, "subtitleSize": "medium", "subtitleColor": "white",
@@ -58,6 +59,7 @@ CHOICES = {
     "kidsBedtime": ["off", "19:00", "19:30", "20:00", "20:30", "21:00",
                     "21:30", "22:00", "22:30"],
     "guestSessionMin": [30, 60, 120, 240, 480],
+    "videoPlayer": ["auto", "vlc", "mpv"],
     "dns": ["auto", "1.1.1.1", "9.9.9.9"],
 }
 RANGES = {"overscan": (0, 10, 1), "volume": (0, 100, 5),

@@ -41,7 +41,6 @@
   "strawberry": "Lecteur et bibliothèque musicale avec listes de lecture.",
   "tux-paint": "Dessin pour enfants avec tampons et sons. Souris conseillée.",
   "usb-files": "Lit les vidéos, musiques et photos de vos clés USB.",
-  "vlc": "Le lecteur universel : fichiers, disques, flux et sous-titres.",
   "youtube-lite": "YouTube sans navigateur, assez léger pour un Pi Zero : chercher et regarder, avec l'outil officiel yt-dlp tenu à jour."
  }
 }

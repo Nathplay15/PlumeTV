@@ -2,6 +2,17 @@
 
 ## 0.3.3
 
+- Fixed on Zero, Zero 2 and Pi 3: videos with subtitles but no picture.
+  They are now played by VLC, in the version that Raspberry Pi maintains
+  for its video chips, without its desktop windows. Boxes that are
+  updated install it by themselves (8 MB).
+- Fixed on the same boards: no sound in films, radio and music. The sound
+  goes straight to the TV instead of through the sound server.
+- The box checks that pictures really appear. When a film shows nothing,
+  it tries the other player by itself, and remembers which one works.
+  Settings > Display > Video player chooses one by hand.
+- The place in a film is kept when it is left with the Home key.
+- The desktop VLC, made for a mouse, left the store.
 - Hold OK on a card to open its options (favourites, move, delete): many
   TV remotes have no Menu key. The screen says so when there are some.
 - Apps open on something to do: YouTube shows what was watched, past

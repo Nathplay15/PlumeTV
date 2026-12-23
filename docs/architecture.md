@@ -22,6 +22,7 @@ actions. A new screen therefore works on every Pi at once.
 | `system/device.py` | NetworkManager, BlueZ, PipeWire, CEC, drives |
 | `system/inputs.py` | every remote and pad becomes one virtual keyboard |
 | `system/live.py`, `player.py` | playlists, TV guide, mpv, Jellyfin, Plex |
+| `system/vlc.py` | VLC, the video player of the light profile |
 | `system/store.py` | installs through apt, web apps, launch commands |
 | `system/server.py` | the two HTTP servers and the image cache |
 | `system/session.py` | unprivileged session: interface, player, apps |

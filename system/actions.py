@@ -15,7 +15,7 @@ import urllib.parse
 import zipfile
 from pathlib import Path
 
-from . import content, device, live, player, screens, tube
+from . import content, device, live, player, screens, tube, vlc
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
@@ -63,6 +63,8 @@ class Actions:
             device.set_volume(s["volume"], s["muted"])
         elif key == "audioOutput":
             device.set_sink(value)
+        elif key == "videoPlayer":
+            self.state.data.pop("engine", None)
         elif key == "country":
             self.spawn("wifi-country", device.wifi_country, value)
             self.spawn("channels", self.load_channels)
@@ -242,7 +244,11 @@ class Actions:
     # -- playback -----------------------------------------------------------
     def do_play(self, url, title="", app="", key="", image="", start=0,
                 audio=False, live=False, yt=False, playlist_start=None,
-                pages=False, retry=False):
+                pages=False, retry=False, engine=""):
+        """retry: once more after a failure, another way."""
+        again = {"url": url, "title": title, "app": app, "key": key,
+                 "image": image, "live": live, "yt": yt, "audio": audio,
+                 "playlist_start": playlist_start, "pages": pages}
         if not player.valid_url(url, [*self.media_roots(), player.RUNTIME]):
             raise ValueError("url not allowed")
         if yt and not re.fullmatch(
@@ -263,15 +269,35 @@ class Actions:
                 print(f"youtube: {exc}", flush=True)
                 return {"error": True, "toast": self.state.t(
                     "playback_failed") + f" ({str(exc)[-90:]})"}
-        cmd = player.mpv_command(
-            found.get("url", url), self.state.model, self.state.settings,
-            title=title, start=start, audio=audio, live=live,
-            playlist_start=playlist_start, sound=found.get("audio", ""),
-            agent=found.get("agent", ""), subs=found.get("subs", ()),
-            ytdl=self.youtube_tool() if pages else None)
+        card = self.sound_card()
+        if card:
+            self.stop_running()
+            device.ready_card(card, self.state.settings["volume"],
+                              self.state.settings["muted"])
+        real, options = found.get("url", url), {
+            "title": title, "start": start, "live": live, "card": card,
+            "sound": found.get("audio", ""), "agent": found.get("agent", ""),
+            "subs": found.get("subs", ())}
+        if audio or engine == "mpv" or not self.vlc_ready():
+            engine = "mpv"
+        else:
+            engine = engine or self.video_engine()
+        if engine == "vlc" and playlist_start is not None:
+            real = self.turned_list(url, playlist_start)
+            engine = "vlc" if real else "mpv"
+            real = real or url
+        if engine == "vlc":
+            cmd = vlc.command(real, self.state.settings, note=any(
+                x["due"] > time.time()
+                for x in self.state.data.get("timers", [])), **options)
+        else:
+            cmd = player.mpv_command(
+                real, self.state.model, self.state.settings, audio=audio,
+                playlist_start=playlist_start,
+                ytdl=self.youtube_tool() if pages else None, **options)
         entry = {"key": key, "title": title, "image": image or "",
                  "app": app, "live": live, "url": url, "audio": audio,
-                 "yt": yt, "retry": retry,
+                 "yt": yt, "retry": retry, "engine": engine, "again": again,
                  "session": found.get("session", "")}
         if app in ("youtube-lite", "radio", "music") and key and title:
             self.state.push_played({k: v for k, v in {
@@ -280,6 +306,35 @@ class Actions:
                 "yt": yt}.items() if v})
         return self.launch(cmd, "audio" if audio else "player", app, title,
                            entry=entry)
+
+    # -- which player --------------------------------------------------------
+    def sound_card(self):
+        """The TV itself, on the boards without a desktop."""
+        return device.tv_card() if self.state.light and \
+            self.state.settings["audioOutput"] == "auto" else None
+
+    def vlc_ready(self):
+        return self.state.light and self.which("vlc") is not None
+
+    def video_engine(self):
+        wanted = self.state.settings["videoPlayer"]
+        return wanted if wanted != "auto" else \
+            self.state.data.get("engine", "vlc")
+
+    def turned_list(self, path, first):
+        """The same channels, starting at this one: VLC has no option
+        for it. None when a page must be read by the other player."""
+        lines = Path(path).read_text(encoding="utf-8").splitlines()[1:]
+        pairs = list(zip(lines[::2], lines[1::2]))
+        pairs = pairs[first:] + pairs[:first]
+        if not pairs or tube.is_page(pairs[0][1]):
+            return None
+        turned = Path(path).with_name("turned.m3u")
+        turned.write_text("#EXTM3U\n" + "".join(
+            f"{a}\n{b}\n" for a, b in pairs if not tube.is_page(b)),
+            encoding="utf-8")
+        turned.chmod(0o644)
+        return str(turned)
 
     def do_play_dir(self, path, app):
         folder = self.media_path(path)
@@ -809,8 +864,12 @@ class Actions:
 
     def do_sound_test(self):
         def work():
+            card, s = self.sound_card(), self.state.settings
+            if card:
+                device.ready_card(card, s["volume"], s["muted"])
             device.as_user(["mpv", "--no-config", "--no-video",
-                            "--no-terminal", "--ao=pipewire,alsa",
+                            "--no-terminal",
+                            *player.tv_sound(card),
                             "av://lavfi:sine=frequency=520:duration=1.5"],
                            timeout=15)
         self.spawn("sound-test", work)
