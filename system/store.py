@@ -12,7 +12,7 @@ USER_AGENT_TV = ("Mozilla/5.0 (Linux; Tizen 6.5; SmartTV) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36")
 
 
-def chromium_command(url, profile_dir, tv=False, extension=None):
+def chromium_command(url, profile_dir, tv=False, extension=None, lang="en"):
     cmd = ["chromium", "--kiosk", "--ozone-platform=wayland",
            f"--user-data-dir={profile_dir}", "--no-first-run",
            "--no-default-browser-check", "--disable-session-crashed-bubble",
@@ -21,6 +21,9 @@ def chromium_command(url, profile_dir, tv=False, extension=None):
            "--disable-features=Translate,MediaRouter",
            "--enable-features=OverlayScrollbar", "--hide-crash-restore-bubble",
            "--disk-cache-size=104857600"]
+    # Sites open in the language of the box.
+    cmd.append(f"--accept-lang={lang},en" if lang != "en" else
+               "--accept-lang=en")
     if tv:
         cmd.append(f"--user-agent={USER_AGENT_TV}")
     if extension:
@@ -133,7 +136,7 @@ class Store:
         return True, ""
 
     def launch(self, app, light, custom_url="", web_dir="/home/plumetv/web",
-               extension=None):
+               extension=None, lang="en"):
         """Session command for a web or Debian app."""
         install = app["install"]
         if app["type"] == "web":
@@ -142,7 +145,7 @@ class Store:
             if tv:
                 extension = None
             return {"argv": chromium_command(
-                url, f"{web_dir}/{app['id']}", tv, extension),
+                url, f"{web_dir}/{app['id']}", tv, extension, lang),
                 "kind": "web" if extension else "gui", "remote": None,
                 "input": "keys" if tv or extension else "pointer"}
         argv = list(install.get("command") or [install["package"]])

@@ -112,7 +112,8 @@ class Actions:
         what = self.store.launch(app, self.state.light, url,
                                  self.home / "web",
                                  self.web_extension()
-                                 if app["type"] == "web" else None)
+                                 if app["type"] == "web" else None,
+                                 self.state.settings["language"])
         return self.launch(what["argv"], what["kind"], id, app["name"],
                            what["input"], remote=what["remote"])
 

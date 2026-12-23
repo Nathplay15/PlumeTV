@@ -92,6 +92,8 @@ body.app #glow, body.app #art { display: none; }
   transition: transform var(--speed) var(--ease), box-shadow var(--speed); }
 .it.focus .card { transform: scale(1.07); box-shadow: 0 0 0 .22rem var(--base), 0 0 0 .52rem #fff, 0 1.6rem 3.2rem #000a; z-index: 2; }
 .it.focus { z-index: 3; }
+/* One cell of the size of the card: tall logos must not stretch it. */
+.card:has(> img), .hero .pic { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .card img { width: 100%; height: 100%; object-fit: cover; }
 .card > .ic { font-size: 3.4rem; opacity: .9; }
 .label { margin-top: 1rem; font-size: 1.3rem; line-height: 1.3; transition: opacity var(--speed), transform var(--speed); }

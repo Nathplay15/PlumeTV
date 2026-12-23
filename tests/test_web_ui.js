@@ -51,6 +51,16 @@ async function main() {
       const box = await p.locator(".it.focus").first().boundingBox();
       assert(box.y >= 0 && box.y + box.height <= 722, "focus is on screen");
     }),
+    test("every logo fits its card", PORT, "#store/all", async (p) => {
+      await p.waitForFunction(() => [...document.querySelectorAll(".card img")]
+        .filter((i) => i.naturalWidth).length > 5);
+      const bad = await p.evaluate(() => [...document.querySelectorAll(".card img")]
+        .filter((i) => {
+          const a = i.getBoundingClientRect(), b = i.parentNode.getBoundingClientRect();
+          return a.top < b.top - 1 || a.bottom > b.bottom + 1;
+        }).map((i) => i.src));
+      assert.deepEqual(bad, []);
+    }),
     test("opening then going back restores the focus", PORT, "#settings", async (p) => {
       await p.keyboard.press("ArrowRight");
       await wait(200);
