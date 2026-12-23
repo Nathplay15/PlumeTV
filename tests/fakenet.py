@@ -126,6 +126,15 @@ def answer(url, data):
     if u.netloc == "api.open-meteo.com":
         return forecast()
     if u.netloc == "jelly.test:8096":
+        if u.path.endswith("/PlaybackInfo"):
+            return {"PlaySessionId": "ps", "MediaSources": [{
+                "Id": "src", "SupportsDirectPlay": "/f0/" in u.path,
+                "TranscodingUrl": "/videos/x/master.m3u8?ApiKey=t&"
+                "VideoBitrate=39000000", "MediaStreams": [
+                    {"Language": "fre", "DeliveryMethod": "External",
+                     "DeliveryUrl": "/Videos/x/fr.srt"},
+                    {"Language": "eng", "DeliveryMethod": "External",
+                     "DeliveryUrl": "/Videos/x/en.srt"}]}]}
         if "AuthenticateByName" in u.path:
             if json.loads(data)["Pw"] != "secret":
                 raise urllib.error.HTTPError(url, 401, "no", Message(), None)

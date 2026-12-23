@@ -304,7 +304,7 @@ def jellyfin(core, path, query):
             // 10_000_000
         length = (it.get("RunTimeTicks") or 0) // 10_000_000
         name = jelly_item(core, client, it)["title"]
-        base = dict(url=client.stream(it["Id"], core.state.model), title=name,
+        base = dict(url=client.file(it["Id"]), title=name,
                     app="jellyfin", key=f"jellyfin:{it['Id']}",
                     image=client.poster(it))
         buttons = [item(t("play"), act("play", **base), icon="play")]

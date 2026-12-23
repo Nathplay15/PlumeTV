@@ -324,6 +324,35 @@ class MediaServerTest(unittest.TestCase):
         self.assertNotIn("hero", core.screen(path))
         self.assertEqual(core.state.secrets["jellyfin"]["token"], "tok")
 
+    def test_jellyfin_plays(self):
+        core = demo_core("pi3")
+        watch = {"url": "http://jelly.test:8096/old", "app": "jellyfin"}
+        core.action("play", {**watch, "key": "jellyfin:f0"})
+        argv = core.launched[-1]["argv"]
+        self.assertIn("static=true", argv[-1])  # this board can play it
+        self.assertNotIn("api_key", argv[-1])   # refused by Jellyfin 12
+        self.assertIn("--sub-file=http://jelly.test:8096/Videos/x/fr.srt",
+                      argv)
+        self.assertNotIn("en.srt", str(argv))
+        core.action("play", {**watch, "key": "jellyfin:f1"})
+        self.assertIn("master.m3u8", core.launched[-1]["argv"][-1])
+        self.assertIn("VideoBitrate=5000000&MaxWidth=1280",
+                      core.launched[-1]["argv"][-1])
+
+    def test_jellyfin_tries_the_other_way(self):
+        core = demo_core("pi3")
+        core.action("play", {"url": "http://jelly.test:8096/old",
+                             "app": "jellyfin", "key": "jellyfin:f0"})
+        count = len(core.launched)
+        core.session_event({"token": core.running["token"], "code": 2})
+        self.assertTrue(wait_for(lambda: len(core.launched) > count))
+        self.assertIn("master.m3u8", core.launched[-1]["argv"][-1])
+        self.assertTrue(wait_for(lambda: core.running))
+        core.session_event({"token": core.running["token"], "code": 2})
+        time.sleep(.2)
+        self.assertEqual(len(core.launched), count + 1)
+        self.assertIn("toast", [e["type"] for e in core.events])
+
     def test_jellyfin_in_a_container(self):
         core = demo_core("pi3")
         core.action("forget", {"key": "jellyfin"})

@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from system import content, device, live, ota, player, screens  # noqa: E402
-from system.actions import Actions  # noqa: E402
+from system.actions import Actions, compile_gently  # noqa: E402
 from system.tube import Tube, is_page  # noqa: E402
 from system.state import MODELS, State  # noqa: E402
 from system.store import Store  # noqa: E402
@@ -72,6 +72,7 @@ class Core(Actions):
         self.wifi_cache, self.bt_cache, self.modes_cache = [], [], []
         self._weather = (0, None)
         self._cache = {}
+        self.gear = None       # speed of the processor
         self.typing = None     # what the TV asks to type, for the phone
         self.tube = Tube(self.state.dir / "bin",
                          720 if self.state.light else 1080,
@@ -392,7 +393,17 @@ class Core(Actions):
             quick = time.time() - info["since"] < 12
             if event.get("code") and quick and entry.get("yt"):
                 self.tube.doubt()  # another way at the next try
+            film = entry.get("key", "").partition("jellyfin:")[2]
+            again = film or entry.get("yt")
+            if film:
+                self.spawn(f"stopped-{info['token']}", self.tell_jellyfin,
+                           film, entry, event.get("position") or 0)
             if event.get("code") and quick and not event.get("stopped"):
+                if again and not entry.get("retry"):
+                    # Once more, the other way: converted by the server.
+                    setattr(self, slot, None)
+                    self.spawn("retry", self.play_again, entry)
+                    return
                 self.toast(self.state.t("playback_failed" if info["kind"] in (
                     "player", "audio") else "cannot_start"), "warning")
             setattr(self, slot, None)
@@ -401,6 +412,20 @@ class Core(Actions):
                 self.overlay = None
             if slot == "running" and self.inputs:
                 self.inputs.set_mode("keys")
+            self.emit("refresh")
+
+    def tell_jellyfin(self, film, entry, position):
+        try:
+            content.jelly_client(self).stopped(
+                film, entry.get("session", ""), position)
+        except (OSError, ValueError, AttributeError) as exc:
+            print(f"jellyfin: {exc}", file=sys.stderr)
+
+    def play_again(self, entry):
+        out = self.action("play", {**{k: entry[k] for k in (
+            "url", "title", "app", "key", "image", "yt")}, "retry": True})
+        if out.get("error"):
+            self.toast(out["toast"], "warning")
             self.emit("refresh")
 
     # -- live TV ------------------------------------------------------
@@ -478,13 +503,14 @@ class Core(Actions):
         if s["cecWake"]:
             device.cec_wake()
         ready = False
-        for _ in range(30):  # wait for the TV session's PipeWire
+        end = time.monotonic() + 60
+        while time.monotonic() < end:  # the TV session's PipeWire
             if device.set_sink(s["audioOutput"]):
                 break
             if not ready and device.audio_sinks():
                 ready = True  # some sound already, HDMI may come later
                 device.set_volume(s["volume"], s["muted"])
-            time.sleep(2)
+            time.sleep(12 if ready else 2)
         device.set_volume(s["volume"], s["muted"])
         if s["resolution"] != "auto" and not self.state.light:
             device.set_resolution(s["resolution"])
@@ -493,6 +519,7 @@ class Core(Actions):
         """Once a second: timers, recordings, sleep, guest expiry."""
         now, t = time.time(), self.state.t
         self.tube.tidy()
+        self.full_speed(now)
         if not self.last_beat:  # count from the first image on screen
             self.contact_at = now + 25
         if not self.state.onboarded and now > self.contact_at and \
@@ -606,7 +633,26 @@ class Core(Actions):
         self.state.save()
         self.emit("refresh")
 
+    def full_speed(self, now):
+        """The small boards take a moment to leave their slow gear, at
+        each key press: stay in the fast one while somebody is here."""
+        if not self.state.light:
+            return
+        gear = "performance" if self.running or now - self.active_at < 600 \
+            else "ondemand"
+        if gear != self.gear:
+            self.gear = gear
+            for path in Path("/sys/devices/system/cpu/cpufreq").glob(
+                    "policy*/scaling_governor"):
+                try:
+                    path.write_text(gear)
+                except OSError as exc:
+                    print(f"governor: {exc}", file=sys.stderr)
+
     def background(self):
+        # After an update: the interface may not write next to its code,
+        # and would translate it again at each start.
+        compile_gently(self.state.root / "system")
         self.spawn("settings", self.apply_settings)
         self.spawn("channels", self.load_channels)
         last_channels = last_update = time.time()

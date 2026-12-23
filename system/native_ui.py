@@ -9,6 +9,7 @@ something changed, so an idle Pi Zero does nothing.
 import collections
 import io
 import json
+import math
 import os
 import queue
 import re
@@ -201,11 +202,13 @@ class Fonts:
 
 class Spot:
     """An item placed on the page."""
-    __slots__ = ("item", "style", "row", "x", "y", "w", "h", "label")
+    __slots__ = ("item", "style", "row", "x", "y", "w", "h", "label",
+                 "key")
 
     def __init__(self, item, style, row, x, y, w, h, label):
         self.item, self.style, self.row = item, style, row
         self.x, self.y, self.w, self.h, self.label = x, y, w, h, label
+        self.key = None  # what its picture depends on
 
 
 def small_mode(modes):
@@ -253,6 +256,11 @@ class UI:
         self.keyboards = json.loads(
             (SHELL / "keyboards.json").read_text("utf-8"))
         self.window = None
+        self.shapes = {}      # rounded boxes, as PIL images
+        self.known = collections.OrderedDict()  # pages already seen
+        self.ahead = []       # cards to prepare when nothing happens
+        self.late = float("inf")  # from then on, new cards wait
+        self.moved_at = 0
         self.release, self.released = threading.Event(), threading.Event()
         self.resume = threading.Event()
         self.alarm_proc = None
@@ -439,6 +447,9 @@ class UI:
         def done(result):
             if isinstance(result, dict):
                 old, self.boot = self.boot, result
+                if any(old.get(k) != result.get(k) for k in (
+                        "settings", "profile", "onboarded")):
+                    self.known.clear()
                 keys = ("language", "theme", "wallpaper", "wallpaperUrl",
                         "uiZoom", "overscan", "highContrast")
                 if self.window and any(old.get("settings", {}).get(k) !=
@@ -457,17 +468,53 @@ class UI:
         if not keep:
             self.slow_at = time.time() + .4
 
+        path = top["path"]
+        seen = None if keep else self.known.get(path)
+        if seen:  # at once; corrected below when something changed
+            self.set_view(seen, top.get("focus"), False)
+
         def done(data):
+            if isinstance(data, dict):
+                self.remember(path, data)
             if ident != self.load_id:
+                return
+            if seen is not None and data == seen and self.view is seen:
                 return
             if not isinstance(data, dict):
                 self.refresh_at = time.time() + 1.5
                 return
             # The user may have moved while this was loading.
-            self.set_view(data, self.current_focus() if keep
-                          else top.get("focus"), keep)
+            again = keep or seen is not None and self.view is seen
+            self.set_view(data, self.current_focus() if again
+                          else top.get("focus"), again)
         self.later(lambda: api("/api/screen?path=" + urllib.parse.quote(
             top["path"], safe=""), timeout=60), done)
+
+    def remember(self, path, data):
+        """Pages that wait for something (codes...) are always asked."""
+        if data.get("refresh") or data.get("wizard") or \
+                data.get("layout") in ("text", "slideshow") or \
+                path.startswith(("search", "welcome")):
+            self.known.pop(path, None)
+            return
+        self.known[path] = data
+        self.known.move_to_end(path)
+        while len(self.known) > 24:
+            self.known.popitem(last=False)
+
+    def learn_tabs(self):
+        """The other tabs, before they are opened."""
+        def work():
+            time.sleep(4)
+            return {p: api("/api/screen?path=" + p) for p, _ in TABS
+                    if p not in ("search", "home")}
+
+        def done(pages):
+            for path, data in pages.items() if isinstance(
+                    pages, dict) else ():
+                if path not in self.known:
+                    self.remember(path, data)
+        self.later(work, done)
 
     def current_focus(self):
         if 0 <= self.focus < len(self.spots):
@@ -642,13 +689,18 @@ class UI:
 
     def animate(self):
         """Ease towards the targets; True while something moves."""
+        now = time.monotonic()
+        # The same duration on every board, with more or fewer pictures.
+        part = 1 - math.exp(-28 * min(.12, max(.016, now - self.moved_at))) \
+            if now - self.moved_at < .5 else .38
+        self.moved_at = now
         moving = abs(self.target - self.scroll) > 1
-        self.scroll = self.scroll + (self.target - self.scroll) * .38 \
+        self.scroll = self.scroll + (self.target - self.scroll) * part \
             if moving else self.target
         for row, goal in self.shift_target.items():
-            now = self.shift.get(row, 0)
-            if abs(goal - now) > 1:
-                self.shift[row] = now + (goal - now) * .38
+            at = self.shift.get(row, 0)
+            if abs(goal - at) > 1:
+                self.shift[row] = at + (goal - at) * part
                 moving = True
             else:
                 self.shift[row] = goal
@@ -934,10 +986,28 @@ class UI:
         mode = "RGBA" if image.mode == "RGBA" else "RGB"
         made = pygame.image.frombytes(image.convert(mode).tobytes(),
                                       image.size, mode)
-        return made.convert_alpha() if mode == "RGBA" else made.convert()
+        return self.quick(made.convert_alpha()) if mode == "RGBA" \
+            else made.convert()
 
-    def rounded(self, w, h, radius, color, outline=None):
-        """Smooth rounded box as a PIL image (2x supersampling)."""
+    @staticmethod
+    def quick(surface):
+        """Full and empty parts are then copied or skipped, not blended:
+        ten times faster for a card."""
+        surface.set_alpha(255, pygame.RLEACCEL)
+        return surface
+
+    def rounded(self, w, h, radius, color):
+        """Smooth rounded box as a PIL image; the caller may draw on it."""
+        key = (w, h, radius, color)
+        if key not in self.shapes:
+            if len(self.shapes) > 60:
+                self.shapes.clear()
+            self.shapes[key] = self.rounded_new(*key)
+        return self.shapes[key].copy()
+
+    @staticmethod
+    def rounded_new(w, h, radius, color):
+        """2x supersampling."""
         big = Image.new("L", (w * 2, h * 2))
         ImageDraw.Draw(big).rounded_rectangle(
             (0, 0, w * 2 - 1, h * 2 - 1), radius * 2, fill=255)
@@ -997,6 +1067,8 @@ class UI:
         item, w, h = spot.item, round(spot.w), round(spot.h)
         accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
         ink, dim = (DARK, (70, 74, 90)) if on else (INK, DIM)
+        if not spot.key:
+            spot.key = dump(item)
 
         def make():
             image = self.rounded(w, h, self.px(1.2), (*WHITE, 255) if on
@@ -1041,7 +1113,11 @@ class UI:
             self.fonts.draw(image, (at, base), title, size, ink, 500,
                             self.rtl)
             return self.surface(image)
-        return self.cards.fetch(("pill", dump(item), w, h, on), make)
+        key = ("pill", spot.key, w, h, on)
+        if key not in self.cards and time.monotonic() > self.late:
+            self.dirty = True  # the page first, this one next time
+            return self.box(w, h, 1.2, (*WHITE, 255 if on else 22))
+        return self.cards.fetch(key, make)
 
     def draw_control(self, image, control, end, h, on, accent):
         kind = control.get("type")
@@ -1087,12 +1163,12 @@ class UI:
 
     def card(self, spot, on):
         """Picture card, with its ring when focused (margin `edge`)."""
+        if on:
+            return self.lifted(spot)
         item = spot.item
-        grow = 1.07 if on else 1
-        w, h = round(spot.w * grow), round(spot.h * grow)
+        w, h = round(spot.w), round(spot.h)
         app = item.get("kind") == "app"
         art = self.picture(item["image"]) if item.get("image") else None
-        edge = self.px(.6) if on else 0
         state = art is not None and art is not False
 
         def make():
@@ -1127,24 +1203,41 @@ class UI:
                 self.draw_progress(face, item["progress"])
             if item.get("badge"):
                 self.draw_badge(face, item["badge"])
-            out = Image.new("RGBA", (w + 2 * edge, h + 2 * edge))
-            radius = self.px(1.1)
-            if on:
-                ring = self.rounded(w + 2 * edge, h + 2 * edge,
-                                    radius + edge, WHITE)
-                out.alpha_composite(ring)
-                line = max(2, edge // 3)
-                out.alpha_composite(self.rounded(
-                    w + 2 * line, h + 2 * line, radius + line, DARK),
-                    (edge - line, edge - line))
-            mask = self.rounded(w, h, radius, WHITE).getchannel("A")
-            out.paste(face, (edge, edge), mask)
+            face.putalpha(self.rounded(w, h, self.px(1.1), WHITE)
+                          .getchannel("A"))
+            return self.surface(face)
+        if not spot.key:
+            spot.key = dump({k: item.get(k) for k in (
+                "title", "image", "icon", "color", "badge", "progress",
+                "kind")})
+        key = ("card", spot.key, w, h, state if art is not False else "wait")
+        if key not in self.cards and time.monotonic() > self.late:
+            self.dirty = True  # the page first, this one next time
+            return self.box(w, h, 1.1, (*WHITE, 26)), 0, 0, 0
+        return self.cards.fetch(key, make), 0, 0, 0
+
+    def lifted(self, spot):
+        """The focused card: the same picture, larger, in a ring."""
+        flat, *_ = self.card(spot, False)
+        w, h = round(spot.w * 1.07), round(spot.h * 1.07)
+        edge = self.px(.6)
+        line, radius = max(2, edge // 3), self.px(1.1)
+
+        def ring():
+            out = self.rounded(w + 2 * edge, h + 2 * edge, radius + edge,
+                               WHITE)
+            out.alpha_composite(self.rounded(
+                w + 2 * line, h + 2 * line, radius + line, DARK),
+                (edge - line, edge - line))
             return self.surface(out)
-        key = ("card", dump({k: item.get(k) for k in (
-            "title", "image", "icon", "color", "badge", "progress",
-            "kind")}), w, h, on, state if art is not False else "wait")
-        return self.cards.fetch(key, make), edge, (w - spot.w) / 2, \
-            (h - spot.h) / 2
+
+        def make():
+            out = self.cards.fetch(("ring", w, h), ring).copy()
+            out.blit(pygame.transform.smoothscale(flat, (w, h)),
+                     (edge, edge))
+            return self.quick(out)
+        return self.cards.fetch(("on", flat, w, h), make), \
+            edge, (w - spot.w) / 2, (h - spot.h) / 2
 
     def wordmark(self, face, item, style, logo, color):
         w, h = face.size
@@ -1187,6 +1280,37 @@ class UI:
         self.fonts.draw(face, (x + self.px(.65), self.px(.6) + tall * .72),
                         text, size, WHITE, 500, self.rtl)
 
+    PATIENCE = .06  # seconds of new cards in one picture
+
+    def look_ahead(self):
+        """Nothing to do: prepare a card that the next key may show.
+        True while some are left."""
+        while self.ahead and self.cards.used < self.cards.limit * .7:
+            spot, on = self.ahead.pop()
+            before = len(self.cards)
+            self.late = float("inf")
+            if spot.style in BUTTONS:
+                self.pill(spot, on)
+            elif not on:
+                self.card(spot, False)
+            if spot.label:
+                self.words(spot.item["title"], 1.3, INK, 500, spot.w)
+            if len(self.cards) != before:
+                return True
+        self.ahead = []
+        return False
+
+    def plan_ahead(self):
+        """The cards around the focus, the nearest last."""
+        if not self.spots:
+            return
+        here = self.spots[max(0, self.focus)]
+        near = sorted((s for s in self.spots if abs(s.y - here.y)
+                       < self.height * 1.2 and abs(self.view_x(s) - here.x)
+                       < self.width * 1.5),
+                      key=lambda s: -abs(s.y - here.y) - abs(s.x - here.x))
+        self.ahead = [(s, on) for s in near[-40:] for on in (False, True)]
+
     # -- frames -------------------------------------------------------------------------------------
     def paint_background(self):
         s = self.boot["settings"]
@@ -1228,7 +1352,8 @@ class UI:
         self.draw_osd()
         return None
 
-    def draw_screen(self):
+    def draw_screen(self, whole=False):
+        self.late = float("inf") if whole else time.monotonic() + self.PATIENCE
         if self.slide:
             self.draw_slide()
         else:
@@ -1251,7 +1376,7 @@ class UI:
                  self.boot["settings"]["theme"])
         if self.under is None or self.under[0] != state:
             if self.behind is None or self.behind[0] != state[2:]:
-                self.draw_screen()
+                self.draw_screen(whole=True)
                 veil = pygame.Surface((self.width, self.height))
                 veil.fill((4, 5, 11))
                 veil.set_alpha(190)
@@ -1708,6 +1833,8 @@ class UI:
             self.stack = [{"path": self.boot.get("start", "welcome")}]
         threading.Thread(target=self.picture_worker, daemon=True).start()
         self.show()
+        if self.boot["onboarded"]:
+            self.learn_tabs()
 
     def turn(self):
         """step(), but a mistake in one page or key must never take the
@@ -1733,11 +1860,19 @@ class UI:
             self.open_display()
         moving = self.animate()
         wait = self.timers()
+        idle = not (self.dirty or moving or self.layers or self.saver
+                    or self.slide)
         if self.dirty or moving:
             self.dirty = False
             self.frame()
-            if moving:
+            if moving or self.dirty:
                 wait = .001
+            if not moving and not self.layers:
+                self.plan_ahead()
+                wait = min(wait, .05)
+        elif idle and self.ahead and self.calls.empty() and \
+                self.look_ahead():
+            wait = .001
         if self.held:
             wait = min(wait, self.held[1] - time.monotonic())
         event = pygame.event.wait(max(1, int(min(wait, 1) * 1000)))

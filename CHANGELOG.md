@@ -15,6 +15,15 @@
   starts in the middle and goes around the edges.
 - Jellyfin servers that run in a container are found on the home network,
   without typing their address.
+- Fixed: no film or series of a Jellyfin 12 server could be played on
+  Zero and Pi 3. The box now asks the server how to play each one: the
+  file itself when the board can, converted only when it cannot. A video
+  that does not start is tried once more the other way, and the server
+  knows where you stopped.
+- The interface of Zero, Zero 2 and Pi 3 is several times faster: cards
+  are copied instead of blended, the focused one is enlarged instead of
+  drawn again, pages already seen open at once, the next cards are
+  prepared in advance, and the processor keeps its full speed in use.
 - YouTube: its tool stays in memory instead of starting again for each
   search and each video, uses the quicker way first, and prefers 30
   pictures a second on Zero, Zero 2 and Pi 3.

@@ -9,19 +9,25 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
 import time
 import urllib.parse
 import zipfile
-from compileall import compile_dir, compile_file
 from pathlib import Path
 
 from . import content, device, live, player, screens, tube
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
-def compile_code(path):
-    (compile_dir if path.is_dir() else compile_file)(
-        str(path), quiet=2, **({"workers": 1} if path.is_dir() else {}))
+def compile_gently(*paths):
+    """In another process, behind everything else: the screen must stay
+    quick meanwhile."""
+    try:
+        subprocess.run(["nice", "-n", "19", sys.executable, "-m",
+                        "compileall", "-q", *map(str, paths)],
+                       stdin=subprocess.DEVNULL, timeout=900)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"compile: {exc!r}", file=sys.stderr)
 
 
 class Actions:
@@ -236,7 +242,7 @@ class Actions:
     # -- playback -----------------------------------------------------------
     def do_play(self, url, title="", app="", key="", image="", start=0,
                 audio=False, live=False, yt=False, playlist_start=None,
-                pages=False):
+                pages=False, retry=False):
         if not player.valid_url(url, [*self.media_roots(), player.RUNTIME]):
             raise ValueError("url not allowed")
         if yt and not re.fullmatch(
@@ -245,7 +251,11 @@ class Actions:
         for old in self.state.profile["continue"]:
             if key and old["key"] == key and not start and not live:
                 start = old["position"]
-        found = {}
+        found, film = {}, key.partition("jellyfin:")[2]
+        if app == "jellyfin" and film:
+            found = content.jelly_client(self).play(
+                film, self.state.model, self.state.settings["language"],
+                convert=retry)
         if yt:
             try:
                 found = self.tube.ask("resolve", url)
@@ -257,11 +267,12 @@ class Actions:
             found.get("url", url), self.state.model, self.state.settings,
             title=title, start=start, audio=audio, live=live,
             playlist_start=playlist_start, sound=found.get("audio", ""),
-            agent=found.get("agent", ""),
+            agent=found.get("agent", ""), subs=found.get("subs", ()),
             ytdl=self.youtube_tool() if pages else None)
         entry = {"key": key, "title": title, "image": image or "",
                  "app": app, "live": live, "url": url, "audio": audio,
-                 "yt": yt}
+                 "yt": yt, "retry": retry,
+                 "session": found.get("session", "")}
         return self.launch(cmd, "audio" if audio else "player", app, title,
                            entry=entry)
 
@@ -752,11 +763,8 @@ class Actions:
                 "lazy_extractors.py", "commonmistakes.py", "generic.py",
                 "openload.py", "dailymotion.py", "francetv.py")
         lib = tmp / "yt_dlp"
-        for part in lib.iterdir():
-            if part.name != "extractor":
-                compile_code(part)
-        for name in keep:
-            compile_code(lib / "extractor" / name)
+        compile_gently(*(p for p in lib.iterdir() if p.name != "extractor"),
+                       *(lib / "extractor" / name for name in keep))
         old = list(archive.parent.glob("yt-*/"))
         tmp.chmod(0o755)
         os.replace(tmp, ready)

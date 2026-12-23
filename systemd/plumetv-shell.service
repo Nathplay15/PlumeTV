@@ -27,6 +27,8 @@ Environment=SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/plumetv/gamecontrollerdb.tx
 # A session only gets the screen while its console is in front.
 ExecStartPre=-+/usr/bin/chvt 1
 ExecStart=/usr/bin/python3 /opt/plumetv/system/session.py
+# Before the core and its background work.
+Nice=-5
 Restart=always
 RestartSec=2
 

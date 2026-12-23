@@ -1,5 +1,6 @@
 """Playback commands and media-server clients (Jellyfin, Plex)."""
 import json
+import re
 import socket
 import time
 import urllib.error
@@ -49,7 +50,7 @@ def valid_url(url, roots=()):
 
 def mpv_command(url, model, settings, title="", start=0, audio=False,
                 live=False, playlist_start=None, ytdl=None,
-                sound="", agent=""):
+                sound="", agent="", subs=()):
     """ytdl: path of yt-dlp, when the list has pages of channels;
     sound: address of a separate sound track."""
     cmd = ["mpv", f"--config-dir={HERE / 'mpv'}",
@@ -60,6 +61,7 @@ def mpv_command(url, model, settings, title="", start=0, audio=False,
             "--input-terminal=no"]
     if sound:
         cmd.append(f"--audio-file={sound}")
+    cmd += [f"--sub-file={s}" for s in subs]
     if agent:
         cmd.append(f"--user-agent={agent}")
     if audio:
@@ -238,20 +240,85 @@ class Jellyfin:
         return (f"{self.base}/Items/{item['Id']}/Images/Primary"
                 "?maxHeight=420&quality=80")
 
-    def stream(self, item_id, model):
-        """Direct play on Pi 4/5; H.264 1080p from the server on the
-        light models, which cannot decode HEVC."""
-        params = {"api_key": self.token, "DeviceId": "plumetv",
-                  "MediaSourceId": item_id}
-        if model in ("pi4", "pi5"):
-            return (f"{self.base}/Videos/{item_id}/stream?static=true&"
-                    + urllib.parse.urlencode(params))
-        params.update(VideoCodec="h264", AudioCodec="aac,mp3,ac3",
-                      MaxWidth=1920, VideoBitrate=8_000_000,
-                      AudioBitrate=192_000, TranscodingMaxAudioChannels=2,
-                      SegmentContainer="ts")
-        return (f"{self.base}/Videos/{item_id}/master.m3u8?"
-                + urllib.parse.urlencode(params))
+    def file(self, item_id, source=""):
+        """The film as it is on the server."""
+        return f"{self.base}/Videos/{item_id}/stream?" + \
+            urllib.parse.urlencode({
+                "static": "true", "MediaSourceId": source or item_id,
+                "DeviceId": "plumetv", "ApiKey": self.token})
+
+    @staticmethod
+    def profile(model):
+        """What this board can play by itself."""
+        light = model in ("zero", "zero2", "pi3")
+        codecs = "h264,mpeg4,mpeg2video,vp8" + (
+            "" if light else ",hevc,vp9,av1,vc1")
+
+        def most(name, value):
+            return {"Condition": "LessThanEqual", "Property": name,
+                    "Value": str(value), "IsRequired": False}
+        limits = [most("Width", 1920), most("Height", 1088)] if light else []
+        return {
+            "Name": "PlumeTV", "MaxStreamingBitrate":
+            40_000_000 if light else 140_000_000,
+            "DirectPlayProfiles": [{"Type": "Video", "VideoCodec": codecs}],
+            "TranscodingProfiles": [{
+                "Type": "Video", "Context": "Streaming", "Protocol": "hls",
+                "Container": "ts", "VideoCodec": "h264",
+                "AudioCodec": "aac,mp3,ac3", "MaxAudioChannels": "2"}],
+            "CodecProfiles": [
+                {"Type": "Video", "Codec": "h264", "Conditions": [
+                    *limits, most("VideoBitDepth", 8)]},
+                *([{"Type": "Video", "Conditions": limits}] if light
+                  else [])],
+            "SubtitleProfiles": [
+                {"Format": f, "Method": way} for f in (
+                    "srt", "subrip", "ass", "ssa", "vtt", "pgssub", "dvdsub",
+                    "dvbsub") for way in (("Embed", "External") if len(f) < 4
+                                          or f == "subrip" else ("Embed",))]}
+
+    def play(self, item_id, model, language="", convert=False):
+        """Ask the server: the file itself when this board can play it,
+        converted only when it cannot."""
+        data = self.http.json(
+            f"{self.base}/Items/{item_id}/PlaybackInfo?UserId={self.user}",
+            self._auth(), {
+                "UserId": self.user, "DeviceProfile": self.profile(model),
+                "AutoOpenLiveStream": True, "EnableDirectPlay": not convert,
+                "EnableDirectStream": not convert}, timeout=40)
+        source = next(iter(data.get("MediaSources") or []), None)
+        if not source:
+            raise OSError(data.get("ErrorCode") or "no source")
+        url, ready = source.get("TranscodingUrl"), \
+            source.get("SupportsDirectPlay") and not convert
+        if url and not ready:
+            url = self.base + url
+            if model in ("zero", "zero2", "pi3") and "MaxWidth=" not in url:
+                # 720p: a server without a video chip can follow.
+                url = re.sub(r"VideoBitrate=\d+", lambda m: "VideoBitrate="
+                             + str(min(5_000_000, int(m[0][13:]))), url) \
+                    + "&MaxWidth=1280"
+        else:  # also when this account may not convert
+            url = self.file(item_id, source.get("Id"))
+        subs = [self.base + s["DeliveryUrl"]
+                for s in source.get("MediaStreams") or []
+                if s.get("DeliveryMethod") == "External"
+                and s.get("DeliveryUrl", "").startswith("/")
+                and (s.get("Language") or language)[:2] in (
+                    language, {"de": "ge", "es": "sp"}.get(language))][:3]
+        return {"url": url, "subs": subs,
+                "session": data.get("PlaySessionId") or ""}
+
+    def stopped(self, item_id, session, seconds):
+        """Resume on any screen; the server also ends its conversion."""
+        req = urllib.request.Request(
+            f"{self.base}/Sessions/Playing/Stopped", method="POST",
+            data=json.dumps({
+                "ItemId": item_id, "MediaSourceId": item_id,
+                "PlaySessionId": session,
+                "PositionTicks": int(seconds * 10_000_000)}).encode(),
+            headers={**self._auth(), "Content-Type": "application/json"})
+        self.http.opener(req, timeout=10).close()
 
 
 class Plex:
