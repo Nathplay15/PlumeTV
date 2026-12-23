@@ -263,7 +263,10 @@ class UI:
                 pygame.display.quit()
                 time.sleep(3)
         pygame.mouse.set_visible(False)
-        pygame.key.set_repeat(380, 95)
+        # Repeated in step(): the timer of pygame counts a press twice
+        # when a picture takes longer to draw than the press itself.
+        pygame.key.set_repeat()
+        self.held = None
         self.measure()
 
     def pick_size(self):
@@ -1649,12 +1652,23 @@ class UI:
             self.frame()
             if moving:
                 wait = .001
+        if self.held:
+            wait = min(wait, self.held[1] - time.monotonic())
         event = pygame.event.wait(max(1, int(min(wait, 1) * 1000)))
         while event.type != pygame.NOEVENT:
             if event.type == pygame.QUIT:
                 return False
+            if event.type == pygame.KEYDOWN:
+                self.held = (event, time.monotonic() + .38)
+            elif event.type == pygame.KEYUP and self.held and \
+                    event.key == self.held[0].key:
+                self.held = None
             self.handle(event)
             event = pygame.event.poll()
+        # Every release was read: what is left is really held down.
+        if self.held and time.monotonic() >= self.held[1]:
+            self.held = (self.held[0], time.monotonic() + .095)
+            self.handle(self.held[0])
         self.drain()
         return True
 

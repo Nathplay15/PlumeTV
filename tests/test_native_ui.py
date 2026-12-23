@@ -92,6 +92,29 @@ class NativeTest(unittest.TestCase):
         self.press("back", "back")
         self.assertEqual(self.ui.stack, [{"path": "home"}])
 
+    def test_slow_picture_does_not_repeat_a_key(self):
+        self.start()
+        ui, seen = self.ui, []
+        ui.dirty = False
+
+        def key(kind):
+            pygame.event.post(pygame.event.Event(
+                kind, key=pygame.K_RIGHT, unicode="", mod=0))
+        with mock.patch.object(ui, "press", seen.append):
+            key(pygame.KEYDOWN)
+            ui.step()
+            time.sleep(.5)  # released while a picture was drawn
+            key(pygame.KEYUP)
+            ui.step()
+            self.assertEqual(seen, ["right"])
+            key(pygame.KEYDOWN)
+            end = time.time() + .7
+            while time.time() < end:
+                ui.step()
+            key(pygame.KEYUP)
+            ui.step()
+        self.assertGreater(len(seen), 2)  # held down: goes on
+
     def test_screen_mode_suits_a_small_board(self):
         from system.native_ui import small_mode
         self.assertEqual(small_mode([(5120, 2160), (1920, 1080),
