@@ -10,7 +10,12 @@
   ],
   "install": {
     "method": "apt",
-    "package": "stellarium"
+    "package": "stellarium",
+    "command": [
+      "stellarium",
+      "--full-screen",
+      "yes"
+    ]
   },
   "permissions": [
     "network"

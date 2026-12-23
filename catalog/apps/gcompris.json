@@ -12,7 +12,11 @@
   ],
   "install": {
     "method": "apt",
-    "package": "gcompris-qt"
+    "package": "gcompris-qt",
+    "command": [
+      "gcompris-qt",
+      "--fullscreen"
+    ]
   },
   "permissions": [
     "none"

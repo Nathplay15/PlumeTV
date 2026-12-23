@@ -10,7 +10,13 @@
   ],
   "install": {
     "method": "apt",
-    "package": "chromium"
+    "package": "chromium",
+    "command": [
+      "chromium",
+      "--ozone-platform=wayland",
+      "--start-maximized",
+      "--user-data-dir=/home/plumetv/web/chromium"
+    ]
   },
   "permissions": [
     "network",

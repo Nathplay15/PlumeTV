@@ -1,7 +1,7 @@
 {
   "id": "family-games",
   "name": "Family Games",
-  "description": "Quiz and board-style party games played with the TV remote: trivia rounds, memory, dice and score keeping for the whole family. No phone or account needed.",
+  "description": "Memory and tic-tac-toe on the big screen, played with the remote.",
   "icon": "🎲",
   "type": "native",
   "models": [

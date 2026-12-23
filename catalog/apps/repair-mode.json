@@ -1,7 +1,7 @@
 {
   "id": "repair-mode",
   "name": "Repair Mode & OTA Rollback",
-  "description": "After an OTA update the new system must prove it boots healthy; if it fails repeatedly, PlumeTV automatically returns to the previous version. This app shows slot health, boot attempts and lets you roll back manually.",
+  "description": "Restart, previous version, logs and factory reset, in one place. Failed updates already roll back on their own.",
   "icon": "🛠️",
   "type": "native",
   "models": [

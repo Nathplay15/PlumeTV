@@ -1,0 +1,1851 @@
+"""Native interface for Pi Zero, Zero 2 and Pi 3.
+
+No browser: SDL draws straight on the screen (KMS/DRM), Pillow shapes
+the text (every script, right-to-left included) and rounds the cards.
+It shows the same screens as the web interface, from the same core.
+Finished cards are kept in memory; a frame is only drawn when
+something changed, so an idle Pi Zero does nothing.
+"""
+import collections
+import io
+import json
+import os
+import queue
+import random
+import subprocess
+import threading
+import time
+import urllib.parse
+from datetime import datetime
+from pathlib import Path
+
+import pygame
+from PIL import Image, ImageDraw, ImageFont
+
+from .session import api
+from .state import detect_model
+
+ROOT = Path(__file__).resolve().parent.parent
+SHELL = ROOT / "shell"
+NOTO = os.environ.get("PLUMETV_NOTO", "/usr/share/fonts")
+TABS = (("home", "home"), ("live", "live_tv"), ("search", "search"),
+        ("store", "store"), ("settings", "settings"))
+THEMES = {"midnight": ("#8ea2ff", "#080a14"), "ocean": ("#5fd3e8", "#04121c"),
+          "sunset": ("#ffab7d", "#120a18"), "forest": ("#9fdc9a", "#06110d"),
+          "mono": ("#d4d8e0", "#0a0b0d")}
+WHITE, INK, DARK = (255, 255, 255), (244, 246, 255), (10, 12, 22)
+DIM = (170, 174, 190)
+# Card width, height and space for the label, in 1/120 of the width.
+SIZE = {"app": (18.5, 10.4, 2.9), "appgrid": (18.5, 10.4, 2.9),
+        "video": (25, 14, 4.6), "poster": (13.6, 20.4, 4.6),
+        "square": (14.5, 14.5, 4.6), "photo": (18.2, 13, 0),
+        "channel": (18.5, 10.4, 4.6), "grid": (18.5, 10.4, 4.6),
+        "board": (9, 9, 0), "tile": (17, 5.4, 0), "settings": (35.6, 8.6, 0),
+        "wide": (0, 5.4, 0), "list": (96, 5, 0)}
+FLOW = {"appgrid", "grid", "photo", "tile", "settings", "board"}
+BUTTONS = {"wide", "tile", "settings", "list"}
+FONTS = (  # first code point, last, Noto file
+    (0x0370, 0x052F, "NotoSans"), (0x0590, 0x05FF, "NotoSansHebrew"),
+    (0x0600, 0x06FF, "NotoSansArabic"), (0xFB50, 0xFEFC, "NotoSansArabic"),
+    (0x0900, 0x097F, "NotoSansDevanagari"), (0x0E00, 0x0E7F, "NotoSansThai"),
+    (0x1100, 0x11FF, "CJK"), (0x2E80, 0x9FFF, "CJK"), (0xAC00, 0xD7AF, "CJK"),
+    (0xF900, 0xFAFF, "CJK"), (0xFF00, 0xFFEF, "CJK"),
+    (0x2190, 0x2BFF, "NotoSansSymbols2"))
+KEYS = {pygame.K_UP: "up", pygame.K_DOWN: "down", pygame.K_LEFT: "left",
+        pygame.K_RIGHT: "right", pygame.K_RETURN: "ok",
+        pygame.K_KP_ENTER: "ok", pygame.K_ESCAPE: "back",
+        pygame.K_AC_BACK: "back", pygame.K_F10: "menu",
+        pygame.K_MENU: "menu", pygame.K_F3: "search",
+        pygame.K_PAGEUP: "pageup", pygame.K_PAGEDOWN: "pagedown"}
+
+
+def rgb(text):
+    return tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def mix(a, b, part):
+    return tuple(round(x * (1 - part) + y * part) for x, y in zip(a, b))
+
+
+class Cache(collections.OrderedDict):
+    """Least recently used surfaces, bounded in pixels."""
+
+    def __init__(self, limit):
+        super().__init__()
+        self.limit, self.used = limit, 0
+
+    def fetch(self, key, make):
+        if key in self:
+            self.move_to_end(key)
+            return self[key]
+        value = self[key] = make()
+        self.used += value.get_width() * value.get_height()
+        while self.used > self.limit and len(self) > 1:
+            _, old = self.popitem(last=False)
+            self.used -= old.get_width() * old.get_height()
+        return value
+
+    def wipe(self):
+        self.clear()
+        self.used = 0
+
+
+class Fonts:
+    def __init__(self):
+        self.files, self.loaded = {}, {}
+        for path in sorted(Path(NOTO).rglob("Noto*")):
+            name = path.stem
+            if name.startswith("NotoSansCJK-Regular"):
+                self.files["CJK"] = path
+            elif name.endswith("-Regular"):
+                self.files.setdefault(name[:-8], path)
+
+    def name_for(self, char):
+        code = ord(char)
+        if 0x0100 <= code <= 0x02BA or 0x1E00 <= code <= 0x1EFF:
+            return "ext"
+        for first, last, name in FONTS:
+            if first <= code <= last:
+                return name if name in self.files else "latin"
+        return "latin"
+
+    def get(self, name, size, weight):
+        key = (name, size, weight)
+        if key not in self.loaded:
+            if name in ("latin", "ext"):
+                font = ImageFont.truetype(
+                    str(SHELL / f"fonts/Outfit-{name}.ttf"), size)
+                font.set_variation_by_axes([weight])
+            else:
+                font = ImageFont.truetype(str(self.files[name]), size)
+            self.loaded[key] = font
+        return self.loaded[key]
+
+    def runs(self, text):
+        """Split mixed scripts; neutral characters stay with their run."""
+        out = []
+        for char in text:
+            if ord(char) in (0xFE0F, 0x200D) or ord(char) > 0x1F000:
+                continue
+            name = self.name_for(char)
+            if out and (out[-1][0] == name or (
+                    not char.isalnum() and name == "latin")):
+                out[-1][1] += char
+            else:
+                out.append([name, char])
+        return out
+
+    def width(self, text, size, weight=400):
+        return sum(self.get(n, size, weight).getlength(part)
+                   for n, part in self.runs(text))
+
+    def fit(self, text, size, weight, room):
+        if self.width(text, size, weight) <= room:
+            return text
+        lo, hi = 0, len(text)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self.width(text[:mid] + "…", size, weight) <= room:
+                lo = mid
+            else:
+                hi = mid - 1
+        return text[:lo].rstrip() + "…"
+
+    def draw(self, image, xy, text, size, color, weight=400, rtl=False):
+        """Baseline-aligned text; xy is the left of the baseline."""
+        pen = ImageDraw.Draw(image)
+        x, y = xy
+        runs = self.runs(text)
+        for name, part in reversed(runs) if rtl else runs:
+            font = self.get(name, size, weight)
+            pen.text((x, y), part, font=font, fill=color, anchor="ls")
+            x += font.getlength(part)
+
+    def wrap(self, text, size, weight, room):
+        lines = []
+        for para in text.split("\n"):
+            line = ""
+            words = para.split(" ") if " " in para else list(para) \
+                if self.width(para, size, weight) > room else [para]
+            glue = " " if " " in para else ""
+            for word in words:
+                trial = f"{line}{glue}{word}" if line else word
+                if line and self.width(trial, size, weight) > room:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = trial
+            lines.append(line)
+        return lines
+
+
+class Spot:
+    """An item placed on the page."""
+    __slots__ = ("item", "style", "row", "x", "y", "w", "h", "label")
+
+    def __init__(self, item, style, row, x, y, w, h, label):
+        self.item, self.style, self.row = item, style, row
+        self.x, self.y, self.w, self.h, self.label = x, y, w, h, label
+
+
+class UI:
+    def __init__(self, agent=None, model=None, size=None):
+        self.agent = agent
+        self.model = model or detect_model()
+        self.wanted_size = size
+        self.fonts = Fonts()
+        self.calls = queue.Queue()      # results for the drawing thread
+        self.pictures = queue.LifoQueue()
+        self.photos = {}                # url -> PIL image | None
+        self.loading = set()
+        self.cards = Cache(9_000_000 if self.model == "zero" else 22_000_000)
+        self.boot = {}
+        self.stack = [{"path": "home"}]
+        self.view = None
+        self.spots, self.rows = [], []
+        self.focus = -1
+        self.scroll = self.target = 0.0
+        self.shift = {}
+        self.shift_target = {}
+        self.tab = None                 # index when the header has focus
+        self.layers = []
+        self.toast_text = self.volume_info = None
+        self.toast_end = self.volume_end = 0
+        self.saver = None
+        self.slide = None
+        self.search = None
+        self.last_input = time.time()
+        self.dirty = True
+        self.busy = False
+        self.refresh_at = 0
+        self.load_id = 0
+        self.keyboards = json.loads(
+            (SHELL / "keyboards.json").read_text("utf-8"))
+        self.window = None
+        self.release, self.released = threading.Event(), threading.Event()
+        self.resume = threading.Event()
+        self.alarm_proc = None
+
+    # -- display ownership ---------------------------------------------
+    def before(self):
+        """Another program needs the screen (called by the agent)."""
+        self.resume.clear()
+        self.released.clear()
+        self.release.set()
+        self.released.wait(5)
+
+    def after(self):
+        self.release.clear()
+        self.resume.set()
+
+    def open_display(self):
+        while True:
+            try:
+                pygame.display.init()
+                self.window = pygame.display.set_mode(
+                    self.pick_size(), 0 if self.wanted_size
+                    else pygame.FULLSCREEN)
+                break
+            except pygame.error as exc:  # no TV connected yet
+                print(f"display: {exc}", flush=True)
+                pygame.display.quit()
+                time.sleep(3)
+        pygame.mouse.set_visible(False)
+        pygame.key.set_repeat(380, 95)
+        self.measure()
+
+    def pick_size(self):
+        if self.wanted_size:
+            return self.wanted_size
+        want = (self.boot.get("settings") or {}).get("resolution", "auto")
+        modes = pygame.display.list_modes()
+        if not isinstance(modes, list) or not modes:
+            return (0, 0)
+        if want != "auto":
+            size = tuple(int(n) for n in want.split("x"))
+            if size in modes:
+                return size
+        # 720p keeps the small boards fluid; the TV upscales it.
+        return (1280, 720) if (1280, 720) in modes else modes[0]
+
+    def measure(self):
+        s = self.boot.get("settings") or {}
+        self.width, self.height = self.window.get_size()
+        self.u = self.width / 120 * s.get("uiZoom", 100) / 100
+        self.margin = 5 * self.u + self.width * s.get("overscan", 0) / 200
+        self.over_y = self.height * s.get("overscan", 0) / 200
+        self.cards.wipe()
+        self.background = None
+        if self.view:
+            self.layout()
+        self.dirty = True
+
+    def px(self, units):
+        return round(units * self.u)
+
+    def t(self, key):
+        return self.boot.get("strings", {}).get(key, key)
+
+    @property
+    def rtl(self):
+        return self.boot.get("rtl", False)
+
+    @property
+    def calm(self):
+        return self.model == "zero" or self.boot["settings"]["reduceMotion"]
+
+    # -- background work ----------------------------------------------------
+    def later(self, work, done):
+        def run():
+            try:
+                result = work()
+            except Exception as exc:
+                result = exc
+            self.calls.put((done, result))
+            self.poke()
+        threading.Thread(target=run, daemon=True).start()
+
+    @staticmethod
+    def poke():
+        try:
+            pygame.event.post(pygame.event.Event(pygame.USEREVENT))
+        except pygame.error:
+            pass
+
+    def picture_worker(self):
+        while True:
+            url = self.pictures.get()
+            try:
+                image = Image.open(io.BytesIO(api(url, raw=True, timeout=20)))
+                image.load()
+            except Exception:
+                image = None
+            self.calls.put((self.got_picture, (url, image)))
+            self.poke()
+
+    def got_picture(self, result):
+        url, image = result
+        self.loading.discard(url)
+        if len(self.photos) > 120:
+            for old in list(self.photos)[:40]:
+                del self.photos[old]
+        self.photos[url] = image
+        self.dirty = True
+
+    def picture(self, url, big=False):
+        """PIL image, None when it does not exist, False while loading."""
+        if url.startswith(("http://", "https://")):
+            size = "" if big else "&w=360&h=360"
+            url = f"/img?u={urllib.parse.quote(url, safe='')}{size}"
+        if url in self.photos:
+            return self.photos[url]
+        if url not in self.loading:
+            self.loading.add(url)
+            self.pictures.put(url)
+        return False
+
+    def listener(self):
+        since = 0
+        while True:
+            try:
+                data = api(f"/api/events?since={since}", timeout=40)
+            except (OSError, ValueError):
+                time.sleep(1.5)
+                continue
+            fresh = data["last"] < since
+            since = data["last"]
+            for event in data["events"]:
+                self.calls.put((self.on_event, event))
+            if fresh:
+                self.calls.put((self.on_event, {"type": "refresh"}))
+            if data["events"] or fresh:
+                self.poke()
+
+    def on_event(self, event):
+        kind = event["type"]
+        if kind == "toast":
+            self.toast(event["text"], event.get("icon", "about"))
+        elif kind == "volume":
+            self.volume_info = event
+            self.volume_end = time.time() + 1.6
+        elif kind == "text":
+            self.wake()
+            self.type_text(event["text"], whole=True)
+        elif kind == "key":
+            if not self.wake():
+                self.press(event["key"])
+        elif kind == "alarm":
+            self.alarm(event["text"])
+        elif kind == "sleep":
+            self.saver = {"black": True}
+        elif kind == "display":
+            if self.window:
+                pygame.display.quit()
+                self.load_boot(self.open_display)
+        elif kind == "home":
+            self.wake()
+            self.layers.clear()
+            self.load_boot()
+            if not (self.view and self.view.get("wizard")):
+                self.open_tab("home")
+        elif kind == "refresh":
+            self.load_boot()
+            if not self.layers and not self.search and not self.slide:
+                self.show(keep=True)
+        self.dirty = True
+
+    def load_boot(self, then=None):
+        def done(result):
+            if isinstance(result, dict):
+                old, self.boot = self.boot, result
+                keys = ("language", "theme", "wallpaper", "wallpaperUrl",
+                        "uiZoom", "overscan", "highContrast")
+                if self.window and any(old.get("settings", {}).get(k) !=
+                                       result["settings"][k] for k in keys):
+                    self.measure()
+                self.dirty = True
+            if then:
+                then()
+        self.later(lambda: api("/api/boot"), done)
+
+    # -- pages ------------------------------------------------------------------
+    def show(self, keep=False):
+        self.load_id += 1
+        ident, top = self.load_id, self.stack[-1]
+        old = self.current_focus() if keep else top.get("focus")
+        self.refresh_at = 0
+        if not keep:
+            self.slow_at = time.time() + .4
+
+        def done(data):
+            if ident != self.load_id:
+                return
+            if not isinstance(data, dict):
+                self.refresh_at = time.time() + 1.5
+                return
+            self.set_view(data, old, keep)
+        self.later(lambda: api("/api/screen?path=" + urllib.parse.quote(
+            top["path"], safe=""), timeout=60), done)
+
+    def current_focus(self):
+        if 0 <= self.focus < len(self.spots):
+            spot = self.spots[self.focus]
+            return {"id": spot.item["id"], "row": spot.row}
+        return None
+
+    def set_view(self, data, old, keep):
+        self.view = data
+        self.slide = self.search = None
+        self.slow_at = 0
+        if not keep:
+            self.shift, self.shift_target = {}, {}
+            self.scroll = self.target = 0
+        if data["layout"] == "slideshow":
+            self.slide = {"at": data["start"], "playing": True,
+                          "next": time.time() + 8}
+        if data["layout"] == "search":
+            self.search = {"text": data["query"], "active": True,
+                           "kb": Keyboard(self, inline=True), "due": 0}
+        self.layout()
+        self.focus = -1
+        if old:
+            same = [i for i, s in enumerate(self.spots)
+                    if s.item["id"] == old["id"]]
+            self.focus = next((i for i in same if self.spots[i].row ==
+                               old["row"]), same[0] if same else -1)
+            if self.search and self.focus >= 0:
+                self.search["active"] = False
+        if self.focus < 0 and data.get("focus"):
+            self.focus = next((i for i, s in enumerate(self.spots) if
+                               s.item["id"] == data["focus"]), -1)
+        if self.focus < 0 and self.spots and not self.search:
+            self.focus = next((i for i, s in enumerate(self.spots)
+                               if s.item.get("open") or
+                               s.item.get("control")), 0)
+        if self.focus >= 0:
+            self.reveal(jump=keep)
+        if data.get("refresh"):
+            self.refresh_at = time.time() + data["refresh"]
+        self.dirty = True
+
+    def layout(self):
+        """Place every item, in page coordinates."""
+        u, data = self.u, self.view
+        self.spots, self.rows = [], []
+        left, room = self.margin, self.width - 2 * self.margin
+        y = 8.5 * u + self.over_y
+        if data["layout"] == "search":
+            left = self.margin + 43 * u
+            room = self.width - left
+        elif data.get("home"):
+            y += 14.5 * u
+        elif data.get("wizard") or (data["title"] and not (
+                data.get("hero") or {}).get("title")):
+            y += (7.2 if data.get("wizard") else 5.6 if not
+                  data.get("subtitle") else 7.8) * u
+        self.head_end = y
+        if data.get("hero"):
+            y += self.hero_height(data["hero"])
+        self.left = left
+        for index, row in enumerate(data["rows"]):
+            style = row["style"]
+            w, h, label = (v * u for v in SIZE[style])
+            gap = u * (1 if style == "board" else .5 if style == "list"
+                       else 1.3 if style in BUTTONS else 1.8)
+            top = y
+            if row["title"]:
+                y += 3.1 * u
+            x, columns = left, data.get("columns")
+            for n, item in enumerate(row["items"]):
+                width = w
+                if style == "wide":
+                    width = self.pill_width(item)
+                elif style == "list":
+                    width = min(96 * u, room)
+                if style in FLOW and n and (
+                        x + width > left + room + 1 or (
+                            columns and style == "board"
+                            and n % columns == 0)):
+                    x = left
+                    y += h + label + gap
+                elif style == "list" and n:
+                    y += h + gap
+                    x = left
+                self.spots.append(Spot(item, style, index, x, y, width, h,
+                                       label))
+                x += width + gap
+            y += h + label + 2 * u
+            self.rows.append({"y": top, "title": row["title"], "style": style,
+                              "slides": style not in FLOW and style != "list",
+                              "width": x - gap - left, "end": y})
+        self.page_end = y + 2 * u
+        if data["layout"] == "text":
+            self.text_lines = self.fonts.wrap(data["text"], self.px(1.35),
+                                              400, room)
+            self.page_end = y + len(self.text_lines) * 2.1 * u + 4 * u
+
+    def pill_width(self, item):
+        size = self.px(1.5)
+        text = max(self.fonts.width(item["title"], size, 500),
+                   self.fonts.width(item.get("subtitle", ""), self.px(1.15)))
+        extra = 4 + (3 if item.get("icon") else 0)
+        if item.get("badge"):
+            extra += 2.4
+            text += self.fonts.width(item["badge"], self.px(1.05), 500)
+        return min(text + extra * self.u, 42 * self.u)
+
+    def hero_height(self, hero):
+        if hero.get("plain"):
+            return 29 * self.u
+        return (31 if hero.get("poster") else 19 if hero.get("image")
+                or hero.get("text") else 14) * self.u
+
+    # -- movement ------------------------------------------------------------------
+    def view_x(self, spot):
+        return spot.x - self.shift_target.get(spot.row, 0) \
+            if self.rows[spot.row]["slides"] else spot.x
+
+    def neighbour(self, way):
+        cur = self.spots[self.focus]
+        if way in ("left", "right"):
+            step = 1 if (way == "right") != self.rtl else -1
+            n = self.focus + step
+            if cur.style == "list" or not 0 <= n < len(self.spots):
+                return None
+            other = self.spots[n]
+            return n if other.row == cur.row and other.y == cur.y else None
+        down = way == "down"
+        found = [(i, s) for i, s in enumerate(self.spots) if (
+            s.y >= cur.y + cur.h - 1 if down else s.y + s.h <= cur.y + 1)]
+        if not found:
+            return None
+        edge = min(s.y for _, s in found) if down else \
+            max(s.y + s.h for _, s in found)
+        line = [(i, s) for i, s in found if abs(
+            (s.y if down else s.y + s.h) - edge) < s.h * .6]
+        row = line[0][1].row
+        last = self.rows[row].get("last")
+        if row != cur.row and self.rows[row]["slides"] and last is not None:
+            return last
+        middle = self.view_x(cur) + cur.w / 2
+        return min(line, key=lambda p: abs(
+            self.view_x(p[1]) + p[1].w / 2 - middle))[0]
+
+    def set_focus(self, index):
+        self.focus = index
+        self.reveal()
+
+    def reveal(self, jump=False):
+        spot = self.spots[self.focus]
+        row = self.rows[spot.row]
+        row["last"] = self.focus
+        if row["slides"]:
+            room = self.width - self.left - self.margin
+            limit = max(0, row["width"] - room)
+            self.shift_target[spot.row] = min(limit, max(
+                0, spot.x - self.left - (room - spot.w) * .38))
+        h = self.height
+        goal = 0 if spot.row == 0 and spot.y < h * .82 else \
+            max(0, row["y"] - h * .24 if row["slides"] else spot.y - h * .4)
+        goal = min(goal, max(0, self.page_end - h))
+        self.target = max(goal, spot.y + spot.h + spot.label + 2 * self.u - h)
+        if jump or self.calm:
+            self.settle()
+        self.dirty = True
+
+    def settle(self):
+        self.scroll = self.target
+        self.shift = dict(self.shift_target)
+
+    def animate(self):
+        """Ease towards the targets; True while something moves."""
+        moving = abs(self.target - self.scroll) > 1
+        self.scroll = self.scroll + (self.target - self.scroll) * .38 \
+            if moving else self.target
+        for row, goal in self.shift_target.items():
+            now = self.shift.get(row, 0)
+            if abs(goal - now) > 1:
+                self.shift[row] = now + (goal - now) * .38
+                moving = True
+            else:
+                self.shift[row] = goal
+        return moving
+
+    def push(self, path, replace=False):
+        if not replace:
+            self.stack[-1]["focus"] = self.current_focus()
+        else:
+            self.stack.pop()
+        for i, page in enumerate(self.stack):
+            if page["path"] == path:
+                del self.stack[i + 1:]
+                break
+        else:
+            self.stack.append({"path": path})
+        self.tab = None
+        self.show()
+
+    def open_tab(self, path):
+        self.stack = [{"path": path}]
+        self.tab = None
+        self.show()
+
+    def back(self):
+        if len(self.stack) > 1:
+            self.stack.pop()
+            self.tab = None
+            self.show()
+        elif self.stack[0]["path"].startswith("welcome"):
+            return
+        elif self.stack[0]["path"] != "home":
+            self.open_tab("home")
+        elif self.target > 0 and self.spots:
+            self.set_focus(0)
+        elif self.tab is None:
+            self.tab = 0
+
+    # -- actions ------------------------------------------------------------------
+    def activate(self, item):
+        do = item.get("open")
+        if item.get("control"):
+            return self.adjust(item, 1, True)
+        if not do:
+            return None
+        if do.get("menu"):
+            return self.open_menu(item)
+        if do.get("screen"):
+            return self.push(do["screen"])
+
+        def ask_value(yes=True):
+            if not yes:
+                return
+            if do.get("prompt"):
+                self.layers.append(TypeBox(self, do["prompt"], lambda v: (
+                    self.act(do["action"], {**do["args"], "value": v}))))
+            else:
+                self.act(do["action"], do["args"])
+        if do.get("confirm"):
+            self.layers.append(ListBox(
+                self, do["confirm"], [{"title": self.t("cancel")},
+                                      {"title": self.t("done")}],
+                lambda i: ask_value(i == 1)))
+            return None
+        return ask_value()
+
+    def act(self, action, args=None):
+        if self.busy:
+            return
+        self.busy = True
+        self.busy_at = time.time() + .9
+
+        def done(out):
+            self.busy = False
+            if not isinstance(out, dict):
+                out = {"toast": self.t("server_error"), "error": True}
+            if out.get("toast"):
+                self.toast(out["toast"], "warning" if out.get("error")
+                           else "check")
+            if out.get("boot"):
+                self.load_boot(lambda: self.follow(out))
+            else:
+                self.follow(out)
+        self.later(lambda: api("/api/action", {
+            "action": action, "args": args or {}}, timeout=90), done)
+
+    def follow(self, out):
+        if out.get("home"):
+            self.open_tab("home")
+        elif out.get("goto"):
+            self.push(out["goto"], out.get("replace", False))
+        elif out.get("reload"):
+            self.show(keep=True)
+
+    def adjust(self, item, step, pressed=False):
+        c = item["control"]
+        if c["type"] == "toggle":
+            self.act("toggle", {"key": item["id"]})
+        elif c["type"] == "range":
+            value = max(c["min"], min(c["max"], c["value"] + c["step"] * step))
+            if value != c["value"]:
+                self.act("set", {"key": c["key"], "value": value})
+        elif pressed:
+            options = [{"title": o["label"], "mark": str(o["value"]) ==
+                        str(c["value"])} for o in c["options"]]
+            self.layers.append(ListBox(self, item["title"], options, lambda i:
+                                       i is not None and self.act("set", {
+                                           "key": c["key"], "value":
+                                           c["options"][i]["value"]})))
+
+    def open_menu(self, item):
+        if item.get("menu"):
+            self.layers.append(ListBox(
+                self, item["title"], item["menu"], lambda i:
+                i is not None and self.activate(item["menu"][i])))
+
+    # -- keys -------------------------------------------------------------------------
+    def wake(self):
+        self.last_input = time.time()
+        if self.saver:
+            self.saver = None
+            self.dirty = True
+            return True
+        return False
+
+    def press(self, name):
+        self.dirty = True
+        if self.layers:
+            return self.layers[-1].key(name)
+        if self.slide:
+            return self.slide_key(name)
+        wizard = self.view and self.view.get("wizard")
+        if name == "search" and not wizard:
+            return self.open_tab("search")
+        if name == "back":
+            return self.back()
+        if self.tab is not None:
+            return self.tab_key(name)
+        if self.search and self.search["active"]:
+            return None if name == "menu" else self.search["kb"].key(name)
+        if self.focus < 0 or not self.spots:
+            if self.view and self.view["layout"] == "text" and \
+                    name in ("up", "down"):
+                limit = max(0, self.page_end - self.height)
+                if name == "up" and self.target == 0:
+                    self.tab = self.here()
+                self.target = max(0, min(limit, self.target + (
+                    18 if name == "down" else -18) * self.u))
+                if self.calm:
+                    self.settle()
+            elif name == "up" and not wizard:
+                self.tab = self.here()
+            return None
+        item = self.spots[self.focus].item
+        if name == "ok":
+            return self.activate(item)
+        if name == "menu":
+            return self.open_menu(item)
+        if name == "play":
+            playable = (item.get("open") or {}).get("action") == "play"
+            return self.activate(item) if playable else self.act("stop")
+        if name in ("pageup", "pagedown"):
+            for _ in range(3):
+                n = self.neighbour("up" if name == "pageup" else "down")
+                if n is not None:
+                    self.set_focus(n)
+            return None
+        if name not in ("up", "down", "left", "right"):
+            return None
+        n = self.neighbour(name)
+        if n is not None:
+            return self.set_focus(n)
+        control = item.get("control") or {}
+        if name in ("left", "right") and control.get("type") == "range":
+            return self.adjust(item, 1 if (name == "right") != self.rtl
+                               else -1)
+        if self.search and name == ("right" if self.rtl else "left"):
+            self.search["active"] = True
+        elif name == "up" and not wizard:
+            self.tab = self.here()
+        return None
+
+    def here(self):
+        root = self.stack[0]["path"].split("/")[0].split("?")[0]
+        return next((i for i, (p, _) in enumerate(TABS) if p == root), 0)
+
+    def tab_key(self, name):
+        if name in ("left", "right"):
+            step = 1 if (name == "right") != self.rtl else -1
+            self.tab = max(0, min(len(TABS) - 1, self.tab + step))
+        elif name == "down" or (name == "ok" and self.tab == self.here()
+                                and len(self.stack) == 1):
+            self.tab = None
+            if self.search:
+                self.search["active"] = True
+        elif name == "ok":
+            self.open_tab(TABS[self.tab][0])
+
+    def type_text(self, text, whole=False):
+        if self.layers:
+            top = self.layers[-1]
+            if isinstance(top, TypeBox):
+                top.text = text if whole else top.text + text
+                top.typed = not whole
+        elif self.search:
+            self.search_text(text if whole else self.search["text"] + text)
+        elif self.view and not self.view.get("wizard") and not self.slide:
+            self.stack = [{"path": "search?q=" + urllib.parse.quote(text)}]
+            self.tab = None
+            self.show()
+        self.dirty = True
+
+    def search_text(self, text):
+        self.search["text"] = text
+        self.search["due"] = time.time() + (.6 if self.model == "zero"
+                                            else .3)
+
+    def run_search(self):
+        self.search["due"] = 0
+        text, search = self.search["text"], self.search
+        path = "search?q=" + urllib.parse.quote(text)
+
+        def done(data):
+            if isinstance(data, dict) and self.search is search and \
+                    search["text"] == text:
+                self.stack[-1]["path"] = path
+                self.view = data
+                self.focus = -1
+                self.shift, self.shift_target = {}, {}
+                self.scroll = self.target = 0
+                self.layout()
+                self.dirty = True
+        self.later(lambda: api("/api/screen?path=" + urllib.parse.quote(
+            path, safe="")), done)
+
+    def slide_key(self, name):
+        s, count = self.slide, len(self.view["images"])
+        if name == "back":
+            return self.back()
+        if name in ("ok", "play"):
+            s["playing"] = not s["playing"]
+            self.toast(self.t("play" if s["playing"] else "stop"),
+                       "play" if s["playing"] else "pause")
+        elif name in ("right", "down", "left", "up"):
+            s["at"] = (s["at"] + (1 if name in ("right", "down") else -1)
+                       ) % count
+        s["next"] = time.time() + 8
+        return None
+
+    def alarm(self, text):
+        self.wake()
+        beep = ("aevalsrc='0.35*sin(2*PI*880*t)*lt(mod(t,1.3),0.5)"
+                "*lt(mod(t,0.18),0.13)':d=50")
+        try:
+            self.alarm_proc = subprocess.Popen(
+                ["mpv", "--no-config", "--no-video", "--no-terminal",
+                 f"av://lavfi:{beep}"], stdin=subprocess.DEVNULL)
+        except OSError:
+            self.alarm_proc = None
+
+        def stop(_):
+            if self.alarm_proc:
+                self.alarm_proc.terminate()
+                self.alarm_proc.wait()
+        self.layers.append(ListBox(self, text, [{"title": self.t("stop")}],
+                                   stop))
+
+    def toast(self, text, icon="about"):
+        self.toast_text = (text, icon)
+        self.toast_end = time.time() + 3.8
+        self.dirty = True
+
+    # -- drawing helpers ----------------------------------------------------------------
+    def surface(self, image):
+        mode = "RGBA" if image.mode == "RGBA" else "RGB"
+        made = pygame.image.frombytes(image.convert(mode).tobytes(),
+                                      image.size, mode)
+        return made.convert_alpha() if mode == "RGBA" else made.convert()
+
+    def rounded(self, w, h, radius, color, outline=None):
+        """Smooth rounded box as a PIL image (2x supersampling)."""
+        big = Image.new("L", (w * 2, h * 2))
+        ImageDraw.Draw(big).rounded_rectangle(
+            (0, 0, w * 2 - 1, h * 2 - 1), radius * 2, fill=255)
+        mask = big.resize((w, h), Image.LANCZOS)
+        out = Image.new("RGBA", (w, h), (*color[:3], 0))
+        if len(color) == 4:
+            mask = mask.point(lambda v: v * color[3] // 255)
+        out.putalpha(mask)
+        return out
+
+    def box(self, w, h, radius, color):
+        w, h = round(w), round(h)
+        return self.cards.fetch(("box", w, h, radius, color), lambda:
+                                self.surface(self.rounded(
+                                    w, h, self.px(radius), color)))
+
+    def icon_image(self, name, size, color):
+        try:
+            image = Image.open(SHELL / f"icons/{name}.png").convert("RGBA")
+        except OSError:
+            return Image.new("RGBA", (size, size))
+        alpha = image.getchannel("A").resize((size, size), Image.LANCZOS)
+        out = Image.new("RGBA", (size, size), (*color, 0))
+        out.putalpha(alpha)
+        return out
+
+    def icon(self, name, units, color):
+        size = self.px(units)
+        return self.cards.fetch(("icon", name, size, color), lambda:
+                                self.surface(self.icon_image(name, size,
+                                                             color)))
+
+    def words(self, text, units, color=INK, weight=400, room=None):
+        """Cached one-line text surface; its baseline is at 1.05 size."""
+        size = self.px(units)
+
+        def make():
+            line = self.fonts.fit(text, size, weight, room) if room else text
+            width = max(1, round(self.fonts.width(line, size, weight)) + 4)
+            image = Image.new("RGBA", (width, round(size * 1.45)),
+                              (*color, 0))
+            self.fonts.draw(image, (1, round(size * 1.05)), line, size,
+                            color, weight, self.rtl)
+            return self.surface(image)
+        return self.cards.fetch(("t", text, size, color, weight,
+                                 room and round(room)), make)
+
+    def put(self, surface, x, y, width=None):
+        """Blit; mirrors x for right-to-left languages."""
+        width = surface.get_width() if width is None else width
+        if self.rtl:
+            x = self.width - x - width
+        self.window.blit(surface, (round(x), round(y)))
+
+    # -- cards --------------------------------------------------------------------------------
+    def pill(self, spot, on):
+        item, w, h = spot.item, round(spot.w), round(spot.h)
+        accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
+        ink, dim = (DARK, (70, 74, 90)) if on else (INK, DIM)
+
+        def make():
+            image = self.rounded(w, h, self.px(1.2), (*WHITE, 255) if on
+                                 else (*WHITE, 22))
+            big = spot.style == "settings"
+            size = self.px(1.75 if big else 1.5)
+            x = self.px(2.2 if big else 1.7)
+            if item.get("icon"):
+                side = self.px(3 if big else 2)
+                glyph = self.icon_image(item["icon"], side,
+                                        DARK if on else accent)
+                image.alpha_composite(glyph, (
+                    w - x - side if self.rtl else x, (h - side) // 2))
+                x += side + self.px(1.6 if big else 1)
+            end = w - self.px(1.6)
+            side_text = item.get("value") if spot.style == "list" else \
+                item.get("badge")
+            control = item.get("control") or {}
+            if spot.style == "list":
+                end = self.draw_control(image, control, end, h, on, accent)
+            if side_text and control.get("type") != "toggle":
+                small = self.px(1.4)
+                text = self.fonts.fit(str(side_text), small, 400, w * .5)
+                wide = self.fonts.width(text, small)
+                end -= wide
+                self.fonts.draw(image, (w - end - wide if self.rtl else end,
+                                        h // 2 + small * .36), text, small,
+                                dim, 400, self.rtl)
+                end -= self.px(1)
+            sub = item.get("subtitle")
+            title = self.fonts.fit(item["title"], size, 500, end - x + 2)
+            base = h / 2 + size * .36
+            if sub:
+                low = self.px(1.15)
+                sub = self.fonts.fit(sub, low, 400, end - x + 2)
+                at = w - x - self.fonts.width(sub, low) if self.rtl else x
+                self.fonts.draw(image, (at, base + low * .95), sub, low, dim,
+                                400, self.rtl)
+                base -= low * .72
+            at = w - x - self.fonts.width(title, size, 500) \
+                if self.rtl else x
+            self.fonts.draw(image, (at, base), title, size, ink, 500,
+                            self.rtl)
+            return self.surface(image)
+        return self.cards.fetch(("pill", dump(item), w, h, on), make)
+
+    def draw_control(self, image, control, end, h, on, accent):
+        kind = control.get("type")
+        pen = ImageDraw.Draw(image)
+
+        def span(wide):
+            at = end - wide
+            return image.width - end if self.rtl else at
+        if kind == "toggle":
+            w, tall = self.px(4.4), self.px(2.5)
+            x, y = span(w), (h - tall) // 2
+            track = self.rounded(w, tall, tall // 2, (63, 191, 127)
+                                 if control["on"] else (120, 124, 140))
+            image.alpha_composite(track, (round(x), y))
+            knob = tall - self.px(.6)
+            dot = self.rounded(knob, knob, knob // 2, WHITE)
+            gap = (tall - knob) // 2
+            image.alpha_composite(dot, (round(
+                x + (w - knob - gap if control["on"] != self.rtl else gap)),
+                y + gap))
+            return end - w - self.px(1)
+        if kind == "range":
+            w, tall = self.px(15), max(3, self.px(.55))
+            x, y = span(w), (h - tall) // 2
+            pen.rounded_rectangle((x, y, x + w, y + tall), tall // 2,
+                                  fill=(190, 192, 200) if on
+                                  else (90, 94, 110))
+            part = (control["value"] - control["min"]) / (
+                control["max"] - control["min"])
+            if part > 0:
+                a = x + w * (1 - part) if self.rtl else x
+                pen.rounded_rectangle((a, y, a + max(tall, w * part),
+                                       y + tall), tall // 2,
+                                      fill=DARK if on else accent)
+            return end - w - self.px(1)
+        if kind == "choice":
+            side = self.px(1.7)
+            glyph = self.icon_image("back" if self.rtl else "next", side,
+                                    DARK if on else accent)
+            image.alpha_composite(glyph, (round(span(side)), (h - side) // 2))
+            return end - side - self.px(.8)
+        return end
+
+    def card(self, spot, on):
+        """Picture card, with its ring when focused (margin `edge`)."""
+        item = spot.item
+        grow = 1.07 if on else 1
+        w, h = round(spot.w * grow), round(spot.h * grow)
+        app = item.get("kind") == "app"
+        art = self.picture(item["image"]) if item.get("image") else None
+        edge = self.px(.6) if on else 0
+        state = art is not None and art is not False
+
+        def make():
+            base = mix(rgb(THEMES[self.boot["settings"]["theme"]][1]),
+                       WHITE, .11)
+            color = rgb(item["color"]) if item.get("color") else base
+            face = Image.new("RGB", (w, h), color)
+            if app:
+                shine = Image.linear_gradient("L").resize((w, h)).point(
+                    lambda v: max(0, 24 - v // 5))
+                face.paste(WHITE, (0, 0), shine)
+            logo = app or spot.style in ("channel", "grid")
+            if state and logo:
+                pic = art.convert("RGBA")
+                room = (w * (.66 if app else .62), h * (.5 if app else .58))
+                ratio = min(room[0] / pic.width, room[1] / pic.height)
+                pic = pic.resize((max(1, round(pic.width * ratio)),
+                                  max(1, round(pic.height * ratio))),
+                                 Image.LANCZOS)
+                face.paste(pic, ((w - pic.width) // 2, (h - pic.height) // 2),
+                           pic)
+            elif state:
+                pic = art.convert("RGB")
+                ratio = max(w / pic.width, h / pic.height)
+                pic = pic.resize((round(pic.width * ratio) + 1,
+                                  round(pic.height * ratio) + 1))
+                face.paste(pic, ((w - pic.width) // 2,
+                                 (h - pic.height) // 2))
+            elif art is not False:
+                self.wordmark(face, item, spot.style, logo, color)
+            if item.get("progress") is not None:
+                self.draw_progress(face, item["progress"])
+            if item.get("badge"):
+                self.draw_badge(face, item["badge"])
+            out = Image.new("RGBA", (w + 2 * edge, h + 2 * edge))
+            radius = self.px(1.1)
+            if on:
+                ring = self.rounded(w + 2 * edge, h + 2 * edge,
+                                    radius + edge, WHITE)
+                out.alpha_composite(ring)
+                line = max(2, edge // 3)
+                out.alpha_composite(self.rounded(
+                    w + 2 * line, h + 2 * line, radius + line, DARK),
+                    (edge - line, edge - line))
+            mask = self.rounded(w, h, radius, WHITE).getchannel("A")
+            out.paste(face, (edge, edge), mask)
+            return self.surface(out)
+        key = ("card", dump({k: item.get(k) for k in (
+            "title", "image", "icon", "color", "badge", "progress",
+            "kind")}), w, h, on, state if art is not False else "wait")
+        return self.cards.fetch(key, make), edge, (w - spot.w) / 2, \
+            (h - spot.h) / 2
+
+    def wordmark(self, face, item, style, logo, color):
+        w, h = face.size
+        light = sum(color) > 480
+        if item.get("icon") and not (logo and item["icon"] == "live"):
+            side = min(round(h * .42), self.px(4.2))
+            glyph = self.icon_image(item["icon"], side, INK)
+            face.paste(glyph, ((w - side) // 2, (h - side) // 2), glyph)
+            return
+        size = self.px(4 if style == "board" else 1.6)
+        lines = self.fonts.wrap(item["title"], size, 600, w * .84)[:2]
+        lines = [self.fonts.fit(ln, size, 600, w * .9) for ln in lines]
+        top = h / 2 - len(lines) * size * .6
+        for n, line in enumerate(lines):
+            wide = self.fonts.width(line, size, 600)
+            self.fonts.draw(face, ((w - wide) / 2, top + size * (
+                .95 + 1.2 * n)), line, size, DARK if light else INK, 600,
+                self.rtl)
+
+    def draw_progress(self, face, part):
+        w, h = face.size
+        pad, tall = self.px(.8), max(3, self.px(.4))
+        pen = ImageDraw.Draw(face)
+        y = h - pad - tall
+        pen.rounded_rectangle((pad, y, w - pad, y + tall), tall // 2,
+                              fill=(120, 122, 134))
+        fill = max(tall, (w - 2 * pad) * min(100, part) / 100)
+        start = w - pad - fill if self.rtl else pad
+        accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
+        pen.rounded_rectangle((start, y, start + fill, y + tall), tall // 2,
+                              fill=accent)
+
+    def draw_badge(self, face, text):
+        size = self.px(1.05)
+        wide = round(self.fonts.width(text, size, 500)) + self.px(1.3)
+        tall = self.px(1.8)
+        x = self.px(.6) if self.rtl else face.width - wide - self.px(.6)
+        tag = self.rounded(wide, tall, self.px(.5), (0, 0, 0, 190))
+        face.paste(tag, (x, self.px(.6)), tag)
+        self.fonts.draw(face, (x + self.px(.65), self.px(.6) + tall * .72),
+                        text, size, WHITE, 500, self.rtl)
+
+    # -- frames -------------------------------------------------------------------------------------
+    def paint_background(self):
+        s = self.boot["settings"]
+        plain = not (self.view and (self.view.get("home")
+                                    or self.view.get("wizard")))
+        key = (s["wallpaper"], s["wallpaperUrl"], plain)
+        if self.background and self.background[0] == key:
+            return self.window.blit(self.background[1], (0, 0))
+        base = rgb(THEMES[s["theme"]][1])
+        ready = True
+        if s["highContrast"]:
+            image = Image.new("RGB", (self.width, self.height))
+        else:
+            image = None
+            if s["wallpaperUrl"]:
+                image = self.picture(s["wallpaperUrl"], big=True)
+                ready = image is not False
+            if not image:
+                image = Image.open(SHELL / f"wallpaper/{s['wallpaper']}.jpg")
+                image.draft("RGB", (self.width, self.height))
+            image = image.convert("RGB").resize((self.width, self.height))
+            shade = Image.linear_gradient("L").resize(image.size).point(
+                (lambda v: 200) if plain else
+                (lambda v: min(245, 40 + int(v * 1.05))))
+            image.paste(base, (0, 0), shade)
+        surface = self.surface(image)
+        if ready:
+            self.background = (key, surface)
+        self.window.blit(surface, (0, 0))
+        return None
+
+    def draw(self):
+        if self.saver:
+            return self.draw_saver()
+        if self.slide:
+            self.draw_slide()
+        else:
+            self.paint_background()
+            if self.view:
+                self.draw_page()
+            if self.scroll < 3 * self.u or self.search or \
+                    self.tab is not None:
+                self.draw_header()
+            if getattr(self, "slow_at", 0) and time.time() > self.slow_at:
+                text = self.words(self.t("loading"), 1.8, DIM)
+                self.window.blit(text, ((self.width - text.get_width()) // 2,
+                                        self.height * .9))
+        for layer in self.layers[-1:]:
+            veil = self.cards.fetch(("veil",), self.veil)
+            self.window.blit(veil, (0, 0))
+            layer.draw()
+        self.draw_osd()
+        return None
+
+    def veil(self):
+        out = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        out.fill((4, 5, 11, 190))
+        return out
+
+    def draw_header(self):
+        u, y = self.u, self.over_y
+        accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
+        x = self.margin
+        self.put(self.icon("feather", 2.4, accent), x, y + 2.6 * u)
+        brand = self.words("PlumeTV", 1.75, INK, 600)
+        self.put(brand, x + 2.9 * u, y + 2.55 * u)
+        x += brand.get_width() + 5 * u
+        wizard = self.view and self.view.get("wizard")
+        if not wizard:
+            for n, (path, key) in enumerate(TABS):
+                on, here = self.tab == n, self.here() == n
+                text = self.words(self.t(key), 1.4, DARK if on else INK
+                                  if here else DIM, 500)
+                wide = text.get_width() + 5.4 * u
+                if on or here:
+                    self.put(self.box(wide, 3.3 * u, 1.6, (*WHITE, 255) if on
+                                      else (*WHITE, 28)), x, y + 2.1 * u)
+                self.put(self.icon(path, 1.7, DARK if on else INK if here
+                                   else DIM), x + 1.4 * u, y + 2.9 * u)
+                self.put(text, x + 3.8 * u, y + 2.75 * u)
+                x += wide + .5 * u
+        x = self.width - self.margin
+        s = self.boot["settings"]
+        if not wizard:
+            name = self.boot["profile"]["name"][:1].upper()
+            x -= 3.1 * u
+            self.put(self.box(3.1 * u, 3.1 * u, 1.55, accent), x, y + 2.2 * u)
+            letter = self.words(name, 1.4, DARK, 600)
+            self.put(letter, x + (3.1 * u - letter.get_width()) / 2,
+                     y + 2.75 * u)
+            x -= 1.6 * u
+        if s["showClock"]:
+            text = self.words(self.clock(), 1.9, INK, 500)
+            x -= text.get_width()
+            self.put(text, x, y + 2.4 * u)
+            x -= 1.6 * u
+        weather = self.boot.get("weather")
+        if weather:
+            text = self.words(weather["text"], 1.4)
+            x -= text.get_width()
+            self.put(text, x, y + 2.8 * u)
+            x -= 2.3 * u
+            self.put(self.icon(weather["icon"], 1.9, INK), x, y + 2.8 * u)
+            x -= 1.4 * u
+        if self.boot.get("nowPlaying"):
+            self.put(self.icon("music", 1.8, accent), x - 1.8 * u,
+                     y + 2.8 * u)
+
+    def clock(self):
+        now = datetime.now()
+        if self.boot["settings"]["timeFormat"] == "12h":
+            return now.strftime("%I:%M %p").lstrip("0")
+        return now.strftime("%H:%M")
+
+    def date(self):
+        days = self.t("weekdays").split(",")
+        now = datetime.now()
+        return f"{days[now.weekday() % len(days)]} {now.day:02d}/" \
+               f"{now.month:02d}"
+
+    def draw_page(self):
+        u, data = self.u, self.view
+        top = -self.scroll
+        y = 8.5 * u + self.over_y + top
+        if data["layout"] == "search":
+            self.draw_search()
+        elif data.get("home"):
+            spot = self.spots[self.focus] if self.focus >= 0 else None
+            rich = spot and not spot.item.get("kind")
+            title = spot.item["title"] if rich else self.t("greeting")
+            under = spot.item.get("subtitle", "") if rich else self.date()
+            if self.boot["settings"]["language"] and not rich and \
+                    not (datetime.now().hour >= 18
+                         or datetime.now().hour < 5):
+                title, under = self.date().capitalize(), ""
+            self.put(self.words(title, 4.4, INK, 600, 75 * u), self.margin,
+                     y + 4 * u)
+            if under:
+                self.put(self.words(under, 1.7, DIM), self.margin,
+                         y + 10 * u)
+        elif not data["title"] or (data.get("hero") or {}).get("title"):
+            pass
+        else:
+            if data.get("wizard"):
+                accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
+                for n in range(data["steps"]):
+                    self.put(self.box(3.2 * u, .5 * u, .25, accent if
+                                      n <= data["step"] else (*WHITE, 60)),
+                             self.margin + n * 3.9 * u, y)
+                y += 1.6 * u
+            self.put(self.words(data["title"], 3.3, INK, 600,
+                                self.width - 2 * self.margin), self.margin, y)
+            if data.get("subtitle"):
+                self.put(self.words(data["subtitle"], 1.5, DIM), self.margin,
+                         y + 4.6 * u)
+        if data.get("hero"):
+            self.draw_hero(data["hero"], self.head_end + top)
+        if data["layout"] == "text":
+            line = 2.1 * u
+            for n, text in enumerate(self.text_lines):
+                at = self.head_end + n * line + top
+                if text and -line < at < self.height:
+                    self.put(self.words(text, 1.35, DIM), self.margin, at)
+        elif not self.spots and (data.get("empty") or (
+                self.search and self.search["text"])):
+            text = self.words(data.get("empty") or self.t("no_results"), 1.9,
+                              DIM, 400, self.width - 2 * self.margin)
+            mid = self.left + (self.width - self.margin - self.left) / 2
+            self.put(self.icon("feather", 5, DIM), mid - 2.5 * u,
+                     self.height * .42)
+            self.put(text, mid - text.get_width() / 2, self.height * .55)
+        self.draw_rows(top)
+
+    def draw_rows(self, top):
+        focus = self.focus if self.tab is None and not (
+            self.search and self.search["active"]) else -1
+        if self.search:
+            clip = pygame.Rect(0 if self.rtl else self.left - self.u * 1.5, 0,
+                               self.width - self.left + self.u * 1.5,
+                               self.height)
+            self.window.set_clip(clip)
+        for index, row in enumerate(self.rows):
+            if row["title"] and -4 * self.u < row["y"] + top < self.height:
+                on = focus >= 0 and self.spots[focus].row == index
+                self.put(self.words(row["title"], 1.6, INK if on else DIM,
+                                    500), self.left, row["y"] + top)
+        front = None
+        for n, spot in enumerate(self.spots):
+            y = spot.y + top
+            if y > self.height or y + spot.h + spot.label < 0:
+                continue
+            x = spot.x - (self.shift.get(spot.row, 0)
+                          if self.rows[spot.row]["slides"] else 0)
+            if x > self.width or x + spot.w < 0:
+                continue
+            if n == focus:
+                front = (spot, x, y)
+            else:
+                self.draw_spot(spot, x, y, False)
+        if front:  # the focused card overlaps its neighbours
+            self.draw_spot(*front, True)
+        self.window.set_clip(None)
+
+    def draw_spot(self, spot, x, y, on):
+        if spot.style in BUTTONS:
+            return self.put(self.pill(spot, on), x, y)
+        surface, edge, dx, dy = self.card(spot, on)
+        self.put(surface, x - dx - edge, y - dy - edge)
+        if not spot.label or (spot.style == "app" and not on):
+            return None
+        room = spot.w
+        title = self.words(spot.item["title"], 1.3, INK, 500, room)
+        centre = spot.style in ("app", "appgrid", "square")
+        at = y + spot.h + self.u * (1.1 if on else .8)
+        self.put(title, x + (room - title.get_width()) / 2 if centre else x,
+                 at)
+        if spot.item.get("subtitle") and spot.label > 3 * self.u:
+            sub = self.words(spot.item["subtitle"], 1.15, DIM, 400, room)
+            self.put(sub, x + (room - sub.get_width()) / 2 if centre else x,
+                     at + 1.75 * self.u)
+        return None
+
+    def draw_hero(self, hero, y):
+        u, x = self.u, self.margin
+        poster, plain = hero.get("poster"), hero.get("plain")
+        w, h = ((26, 26) if plain else (19, 28.5) if poster else
+                (27, 15.2) if hero.get("image") else (11, 11))
+        if hero.get("image") or hero.get("icon"):
+            item = {"title": hero["title"], "image": hero.get("image"),
+                    "color": "#ffffff" if plain else hero.get("color"),
+                    "icon": hero.get("icon") or (None if hero.get("image")
+                                                 and not poster else "video"),
+                    "kind": None if poster else "app"}
+            surface, *_ = self.card(Spot(
+                {k: v for k, v in item.items() if v}, "hero", 0, 0, 0,
+                w * u, h * u, 0), False)
+            self.put(surface, x, y)
+            x += (w + 4) * u
+        room = self.width - x - self.margin
+        size = 2.4 if plain else 1.5
+        lines = self.fonts.wrap(hero.get("text", ""), self.px(size), 400,
+                                min(room, 62 * u))[:9] \
+            if hero.get("text") else []
+        total = 4.8 + (2.6 if hero.get("subtitle") else 0) + \
+            len(lines) * size * 1.5
+        at = y + max(0, (h - total) / 2) * u
+        self.put(self.words(hero["title"], 3.9, INK, 600, room), x, at)
+        at += 5.4 * u
+        if hero.get("subtitle"):
+            accent = rgb(THEMES[self.boot["settings"]["theme"]][0])
+            self.put(self.words(hero["subtitle"], 1.5, accent, 500, room), x,
+                     at)
+            at += 2.7 * u
+        for line in lines:
+            if line:
+                self.put(self.words(line, size, INK if plain else DIM), x, at)
+            at += size * 1.5 * u
+
+    def draw_search(self):
+        u, x, y = self.u, self.margin, 8.5 * self.u + self.over_y
+        self.put(self.box(40 * u, 5 * u, 1.3, (*WHITE, 30)), x, y)
+        self.put(self.icon("search", 2.2, DIM), x + 1.5 * u, y + 1.4 * u)
+        text = self.search["text"]
+        self.put(self.words((text + "|") if text else self.t("search_hint"),
+                            1.8, INK if text else DIM, 400, 34 * u),
+                 x + 4.6 * u, y + 1.2 * u)
+        self.search["kb"].draw(x, y + 6.6 * u, 40 * u, 4 * u,
+                               self.search["active"] and self.tab is None)
+
+    def draw_slide(self):
+        self.window.fill((0, 0, 0))
+        images = self.view["images"]
+        if not images:
+            return
+        at = self.slide["at"]
+        art = self.picture(images[at])
+        if art:
+            ratio = min(self.width / art.width, self.height / art.height)
+            size = (round(art.width * ratio), round(art.height * ratio))
+            made = self.cards.fetch(("slide", images[at]), lambda:
+                                    self.surface(art.convert("RGB")
+                                                 .resize(size)))
+            self.window.blit(made, ((self.width - size[0]) // 2,
+                                    (self.height - size[1]) // 2))
+        self.picture(images[(at + 1) % len(images)])  # get the next ready
+
+    def draw_saver(self):
+        self.window.fill((0, 0, 0))
+        if self.saver.get("black"):
+            return
+        if "image" not in self.saver:
+            names = [p for p in sorted((SHELL / "wallpaper").glob("*.jpg"))]
+            image = Image.open(random.choice(names))
+            image.draft("RGB", (self.width, self.height))
+            image = image.convert("RGB").resize((self.width, self.height))
+            self.saver["image"] = self.surface(image.point(
+                lambda v: v * 55 // 100))
+        self.window.blit(self.saver["image"], (0, 0))
+        clock = self.words(self.clock(), 9.5, INK, 300)
+        x = self.saver["x"] * (self.width - clock.get_width() - 12 * self.u)
+        y = self.saver["y"] * (self.height - 24 * self.u)
+        self.window.blit(clock, (x + 6 * self.u, y + 4 * self.u))
+        self.window.blit(self.words(self.date(), 2.2, INK),
+                         (x + 6.4 * self.u, y + 17 * self.u))
+
+    def draw_osd(self):
+        u, now = self.u, time.time()
+        if self.busy and now > self.busy_at and not self.toast_text:
+            self.toast(self.t("loading"), "clock")
+        if self.toast_text and now < self.toast_end:
+            text, icon = self.toast_text
+            words = self.words(text, 1.5, DARK, 500, self.width * .8)
+            wide = words.get_width() + 7.4 * u
+            x, y = (self.width - wide) / 2, self.height - 8.5 * u
+            self.put(self.box(wide, 4.4 * u, 2.2, (244, 246, 255)), x, y)
+            self.put(self.icon(icon, 2, DARK), x + 1.9 * u, y + 1.2 * u)
+            self.put(words, x + 5 * u, y + 1.1 * u)
+        elif self.toast_text:
+            self.toast_text = None
+        if self.volume_info and now < self.volume_end:
+            x, y = self.width - 9.4 * u, self.height / 2 - 13 * u
+            level = 0 if self.volume_info["muted"] else \
+                self.volume_info["volume"]
+            self.window.blit(self.box(5.4 * u, 26 * u, 2.6, (23, 26, 43)),
+                             (x, y))
+            pygame.draw.rect(self.window, (80, 84, 104), (
+                x + 2.3 * u, y + 2 * u, .8 * u, 18 * u))
+            pygame.draw.rect(self.window, WHITE, (
+                x + 2.3 * u, y + (2 + 18 * (1 - level / 100)) * u, .8 * u,
+                18 * u * level / 100))
+            self.window.blit(self.icon("mute" if self.volume_info["muted"]
+                                       else "sound", 2, INK),
+                             (x + 1.7 * u, y + 21.8 * u))
+        elif self.volume_info:
+            self.volume_info = None
+        if self.night_now():
+            warm = self.cards.fetch(("night",), self.warm)
+            self.window.blit(warm, (0, 0), special_flags=pygame.BLEND_MULT)
+
+    def night_now(self):
+        mode, hour = self.boot["settings"]["nightMode"], datetime.now().hour
+        return mode == "on" or (mode == "auto" and (hour >= 21 or hour < 7))
+
+    def warm(self):
+        out = pygame.Surface((self.width, self.height))
+        out.fill((255, 216, 170))
+        return out
+
+    # -- main loop -------------------------------------------------------------------------------------
+    def handle(self, event):
+        if event.type == pygame.KEYDOWN:
+            if self.wake():
+                return
+            name = KEYS.get(event.key)
+            top = self.layers[-1] if self.layers else None
+            if event.key == pygame.K_BACKSPACE:
+                if isinstance(top, TypeBox):
+                    top.text = top.text[:-1]
+                elif self.search and self.search["text"]:
+                    self.search_text(self.search["text"][:-1])
+                else:
+                    self.press("back")
+                self.dirty = True
+            elif name == "ok" and isinstance(top, TypeBox) and top.typed:
+                top.finish()
+                self.dirty = True
+            elif name:
+                if isinstance(top, TypeBox):
+                    top.typed = False
+                self.press(name)
+            elif event.key in (pygame.K_AUDIOPLAY, pygame.K_AUDIOSTOP) or (
+                    event.key == pygame.K_SPACE and not self.search
+                    and not isinstance(top, TypeBox)):
+                self.press("play")
+            elif event.unicode and event.unicode.isprintable() and \
+                    not event.mod & (pygame.KMOD_CTRL | pygame.KMOD_META):
+                self.type_text(event.unicode)
+        elif event.type == pygame.MOUSEMOTION:
+            pygame.mouse.set_visible(True)
+            self.mouse_end = time.time() + 3
+            self.wake()
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            self.wake()
+            self.click(event.pos, event.button)
+        elif event.type == pygame.MOUSEWHEEL:
+            self.press("up" if event.y > 0 else "down")
+        elif event.type in (pygame.WINDOWEXPOSED, pygame.WINDOWSHOWN):
+            self.dirty = True
+
+    def click(self, pos, button):
+        if button == 3:
+            return self.press("back")
+        if button != 1 or self.layers or self.slide:
+            return self.press("ok") if button == 1 else None
+        x = self.width - pos[0] if self.rtl else pos[0]
+        if self.search and x < self.left:
+            return self.search["kb"].click(x, pos[1])
+        for n, spot in enumerate(self.spots):
+            at = spot.x - (self.shift.get(spot.row, 0)
+                           if self.rows[spot.row]["slides"] else 0)
+            if at <= x <= at + spot.w and \
+                    0 <= pos[1] + self.scroll - spot.y <= spot.h:
+                self.tab = None
+                self.set_focus(n)
+                return self.activate(spot.item)
+        return None
+
+    def timers(self):
+        """Time-driven changes; returns seconds until the next one."""
+        now = time.time()
+        minute = datetime.now().minute
+        if minute != getattr(self, "minute", None):
+            self.minute = minute
+            self.dirty = True
+            if self.saver and not self.saver.get("black"):
+                self.saver.update(x=random.random(), y=random.random())
+            if minute % 10 == 0:
+                self.load_boot()
+        due = [60 - datetime.now().second]
+        limit = self.boot["settings"]["screensaverMin"] * 60
+        if limit and not self.saver and not self.slide and \
+                now - self.last_input > limit:
+            self.saver = {"x": .1, "y": .7}
+            self.dirty = True
+        if self.refresh_at and not self.layers:
+            if now >= self.refresh_at:
+                self.show(keep=True)
+            else:
+                due.append(self.refresh_at - now)
+        if self.search and self.search["due"]:
+            if now >= self.search["due"]:
+                self.run_search()
+            else:
+                due.append(self.search["due"] - now)
+        if self.slide and self.slide["playing"] and self.view["images"]:
+            if now >= self.slide["next"]:
+                self.slide.update(next=now + 8, at=(self.slide["at"] + 1)
+                                  % len(self.view["images"]))
+                self.dirty = True
+            else:
+                due.append(self.slide["next"] - now)
+        for info, end in ((self.toast_text, self.toast_end),
+                          (self.volume_info, self.volume_end)):
+            if info:
+                due.append(end - now)
+                self.dirty |= now >= end
+        if getattr(self, "slow_at", 0):
+            due.append(max(.05, self.slow_at - now))
+            self.dirty |= now >= self.slow_at
+        if self.busy:
+            due.append(.5)
+            self.dirty = True
+        if getattr(self, "mouse_end", 0) and now > self.mouse_end:
+            pygame.mouse.set_visible(False)
+            self.mouse_end = 0
+        return max(.02, min(due))
+
+    def drain(self):
+        while True:
+            try:
+                done, result = self.calls.get_nowait()
+            except queue.Empty:
+                return
+            done(result)
+
+    def give_screen(self):
+        """Let a player or an app have the display, then take it back."""
+        pygame.display.quit()
+        self.window = None
+        self.released.set()
+        self.resume.wait()
+        self.last_input = time.time()
+        self.saver = None
+        self.open_display()
+
+    def frame(self):
+        self.draw()
+        pygame.display.flip()
+
+    def start(self):
+        self.boot = api("/api/boot")
+        self.open_display()
+        if not self.boot["onboarded"]:
+            self.stack = [{"path": "welcome"}]
+        threading.Thread(target=self.picture_worker, daemon=True).start()
+        self.show()
+
+    def step(self):
+        """One turn of the loop."""
+        if self.release.is_set():
+            self.give_screen()
+        moving = self.animate()
+        wait = self.timers()
+        if self.dirty or moving:
+            self.dirty = False
+            self.frame()
+            if moving:
+                wait = .001
+        event = pygame.event.wait(max(1, int(min(wait, 1) * 1000)))
+        while event.type != pygame.NOEVENT:
+            if event.type == pygame.QUIT:
+                return False
+            self.handle(event)
+            event = pygame.event.poll()
+        self.drain()
+        return True
+
+
+class Keyboard:
+    """On-screen keyboard for the search page and the dialogs."""
+    GLYPHS = {"⇧": "shift", "⌫": "backspace", "␣": "space", "✓": "check"}
+
+    def __init__(self, ui, inline=False, digits=False, box=None):
+        self.ui, self.inline, self.digits, self.box = ui, inline, digits, box
+        self.shift = self.symbols = False
+        self.at = [0 if digits else 1, 0]
+        self.build()
+
+    def build(self):
+        ui = self.ui
+        if self.digits:
+            self.rows = [list("123"), list("456"), list("789"),
+                         ["⌫", "0", "✓"]]
+            return
+        layouts = ui.keyboards["layouts"]
+        letters = layouts.get(ui.boot["settings"]["language"], layouts["en"])
+        rows = ui.keyboards["symbols"][1:] if self.symbols else letters
+        self.rows = [list("1234567890"), *(list(r) for r in rows)]
+        if not self.symbols and not any("a" <= c <= "z" for r in letters
+                                        for c in r):
+            self.rows[1:1] = [list("abcdefghijklm"), list("nopqrstuvwxyz")]
+        self.rows.append(["⇧", "abc" if self.symbols else "123",
+                          *([] if self.symbols else ["@", "."]), "␣", "⌫",
+                          *([] if self.inline else ["✓"])])
+        self.at[0] = min(self.at[0], len(self.rows) - 1)
+        self.at[1] = min(self.at[1], len(self.rows[self.at[0]]) - 1)
+
+    def text(self, value=None):
+        if self.box:
+            if value is not None:
+                self.box.text = value
+            return self.box.text
+        if value is not None:
+            self.ui.search_text(value)
+        return self.ui.search["text"]
+
+    def push(self, key):
+        if key == "⇧":
+            self.shift = not self.shift
+        elif key in ("123", "abc"):
+            self.symbols = not self.symbols
+            self.build()
+        elif key == "⌫":
+            self.text(self.text()[:-1])
+        elif key == "✓":
+            self.box.finish()
+        else:
+            self.text(self.text() + (" " if key == "␣" else key.upper()
+                                     if self.shift else key))
+            self.shift = False
+
+    def key(self, name):
+        row = self.rows[self.at[0]]
+        if name == "ok":
+            self.push(row[self.at[1]])
+        elif name in ("left", "right"):
+            n = self.at[1] + (1 if (name == "right") != self.ui.rtl else -1)
+            if 0 <= n < len(row):
+                self.at[1] = n
+            elif self.inline and n > 0 and self.ui.spots:
+                self.ui.search["active"] = False
+                self.ui.set_focus(0)
+        elif name in ("up", "down"):
+            n = self.at[0] + (1 if name == "down" else -1)
+            if 0 <= n < len(self.rows):
+                part = (self.at[1] + .5) / len(row)
+                self.at = [n, min(len(self.rows[n]) - 1,
+                                  int(part * len(self.rows[n])))]
+            elif n < 0 and self.inline:
+                self.ui.tab = self.ui.here()
+
+    def click(self, x, y):
+        for (left, top, wide, tall), key in getattr(self, "areas", ()):
+            if left <= x <= left + wide and top <= y <= top + tall:
+                self.push(key)
+                self.ui.dirty = True
+
+    def draw(self, x, y, width, tall, active):
+        ui, gap = self.ui, self.ui.u * .5
+        self.areas = []
+        for r, row in enumerate(self.rows):
+            parts = [2.4 if k in "␣✓" and not self.digits else 1 for k in row]
+            unit = (width - gap * (len(row) - 1)) / sum(parts)
+            left = x
+            for c, key in enumerate(row):
+                wide = unit * parts[c]
+                on = active and [r, c] == self.at
+                held = key == "⇧" and self.shift
+                ui.put(ui.box(wide, tall, .8, (*WHITE, 255) if on else (
+                    *WHITE, 70 if held else 26)), left, y)
+                color = DARK if on else INK
+                face = ui.icon(self.GLYPHS[key], 1.8, color) if key in \
+                    self.GLYPHS else ui.words(key.upper() if self.shift
+                                              else key, 1.5, color, 500)
+                ui.put(face, left + (wide - face.get_width()) / 2,
+                       y + (tall - face.get_height()) / 2)
+                self.areas.append(((left, y, wide, tall), key))
+                left += wide + gap
+            y += tall + gap
+
+
+class TypeBox:
+    def __init__(self, ui, prompt, done):
+        self.ui, self.prompt, self.done = ui, prompt, done
+        self.text, self.typed = prompt.get("initial", ""), False
+        self.kb = Keyboard(ui, digits=prompt.get("digits"), box=self)
+
+    def finish(self):
+        self.ui.layers.remove(self)
+        self.done(self.text)
+
+    def key(self, name):
+        if name == "back":
+            self.ui.layers.remove(self)
+        elif name != "menu":
+            self.kb.key(name)
+
+    def draw(self):
+        ui, u = self.ui, self.ui.u
+        wide = (34 if self.prompt.get("digits") else 74) * u
+        tall = 4.6 * u
+        high = (14.5 + len(self.kb.rows) * 5.1) * u
+        x, y = (ui.width - wide) / 2, (ui.height - high) / 2
+        ui.put(ui.box(wide, high, 1.8, (23, 26, 43)), x, y)
+        x += 3 * u
+        room = wide - 6 * u
+        ui.put(ui.words(self.prompt["title"], 2, INK, 600, room), x,
+               y + 2 * u)
+        ui.put(ui.box(room, 4.8 * u, 1.2, (*WHITE, 30)), x, y + 5.6 * u)
+        shown = "●" * len(self.text) if self.prompt.get("secret") else \
+            self.text
+        while shown and ui.fonts.width(shown + "|", ui.px(1.8)) > \
+                room - 3 * u:
+            shown = shown[1:]
+        ui.put(ui.words(shown + "|", 1.8), x + 1.5 * u, y + 6.7 * u)
+        self.kb.draw(x, y + 11.6 * u, room, tall, True)
+
+
+class ListBox:
+    """Menu, choice or confirmation."""
+
+    def __init__(self, ui, title, options, done):
+        self.ui, self.title, self.options, self.done = ui, title, options, \
+            done
+        self.at = next((i for i, o in enumerate(options) if o.get("mark")), 0)
+
+    def key(self, name):
+        if name in ("up", "left"):
+            self.at = max(0, self.at - 1)
+        elif name in ("down", "right"):
+            self.at = min(len(self.options) - 1, self.at + 1)
+        elif name in ("ok", "back", "menu"):
+            self.ui.layers.remove(self)
+            self.done(self.at if name == "ok" else None)
+
+    def draw(self):
+        ui, u = self.ui, self.ui.u
+        fit = max(1, int((ui.height / u - 16) // 4.8))
+        first = max(0, min(self.at - fit // 2, len(self.options) - fit))
+        shown = self.options[first:first + fit]
+        wide, high = 48 * u, (9.4 + 4.8 * len(shown)) * u
+        x, y = (ui.width - wide) / 2, (ui.height - high) / 2
+        ui.put(ui.box(wide, high, 1.8, (23, 26, 43)), x, y)
+        ui.put(ui.words(self.title, 2, INK, 600, wide - 6 * u), x + 3 * u,
+               y + 2.2 * u)
+        y += 6.4 * u
+        accent = rgb(THEMES[ui.boot["settings"]["theme"]][0])
+        for n, option in enumerate(shown, first):
+            on = n == self.at
+            if on:
+                ui.put(ui.box(wide - 4 * u, 4.4 * u, 1.1, WHITE), x + 2 * u,
+                       y)
+            left = x + 3.6 * u
+            if option.get("icon"):
+                ui.put(ui.icon(option["icon"], 1.9, DARK if on else accent),
+                       left, y + 1.25 * u)
+                left += 3.2 * u
+            ui.put(ui.words(option["title"], 1.55, DARK if on else INK, 500,
+                            36 * u), left, y + 1.1 * u)
+            if option.get("mark"):
+                ui.put(ui.icon("check", 1.8, DARK if on else accent),
+                       x + wide - 5.6 * u, y + 1.3 * u)
+            y += 4.8 * u
+
+
+def dump(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def run(agent):
+    from .session import wait_core
+    wait_core()
+    ui = UI(agent)
+    agent.before, agent.after = ui.before, ui.after
+    threading.Thread(target=agent.serve, daemon=True).start()
+    ui.start()
+    ui.frame()
+    # Only now tell the core the interface works (update watchdog).
+    threading.Thread(target=ui.listener, daemon=True).start()
+    while ui.step():
+        pass
+
+

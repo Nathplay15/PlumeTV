@@ -1,0 +1,136 @@
+"""A pretend internet and home network, so tests and screenshots run
+offline. Shapes follow the public API documentation of each service."""
+import io
+import json
+import time
+import urllib.error
+import urllib.parse
+from email.message import Message
+
+NAMES = ["France Info TV", "Arte Démo", "Canal Nature", "Ciné Classique",
+         "Musique Live", "Sport Démo", "Jeunesse TV", "Le Monde Animal"]
+FILMS = [("Big Buck Bunny", 2008), ("Sintel", 2010), ("Tears of Steel", 2012),
+         ("Cosmos Laundromat", 2015), ("Spring", 2019), ("Charge", 2022),
+         ("Agent 327", 2017), ("Elephants Dream", 2006)]
+
+
+def playlist():
+    lines = ['#EXTM3U url-tvg="http://tv.test/guide.xml"']
+    for n, name in enumerate(NAMES):
+        group = "Documentaires" if n in (2, 7) else "Généralistes"
+        extra = ' catchup="shift" catchup-days="3"' if n == 0 else ""
+        lines += [f'#EXTINF:-1 tvg-id="c{n}" group-title="{group}"{extra},'
+                  f'{name}', f"http://tv.test/stream/{n}.m3u8"]
+    return "\n".join(lines)
+
+
+def guide():
+    now = int(time.time()) // 3600 * 3600
+    out = ["<tv>"]
+    shows = ["Le journal", "Océans secrets", "Un été en train",
+             "La grande évasion", "Concert du soir"]
+    for ch in range(len(NAMES)):
+        for h in range(-24, 24):
+            a, b = (time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(
+                now + x * 3600)) for x in (h, h + 1))
+            out.append(f'<programme channel="c{ch}" start="{a}" stop="{b}">'
+                       f"<title>{shows[(h + ch) % 5]}</title></programme>")
+    return "".join([*out, "</tv>"])
+
+
+def jelly_items():
+    return [{"Id": f"f{n}", "Name": name, "Type": "Movie",
+             "ProductionYear": year, "RunTimeTicks": 6000 * 10**7,
+             "ImageTags": {"Primary": "x"}, "Overview":
+             "Un court métrage libre de la Blender Foundation.",
+             "UserData": {"PlaybackPositionTicks":
+                          2400 * 10**7 if n < 3 else 0}}
+            for n, (name, year) in enumerate(FILMS)]
+
+
+def forecast():
+    day = time.strftime("%Y-%m-%d")
+    days = [time.strftime("%Y-%m-%d", time.localtime(time.time() + 86400 * i))
+            for i in range(7)]
+    return {"current": {"time": time.strftime("%Y-%m-%dT%H:00"),
+                        "temperature_2m": 18.4, "weather_code": 2,
+                        "is_day": 1},
+            "hourly": {"time": [f"{d}T{h:02d}:00" for d in days
+                                for h in range(24)],
+                       "temperature_2m": [12 + abs(12 - h % 24) * -.5 + 8
+                                          for h in range(168)],
+                       "weather_code": [0, 2, 3, 61] * 42},
+            "daily": {"time": days, "weather_code": [0, 2, 3, 61, 95, 71, 45],
+                      "temperature_2m_max": [21, 22, 19, 17, 18, 20, 23],
+                      "temperature_2m_min": [11, 12, 10, 9, 8, 10, 12]},
+            "_day": day}
+
+
+def picture(seed):
+    from PIL import Image
+    hue = sum(map(ord, seed)) * 37 % 255
+    im = Image.new("HSV", (300, 450), (hue, 150, 150))
+    for y in range(450):
+        im.paste((((hue + y // 6) % 255), 170, 60 + y // 3), (0, y, 300,
+                                                              y + 1))
+    out = io.BytesIO()
+    im.convert("RGB").save(out, "JPEG")
+    return out.getvalue()
+
+
+def answer(url, data):
+    u = urllib.parse.urlsplit(url)
+    if u.netloc == "tv.test":
+        return guide() if "guide" in u.path else playlist()
+    if "radio-browser" in u.netloc:
+        return [{"stationuuid": f"s{n}{u.path[-4:]}", "name": f"Radio {x}",
+                 "url_resolved": f"http://radio.test/{x}", "tags": "jazz",
+                 "favicon": f"http://img.test/{x}.jpg"}
+                for n, x in enumerate(["Alpha", "Bleue", "Cité", "Delta"])]
+    if u.netloc == "geocoding-api.open-meteo.com":
+        if "Nulle" in u.query:
+            return {}
+        return {"results": [{"name": "Paris", "latitude": 48.8,
+                             "longitude": 2.3}]}
+    if u.netloc == "api.open-meteo.com":
+        return forecast()
+    if u.netloc == "jelly.test:8096":
+        if "AuthenticateByName" in u.path:
+            if json.loads(data)["Pw"] != "secret":
+                raise urllib.error.HTTPError(url, 401, "no", Message(), None)
+            return {"AccessToken": "tok", "User": {"Id": "u1"}}
+        if "Images" in u.path:
+            return picture(u.path)
+        if u.path.endswith("/Views"):
+            return {"Items": [{"Id": "v1", "Name": "Films",
+                               "IsFolder": True}]}
+        if u.path.endswith("/Latest"):
+            return jelly_items()
+        if u.path.endswith("/Resume"):
+            return {"Items": jelly_items()[:3]}
+        if "/Items/f" in u.path:
+            return jelly_items()[int(u.path[-1])]
+        return {"Items": jelly_items()}
+    if u.netloc == "img.test":
+        return picture(u.path)
+    if u.netloc == "itunes.apple.com":
+        return {"results": [{"collectionId": 1, "collectionName": "Sciences",
+                             "feedUrl": "http://pod.test/feed",
+                             "artworkUrl600": "http://img.test/p.jpg"}]}
+    if u.netloc == "pod.test":
+        return ("<rss><channel><title>Sciences</title><item><title>Ép. 1"
+                "</title><enclosure url='http://pod.test/1.mp3'/>"
+                "</item></channel></rss>")
+    raise OSError(f"no network: {u.netloc}")
+
+
+class Response(io.BytesIO):
+    headers = Message()
+
+
+def opener(request, timeout=None):
+    url = getattr(request, "full_url", request)
+    out = answer(url, getattr(request, "data", None))
+    if isinstance(out, (dict, list)):
+        out = json.dumps(out)
+    return Response(out.encode() if isinstance(out, str) else out)

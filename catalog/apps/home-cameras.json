@@ -1,7 +1,7 @@
 {
   "id": "home-cameras",
   "name": "Home Cameras",
-  "description": "Your home cameras (RTSP/ONVIF) as tiles on the TV, hardware-decoded. One stream at a time on Pi Zero, multi-camera grid on Pi 4/5. Credentials stay on the device.",
+  "description": "Your home cameras (RTSP or HTTP streams) on the TV, one at a time, decoded by the hardware.",
   "icon": "📹",
   "type": "native",
   "models": [

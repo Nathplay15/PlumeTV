@@ -1,6 +1,6 @@
 {
   "id": "svt-play-web",
-  "name": "SVT Play (web)",
+  "name": "SVT Play",
   "description": "SVT Play official web app, full screen in the kiosk browser (SE). Pi 4/5 only, never Pi Zero/3. Free broadcaster streams; some content uses DRM and may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "🇸🇪",
   "type": "web",

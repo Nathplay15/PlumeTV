@@ -1,7 +1,7 @@
 {
   "id": "youtube-lite",
-  "name": "YouTube (lite)",
-  "description": "YouTube without a browser, built for Pi Zero: search, subscriptions, 1080p playback.",
+  "name": "YouTube",
+  "description": "YouTube without a browser, light enough for a Pi Zero: search and watch, with the official yt-dlp tool kept up to date.",
   "icon": "▶️",
   "type": "native",
   "models": [

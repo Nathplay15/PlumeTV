@@ -1,7 +1,7 @@
 {
   "id": "plex",
   "name": "Plex",
-  "description": "Your Plex media library on the TV. Direct play or server transcoding on Pi Zero.",
+  "description": "Your Plex library on the TV, played directly or converted by your server.",
   "icon": "🍿",
   "type": "native",
   "models": [

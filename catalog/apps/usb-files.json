@@ -1,7 +1,7 @@
 {
   "id": "usb-files",
   "name": "USB Files",
-  "description": "Browse and play videos, music and photos from USB drives.",
+  "description": "Plays the videos, music and photos of your USB drives.",
   "icon": "💾",
   "type": "native",
   "models": [

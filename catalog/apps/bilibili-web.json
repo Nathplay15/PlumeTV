@@ -1,6 +1,6 @@
 {
   "id": "bilibili-web",
-  "name": "Bilibili (web)",
+  "name": "Bilibili",
   "description": "Bilibili international (bilibili.tv) full screen via the kiosk browser. Pi 4/5 only. Premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "📺",
   "type": "web",

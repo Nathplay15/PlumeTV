@@ -12,7 +12,12 @@
   ],
   "install": {
     "method": "apt",
-    "package": "vlc"
+    "package": "vlc",
+    "command": [
+      "vlc",
+      "--fullscreen"
+    ],
+    "input": "keys"
   },
   "permissions": [
     "files",

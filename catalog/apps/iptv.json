@@ -1,7 +1,7 @@
 {
   "id": "iptv",
   "name": "IPTV",
-  "description": "TV channels from M3U playlists with EPG program guide, recording, catch-up/replay and favorites. Hardware decoding, remote-control zapping.",
+  "description": "TV channels from your own M3U playlist, with programme guide, recording and catch-up.",
   "icon": "📡",
   "type": "native",
   "models": [

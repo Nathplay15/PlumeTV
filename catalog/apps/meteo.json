@@ -1,7 +1,7 @@
 {
   "id": "meteo",
   "name": "Weather",
-  "description": "Weather forecast in full screen, readable from the couch.",
+  "description": "Current weather, the next hours and the week, from Open-Meteo. No account.",
   "icon": "🌤️",
   "type": "native",
   "models": [

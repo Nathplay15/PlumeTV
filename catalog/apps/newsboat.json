@@ -13,7 +13,9 @@
   ],
   "install": {
     "method": "apt",
-    "package": "newsboat"
+    "package": "newsboat",
+    "launch": "terminal",
+    "input": "keys"
   },
   "permissions": [
     "network"

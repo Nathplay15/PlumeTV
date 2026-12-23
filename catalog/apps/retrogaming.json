@@ -1,7 +1,7 @@
 {
   "id": "retrogaming",
   "name": "Retro",
-  "description": "Lightweight retro gaming, simpler than RetroArch: ROM library from USB/folders, box art, Bluetooth/USB gamepads, save states. Emulator cores adapt to your Pi model. No ROMs or BIOS included — bring your own legally obtained games.",
+  "description": "Your own game files from the “roms” folder of a USB drive: NES, Game Boy, Advance, PC Engine, and PlayStation or DS on Pi 4/5.",
   "icon": "🕹️",
   "type": "native",
   "models": [

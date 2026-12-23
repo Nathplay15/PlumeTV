@@ -1,6 +1,6 @@
 {
   "id": "tv2-play-no-web",
-  "name": "TV 2 Play (Norway) (web)",
+  "name": "TV 2 Play (Norway)",
   "description": "TV 2 Play (Norway) official web app, full screen in the kiosk browser (NO). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "📺",
   "type": "web",

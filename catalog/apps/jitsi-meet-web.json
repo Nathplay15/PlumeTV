@@ -1,6 +1,6 @@
 {
   "id": "jitsi-meet-web",
-  "name": "Jitsi Meet (web)",
+  "name": "Jitsi Meet",
   "description": "Open-source video calls in the browser with a USB webcam. Pi 4/5 only.",
   "icon": "📞",
   "type": "web",

@@ -1,7 +1,7 @@
 {
   "id": "kitchen-timer",
   "name": "Kitchen Timer & Reminders",
-  "description": "Multiple named timers and reminders on the TV: pasta, oven, laundry, medication. Big readable countdown, sound + on-screen alert, works while you watch something else.",
+  "description": "Several timers at once. They ring over whatever is playing.",
   "icon": "⏲️",
   "type": "native",
   "models": [

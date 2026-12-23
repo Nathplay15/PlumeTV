@@ -13,7 +13,12 @@
   ],
   "install": {
     "method": "apt",
-    "package": "foot"
+    "package": "foot",
+    "command": [
+      "foot",
+      "--fullscreen"
+    ],
+    "input": "keys"
   },
   "permissions": [
     "files"

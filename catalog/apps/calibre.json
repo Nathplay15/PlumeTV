@@ -10,7 +10,10 @@
   ],
   "install": {
     "method": "apt",
-    "package": "calibre"
+    "package": "calibre",
+    "command": [
+      "calibre"
+    ]
   },
   "permissions": [
     "files",

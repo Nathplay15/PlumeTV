@@ -1,7 +1,7 @@
 {
   "id": "photo-frame",
   "name": "Photo Frame",
-  "description": "Turn the TV into a digital photo frame: slideshow from a NAS, network share or USB folder, with clock, date and gentle transitions. Runs happily on Pi Zero.",
+  "description": "Turns the TV into a photo frame: random slideshow of all the pictures on your drives.",
   "icon": "🖼️",
   "type": "native",
   "models": [

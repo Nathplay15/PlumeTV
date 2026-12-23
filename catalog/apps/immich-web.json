@@ -1,6 +1,6 @@
 {
   "id": "immich-web",
-  "name": "Immich (web)",
+  "name": "Immich",
   "description": "Your self-hosted photo library (Google Photos alternative) full-screen. Point it at your Immich server.",
   "icon": "🌅",
   "type": "web",
@@ -10,7 +10,9 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://immich.app"
+    "url": "https://immich.app",
+    "ask_url": true,
+    "example": "http://192.168.1.10:2283"
   },
   "permissions": [
     "network"

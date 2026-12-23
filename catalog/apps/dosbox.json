@@ -13,7 +13,12 @@
   ],
   "install": {
     "method": "apt",
-    "package": "dosbox"
+    "package": "dosbox",
+    "command": [
+      "dosbox",
+      "-fullscreen"
+    ],
+    "input": "keys"
   },
   "permissions": [
     "files"

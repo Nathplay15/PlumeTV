@@ -1,6 +1,6 @@
 {
   "id": "vix-web",
-  "name": "ViX (web)",
+  "name": "ViX",
   "description": "ViX official web app, full screen in the kiosk browser (MX/US/CO/AR/PE/CL/EC/GT/BO/DO/HN/PY/NI/SV/CR/PA/UY/VE/ES). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "📺",
   "type": "web",

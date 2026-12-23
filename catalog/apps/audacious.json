@@ -13,7 +13,10 @@
   ],
   "install": {
     "method": "apt",
-    "package": "audacious"
+    "package": "audacious",
+    "command": [
+      "audacious"
+    ]
   },
   "permissions": [
     "files"

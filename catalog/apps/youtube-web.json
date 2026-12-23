@@ -1,6 +1,6 @@
 {
   "id": "youtube-web",
-  "name": "YouTube (web)",
+  "name": "YouTube",
   "description": "Full YouTube website in a kiosk browser (worldwide). Pi 4/5 only; on Pi Zero use YouTube Lite. Standard videos play without Widevine DRM; movie rentals use Widevine and may be standard definition only (Widevine L3).",
   "icon": "📺",
   "type": "web",
@@ -10,7 +10,9 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.youtube.com/tv"
+    "url": "https://www.youtube.com/tv",
+    "tv": true,
+    "input": "keys"
   },
   "permissions": [
     "network"

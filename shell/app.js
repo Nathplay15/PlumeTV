@@ -1,1473 +1,760 @@
-"use strict";
-/* PlumeTV — TV interface.
-   Remote-first navigation: arrows + Enter (OK) + Esc (back).
-   Strings in i18n/<code>.json (25 languages, RTL aware); pure logic in
-   lib.js (settings, profiles/PIN, EPG parsing, search, equalizer,
-   personalization, display modes). State persists in localStorage in
-   this prototype; on the image it lives in ~/.config/plumetv/. */
+/* PlumeTV interface for Pi 4/5. It only draws the screens described by
+   the core (system/screens.py) and sends actions back: nothing here
+   pretends to do something. The native interface of the smaller boards
+   (system/native_ui.py) draws the same screens. */
+const $ = (id) => document.getElementById(id);
+const TABS = [["home", "home"], ["live", "live_tv"], ["search", "search"], ["store", "store"], ["settings", "settings"]];
+let boot = {}, view = null, stack = [{ path: "home" }], layers = [], tabFocus = false, focused = null;
+let keyboards = null, refreshTimer = 0, eventId = 0, lastInput = Date.now(), typed = "", loadId = 0;
 
-const L = window.PlumeLib;
-const MODELS = {
-  zero:  { label: "Raspberry Pi Zero",     profile: "light" },
-  zero2: { label: "Raspberry Pi Zero 2 W", profile: "light" },
-  pi3:   { label: "Raspberry Pi 3",        profile: "light" },
-  pi4:   { label: "Raspberry Pi 4",        profile: "full" },
-  pi5:   { label: "Raspberry Pi 5",        profile: "full" },
+const t = (key) => boot.strings?.[key] || key;
+const el = (tag, cls, ...kids) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.append(...kids.filter((k) => k !== null && k !== undefined && k !== ""));
+  return node;
 };
-const params = new URLSearchParams(location.search);
-const model = MODELS[params.get("model")] ? params.get("model") : "zero";
-const profile = MODELS[model].profile;
-let lang = params.get("lang") || localStorage.getItem("plumetv-lang") || "en";
-let strings = {};
-let languages = [];
-
-/* Fallback core catalog; the full catalog loads from
-   catalog/index.json so the launcher code stays lean while the
-   store grows (see docs/downloadable-apps.md). */
-let CATALOG = [
-  { id: "iptv", name: "IPTV", icon: "📡", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "TV channels from M3U playlists with EPG guide, recording and catch-up." },
-  { id: "jellyfin", name: "Jellyfin", icon: "🎬", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Jellyfin media library on the TV." },
-  { id: "plex", name: "Plex", icon: "🍿", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Your Plex media library on the TV." },
-  { id: "youtube-lite", name: "YouTube (lite)", icon: "▶️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "YouTube without a browser, built for Pi Zero." },
-  { id: "radio", name: "Radio", icon: "📻", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Internet radio and podcasts." },
-  { id: "music", name: "Music & Podcasts", icon: "🎵", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Local music, podcasts and internet radio." },
-  { id: "usb-files", name: "USB Files", icon: "💾", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Browse and play files from USB drives." },
-  { id: "photos", name: "Photos", icon: "🖼️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Photo viewer and ambient slideshow." },
-  { id: "meteo", name: "Weather", icon: "🌤️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Forecast readable from the couch." },
-  { id: "retrogaming", name: "Retro", icon: "🕹️", type: "native", models: ["zero", "zero2", "pi3", "pi4", "pi5"], description: "Retro games with cores adapted to your Pi. Bring your own ROMs." },
-  { id: "crunchyroll-web", name: "Crunchyroll (web)", icon: "🍥", type: "web", models: ["pi4", "pi5"], description: "Full-screen web app. Pi 4/5 only." },
-  { id: "bilibili-web", name: "Bilibili (web)", icon: "📺", type: "web", models: ["pi4", "pi5"], description: "Full-screen web app. Pi 4/5 only." },
-];
-
-/* Demo live-TV data: on the image this comes from the user's M3U
-   playlist + XMLTV EPG, parsed by lib.js exactly like here. */
-const now = Date.now();
-const iso = (ms) => new Date(ms).toISOString().replace(/[-:T]/g, "").slice(0, 14);
-const DEMO_M3U = `#EXTM3U
-#EXTINF:-1 tvg-id="demo1" group-title="General" catchup="default" catchup-days="7",Demo One
-https://example.invalid/demo1.m3u8
-#EXTINF:-1 tvg-id="demo2" group-title="Movies",Demo Movies
-https://example.invalid/demo2.m3u8
-#EXTINF:-1 tvg-id="demo3" group-title="Kids",Demo Kids
-https://example.invalid/demo3.m3u8`;
-const DEMO_XMLTV = `<tv>
-<programme start="${iso(now - 1800e3)}" stop="${iso(now + 1800e3)}" channel="demo1"><title>Morning Show</title></programme>
-<programme start="${iso(now + 1800e3)}" stop="${iso(now + 5400e3)}" channel="demo1"><title>News at Noon</title></programme>
-<programme start="${iso(now - 3600e3)}" stop="${iso(now + 3600e3)}" channel="demo2"><title>The Great Film</title></programme>
-<programme start="${iso(now - 900e3)}" stop="${iso(now + 2700e3)}" channel="demo3"><title>Cartoon Time</title></programme>
-</tv>`;
-const channels = L.parseM3U(DEMO_M3U);
-const programmes = L.parseXMLTV(DEMO_XMLTV);
-
-/* Built-in wallpaper gallery: CSS gradients (zero download, Pi Zero
-   friendly). Searchable free sources (Openverse / Wikimedia Commons)
-   are wired in docs/personalization.md with a local cache; applying a
-   searched image stores its URL in settings.wallpaperUrl. */
-const WALLPAPERS = [
-  { id: "gradient", name: "Midnight", css: "linear-gradient(160deg,#10131f,#1b2138 60%,#232b4d)" },
-  { id: "ocean", name: "Ocean", css: "linear-gradient(160deg,#062a3a,#0a4d68 60%,#088f8f)" },
-  { id: "sunset", name: "Sunset", css: "linear-gradient(160deg,#2b1055,#7597de 55%,#ff7e5f)" },
-  { id: "forest", name: "Forest", css: "linear-gradient(160deg,#0b2417,#14532d 60%,#3f6212)" },
-  { id: "ember", name: "Ember", css: "linear-gradient(160deg,#1a0a0a,#571c1c 60%,#b45309)" },
-  { id: "mono", name: "Mono", css: "linear-gradient(160deg,#0a0a0a,#262626 60%,#404040)" },
-  { id: "plum", name: "Plum", css: "linear-gradient(160deg,#1e1033,#4c1d95 60%,#9d4edd)" },
-  { id: "sand", name: "Sand", css: "linear-gradient(160deg,#292018,#57534e 60%,#a8a29e)" },
-];
-const THEMES = ["midnight", "ocean", "sunset", "forest", "mono"];
-
-/* ---------- persistent state ---------- */
-const store = {
-  get(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(`plumetv-${key}`)) ?? fallback; }
-    catch { return fallback; }
-  },
-  set(key, value) { localStorage.setItem(`plumetv-${key}`, JSON.stringify(value)); },
+const icon = (name) => {
+  const node = el("i", "ic");
+  node.style.setProperty("--i", `url(/icons/${name}.svg)`);
+  return node;
 };
-let settings = L.mergeSettings(store.get("settings", null));
-let installed = new Set(store.get("installed", ["iptv", "jellyfin", "youtube-lite", "meteo", "music", "photos"]));
-let favorites = store.get("favorites", ["demo1"]);
-let recents = store.get("recents", []);
-let continueWatching = store.get("continue", [
-  { id: "demo-film", title: "The Great Film", app: "jellyfin", positionSec: 2400, durationSec: 7200, updatedAt: now },
-]);
-let profiles = store.get("profiles", null) || [
-  L.makeProfile("Family", { id: "family" }),
-  L.makeProfile("Kids", { id: "kids", kids: true, pin: "1234" }),
-];
-let activeProfileId = store.get("activeProfile", "family");
-let recordings = store.get("recordings", []);
-let currentView = "home";
-let previousView = "home";
-let searchQuery = "";
-let reorderMode = false;
-let openCategory = null; // settings category currently shown
-let lastInputLabel = ""; // last gamepad button/stick, for button test
-let idleTimer = null;
-let sleepTimer = null;
+const src = (url) => /^https?:/.test(url) ? `/img?w=640&h=640&u=${encodeURIComponent(url)}` : url;
 
-const activeProfile = () => profiles.find((p) => p.id === activeProfileId) || profiles[0];
-const saveSettings = () => store.set("settings", settings);
-
-function t(key, vars = {}) {
-  let s = strings[key] || key;
-  for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
-  return s;
+async function call(path, body) {
+  const answer = await fetch(path, {
+    method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: { "X-PlumeTV": "1", "Content-Type": "application/json" } });
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return answer.json();
 }
 
-async function loadLanguage(code) {
-  try {
-    const res = await fetch(`i18n/${code}.json`);
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    // Partial community translations fall back to English per key.
-    if (code !== "en") {
-      const en = await (await fetch("i18n/en.json")).json();
-      strings = { ...en, ...data };
-    } else strings = data;
-    lang = code;
-  } catch {
-    strings = await (await fetch("i18n/en.json")).json();
-    lang = "en";
-  }
-  localStorage.setItem("plumetv-lang", lang);
-  document.documentElement.lang = lang;
-  document.documentElement.dir = strings._rtl ? "rtl" : "ltr";
+/* ---- boot and header ---------------------------------------------- */
+async function loadBoot() {
+  boot = await call("/api/boot");
+  const s = boot.settings, root = document.documentElement;
+  root.lang = s.language;
+  root.dir = boot.rtl ? "rtl" : "ltr";
+  root.dataset.theme = s.theme;
+  root.toggleAttribute("data-calm", s.reduceMotion);
+  root.toggleAttribute("data-contrast", s.highContrast);
+  root.style.setProperty("--zoom", s.uiZoom / 100);
+  root.style.setProperty("--over", s.overscan / 2);
+  const wall = $("wall"), url = s.wallpaperUrl ? `/img?u=${encodeURIComponent(s.wallpaperUrl)}` : `/wallpaper/${s.wallpaper}.jpg`;
+  if (!wall.src.endsWith(url)) wall.src = url;
+  wall.onload = () => wall.classList.add("on");
+  drawHeader();
 }
 
-function compatibleApps() {
-  return CATALOG.filter((a) => a.models.includes(model) &&
-    L.profileCanUse(activeProfile(), a));
+function clock(date = new Date()) {
+  return date.toLocaleTimeString(boot.settings?.language, {
+    hour: "2-digit", minute: "2-digit", hour12: boot.settings?.timeFormat === "12h" });
 }
 
-let storeCategory = "all";
-/* Store country filter: "popular" (default recommendations for the
-   user's country), "all" (every app, always available — PlumeTV
-   never geo-blocks downloads), or an ISO country code. G key cycles. */
-let storeCountryFilter = "popular";
-const userCountry = () => L.resolveCountry(
-  settings, navigator.language,
-  Intl.DateTimeFormat().resolvedOptions().timeZone);
-async function loadCatalog() {
-  try {
-    const r = await fetch("../catalog/index.json");
-    if (!r.ok) return;
-    const data = await r.json();
-    if (Array.isArray(data.apps) && data.apps.length) {
-      CATALOG = data.apps;
-      render();
-    }
-  } catch { /* offline prototype: keep the fallback catalog */ }
-}
-
-/* ---------- rendering helpers ---------- */
-function tile(item, badge, onClick) {
-  const b = document.createElement("button");
-  b.className = "tile";
-  b.dataset.id = item.id;
-  b.innerHTML = `<span class="icon">${item.icon || "📺"}</span>
-    <span class="name"></span><span class="desc"></span>
-    ${badge ? `<span class="badge">${badge}</span>` : ""}`;
-  b.querySelector(".name").textContent = item.name || item.title || "";
-  b.querySelector(".desc").textContent = item.description || item.desc || "";
-  b.addEventListener("click", onClick || (() => openApp(item)));
-  return b;
-}
-
-function row(titleKey, items, badgeFn) {
-  if (!items.length) return null;
-  const wrap = document.createElement("div");
-  wrap.className = "row";
-  const h = document.createElement("h2");
-  h.textContent = t(titleKey);
-  const grid = document.createElement("div");
-  grid.className = `grid tiles-${settings.tileSize}`;
-  items.forEach((item) => grid.appendChild(
-    tile(item, badgeFn ? badgeFn(item) : null, item.onClick)));
-  wrap.append(h, grid);
-  return wrap;
-}
-
-function applyAppearance() {
-  const wp = WALLPAPERS.find((w) => w.id === settings.wallpaper);
-  document.body.style.background = settings.wallpaperUrl
-    ? `center/cover url("${settings.wallpaperUrl}")`
-    : (wp ? wp.css : "");
-  document.body.dataset.theme = settings.theme;
-  document.body.classList.toggle("high-contrast", settings.highContrast);
-  document.body.classList.toggle("reduce-motion", settings.reduceMotion);
-  document.body.style.fontSize = `${settings.uiZoom}%`;
-  // TV safe area: base margin + user overscan compensation, so
-  // nothing is ever clipped by the TV bezel (docs/ui-qa.md).
-  const root = document.documentElement.style;
-  root.setProperty("--safe-x", `${3.5 + settings.overscan * 0.5}vw`);
-  root.setProperty("--safe-y", `${3 + settings.overscan * 0.5}vh`);
-  const night = settings.nightMode === "on" ||
-    (settings.nightMode === "auto" && (new Date().getHours() >= 22 || new Date().getHours() < 7));
-  document.body.classList.toggle("night", night);
-  document.body.classList.toggle("no-pointer", !settings.mousePointer);
-  document.getElementById("weather").textContent =
-    settings.showWeather ? "🌤️ 18°" : "";
-  document.getElementById("clock").style.visibility =
-    settings.showClock ? "visible" : "hidden";
-}
-
-function renderHome() {
-  const host = document.getElementById("homeRows");
-  host.innerHTML = "";
-  const apps = L.orderApps(compatibleApps().filter((a) => installed.has(a.id)), settings);
-  const favChannels = channels.filter((c) => favorites.includes(c.id))
-    .map((c) => ({ ...c, icon: "⭐", description: channelDesc(c) }));
-  const recentApps = recents.map((id) => CATALOG.find((a) => a.id === id))
-    .filter((a) => a && compatibleApps().includes(a));
-  const cont = continueWatching.map((i) => ({
-    id: i.id, name: i.title, icon: "▶️",
-    description: `${t("resume")} · ${L.resumeLabel(i)} ${t("left")}`,
+function drawHeader() {
+  $("brand").replaceChildren(icon("feather"), "PlumeTV");
+  const here = stack[0].path.split(/[/?]/)[0];
+  $("tabs").replaceChildren(...TABS.map(([path, key]) => {
+    const tab = el("span", "tab", icon(path), t(key));
+    tab.dataset.path = path;
+    tab.classList.toggle("here", path === here);
+    tab.onmouseenter = () => mouse() && focusTab(tab);
+    tab.onclick = () => openTab(path);
+    return tab;
   }));
-  const rows = {
-    favorites: () => row("favorites", favChannels),
-    continue: () => row("continue_watching", cont),
-    recent: () => row("recent", recentApps),
-    apps: () => row(reorderMode ? "reorder_hint" : "apps",
-      apps.map((a, i) => ({
-        ...a,
-        description: reorderMode ? `#${i + 1} · ${a.description}` : a.description,
-        onClick: reorderMode ? () => moveFocusedApp(a.id) : undefined,
-      }))),
-  };
-  settings.rows.forEach((r) => {
-    const el = rows[r] && rows[r]();
-    if (el) host.appendChild(el);
-  });
+  const s = boot.settings, bits = [];
+  if (boot.nowPlaying) bits.push(el("span", "", icon("music")));
+  if (boot.weather) bits.push(el("span", "", icon(boot.weather.icon), boot.weather.text));
+  if (s.showClock) bits.push(el("span", "time", clock()));
+  const who = el("span", "who", [...boot.profile.name][0]?.toUpperCase() || "");
+  who.onclick = () => push("profiles");
+  $("status").replaceChildren(...bits, who);
+  const hour = new Date().getHours();
+  $("night").classList.toggle("on", s.nightMode === "on" || (s.nightMode === "auto" && (hour >= 21 || hour < 7)));
 }
 
-function channelDesc(channel) {
-  const { now: cur, next } = L.nowNext(programmes, channel.id, Date.now());
-  if (!cur) return channel.group || "";
-  const pct = L.progressPercent(cur, Date.now());
-  return `${cur.title} · ${pct}%${next ? ` → ${next.title}` : ""}`;
+/* ---- drawing items ------------------------------------------------- */
+const BUTTONS = new Set(["wide", "tile", "settings"]);
+const FLOW = new Set(["appgrid", "grid", "photo", "tile", "settings", "board"]);
+
+function picture(item, isApp) {
+  if (!item.image) return isApp && (!item.icon || item.icon === "live") ? el("span", "word", item.title) : icon(item.icon || "video");
+  const img = el("img");
+  img.src = src(item.image);
+  img.alt = "";
+  img.loading = "lazy";
+  // No picture available: a clean name card or an icon, never a broken image.
+  img.onerror = () => img.replaceWith(isApp ? el("span", "word", item.title) : icon(item.icon || "video"));
+  return img;
 }
 
-function renderLive() {
-  const grid = document.getElementById("liveGrid");
-  grid.innerHTML = "";
-  channels.forEach((c) => {
-    const fav = favorites.includes(c.id);
-    const el = tile(
-      { ...c, icon: fav ? "⭐" : "📡", description: channelDesc(c) },
-      c.catchup ? t("catchup") : null,
-      () => openChannel(c));
-    el.addEventListener("contextmenu", (e) => { e.preventDefault(); toggleFav(c.id); });
-    grid.appendChild(el);
-  });
-}
-
-function toggleFav(id) {
-  favorites = L.toggleFavorite(favorites, id);
-  store.set("favorites", favorites);
-  render();
-  show(currentView);
-}
-
-function openChannel(channel) {
-  recents = L.pushRecent(recents, "iptv");
-  store.set("recents", recents);
-  const { now: cur } = L.nowNext(programmes, channel.id, Date.now());
-  document.getElementById("appTitle").textContent = `📡 ${channel.name}`;
-  document.getElementById("appDesc").textContent =
-    `${cur ? cur.title : ""} — ${t("record_hint")}`;
-  show("app");
-}
-
-/* Long-press / R key on a live channel schedules a recording;
-   the backend plan (ffmpeg capture to USB/NAS) is in docs/features.md. */
-function scheduleRecording(channel) {
-  const { now: cur, next } = L.nowNext(programmes, channel.id, Date.now());
-  const target = next || cur;
-  if (!target) return;
-  recordings = [...recordings, {
-    channel: channel.id, title: target.title,
-    start: target.start, stop: target.stop,
-  }];
-  store.set("recordings", recordings);
-}
-
-/* ---------- virtual keyboard (all 25 languages) ----------
-   Remote/gamepad-first text entry for search, Wi-Fi, PINs and web
-   apps: per-language layouts (AZERTY/QWERTZ, Cyrillic, Arabic RTL,
-   Hebrew, Greek, Devanagari, Thai, kana, hangul jamo, pinyin),
-   long-press accents, symbols/emoji rows, fast language switching
-   and a microphone key for local dictation (whisper.cpp/Vosk via
-   the voice-assistant stack — docs/voice-assistant.md). Text can
-   also arrive from the phone remote (/api/text). */
-let kbLang = null; // defaults to interface language
-let kbMode = "letters"; // letters | symbols | emoji
-let kbShift = false;
-
-function startDictation(onText, hintEl) {
-  if (hintEl) hintEl.textContent = `🎤 ${t("dictation")} — ${t("dictation_hint")}`;
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (Rec) {
-    const rec = new Rec();
-    rec.lang = kbLang || lang;
-    rec.onresult = (e) => onText(e.results[0][0].transcript);
-    rec.onerror = () => {};
-    try { rec.start(); } catch { /* already running */ }
+function control(item) {
+  const c = item.control;
+  if (!c) return item.value ? el("span", "val", item.value) : null;
+  if (c.type === "toggle") return el("span", "val", el("i", "switch" + (c.on ? " on" : "")));
+  if (c.type === "range") {
+    const fill = el("i");
+    fill.style.width = `${100 * (c.value - c.min) / (c.max - c.min)}%`;
+    return el("span", "val", item.value, el("span", "gauge", fill));
   }
-  /* On the image there is no browser speech service: the local
-     whisper.cpp/Vosk backend feeds the same onText callback.
-     Push-to-talk on Pi Zero, wake word on quad-core models. */
+  return el("span", "val", item.value, icon("next"));
 }
 
-function renderKeyboard(host, state, onChange, opts = {}) {
-  if (!kbLang) kbLang = lang;
-  host.innerHTML = "";
-  host.dir = (kbLang === "ar" || kbLang === "he") ? "rtl" : "ltr";
-  const rerender = (focusSel) => {
-    renderKeyboard(host, state, onChange, opts);
-    if (focusSel) host.querySelector(focusSel)?.focus();
-  };
-  const apply = (key) => {
-    const next = L.applyTextKey(state, key);
-    state.text = next.text; state.cursor = next.cursor;
-    onChange(state);
-    rerender(`[data-key="${CSS.escape(String(key))}"]`);
-  };
-  /* Pinyin candidates for Chinese input. */
-  if (kbLang === "zh" && kbMode === "letters") {
-    const token = (state.text.slice(0, state.cursor).match(/[a-z]+$/) || [""])[0];
-    const cands = L.pinyinCandidates(token);
-    if (cands.length) {
-      const row = document.createElement("div");
-      row.className = "kb-row";
-      cands.forEach((hanzi) => {
-        const b = document.createElement("button");
-        b.className = "key tile candidate";
-        b.textContent = hanzi;
-        b.addEventListener("click", () => {
-          state.text = state.text.slice(0, state.cursor - token.length) +
-            hanzi + state.text.slice(state.cursor);
-          state.cursor += hanzi.length - token.length;
-          onChange(state); rerender(".key");
-        });
-        row.appendChild(b);
-      });
-      host.appendChild(row);
-    }
-  }
-  L.keyboardRows(kbLang, kbMode).forEach((rowText) => {
-    const row = document.createElement("div");
-    row.className = "kb-row";
-    [...rowText].forEach((ch) => {
-      const label = kbShift && kbMode === "letters" ? ch.toUpperCase() : ch;
-      const b = document.createElement("button");
-      b.className = "key tile";
-      b.dataset.key = label;
-      b.textContent = label;
-      let pressTimer = null, longPressed = false;
-      b.addEventListener("pointerdown", () => {
-        longPressed = false;
-        pressTimer = setTimeout(() => {
-          const variants = L.longPressVariants(ch);
-          if (!variants.length) return;
-          longPressed = true;
-          host.innerHTML = "";
-          const vrow = document.createElement("div");
-          vrow.className = "kb-row";
-          variants.forEach((v) => {
-            const vb = document.createElement("button");
-            vb.className = "key tile";
-            vb.textContent = kbShift ? v.toUpperCase() : v;
-            vb.addEventListener("click", () =>
-              apply(kbShift ? v.toUpperCase() : v));
-            vrow.appendChild(vb);
-          });
-          const back = document.createElement("button");
-          back.className = "key tile wide";
-          back.textContent = "←";
-          back.addEventListener("click", () => rerender(".key"));
-          vrow.appendChild(back);
-          host.appendChild(vrow);
-          vrow.querySelector(".key")?.focus();
-        }, 500);
-      });
-      b.addEventListener("pointerup", () => clearTimeout(pressTimer));
-      b.addEventListener("click", () => { if (!longPressed) apply(label); });
-      row.appendChild(b);
-    });
-    host.appendChild(row);
-  });
-  const controls = document.createElement("div");
-  controls.className = "kb-row";
-  const ctl = (label, fn, wide) => {
-    const b = document.createElement("button");
-    b.className = `key tile${wide ? " wide" : ""}`;
-    b.textContent = label;
-    b.addEventListener("click", fn);
-    controls.appendChild(b);
-    return b;
-  };
-  ctl(`🌐 ${kbLang}`, () => {
-    kbLang = L.nextKeyboardLang(kbLang,
-      languages.length ? languages.map((l) => l.code) : null);
-    rerender(".key");
-  });
-  ctl("🎤", () => startDictation((text) => {
-    const next = L.applyTextKey(state, text);
-    state.text = next.text; state.cursor = next.cursor;
-    onChange(state); rerender(".key");
-  }, opts.hintEl));
-  ctl(kbShift ? "⇪" : "⇧", () => { kbShift = !kbShift; rerender(".key"); });
-  ctl(kbMode === "symbols" ? "ABC" : "123", () => {
-    kbMode = kbMode === "symbols" ? "letters" : "symbols"; rerender(".key");
-  });
-  ctl("😀", () => {
-    kbMode = kbMode === "emoji" ? "letters" : "emoji"; rerender(".key");
-  });
-  ctl("␣", () => apply("space"), true);
-  ctl("⌫", () => apply("backspace"));
-  if (opts.onDone) ctl(`✓ ${t("done")}`, () => opts.onDone(state.text), true);
-  if (opts.onCancel) ctl(`✕ ${t("cancel")}`, () => opts.onCancel(), true);
-  host.appendChild(controls);
-}
-
-/* Generic text entry (Wi-Fi password, names, web-app fields…). */
-let textEntryState = { text: "", cursor: 0 };
-function openTextEntry(title, initial, opts = {}) {
-  textEntryState = { text: initial || "", cursor: (initial || "").length };
-  document.getElementById("textEntryTitle").textContent = title;
-  const hint = document.getElementById("textEntryHint");
-  hint.textContent = t("virtual_keyboard");
-  const paint = () => {
-    document.getElementById("textEntryBox").textContent = opts.password
-      ? "●".repeat(textEntryState.text.length) : textEntryState.text;
-  };
-  paint();
-  renderKeyboard(document.getElementById("textEntryKeyboard"),
-    textEntryState, paint, {
-      hintEl: hint,
-      onDone: (text) => { show(previousView); opts.onDone?.(text); },
-      onCancel: () => show(previousView),
-    });
-  show("textentry");
-}
-
-function renderSearch() {
-  document.getElementById("searchBox").textContent = searchQuery || t("search_hint");
-  const state = { text: searchQuery, cursor: searchQuery.length };
-  renderKeyboard(document.getElementById("keyboard"), state, (s) => {
-    searchQuery = s.text;
-    document.getElementById("searchBox").textContent =
-      searchQuery || t("search_hint");
-    renderSearchResults();
-  }, { hintEl: document.querySelector("#view-search .hint") });
-  renderSearchResults();
-}
-
-function renderSearchResults() {
-  const grid = document.getElementById("searchGrid");
-  grid.innerHTML = "";
-  const results = L.globalSearch(searchQuery, {
-    iptv: channels.map((c) => ({ ...c, title: c.name })),
-    jellyfin: continueWatching.map((i) => ({ ...i, name: i.title })),
-    apps: compatibleApps(),
-  });
-  results.forEach((r) => grid.appendChild(tile(
-    { id: r.id, name: r.title || r.name, icon: r.icon || "🔎",
-      description: r.source },
-    r.source, () => openApp(CATALOG.find((a) => a.id === r.id) || r))));
-}
-
-function storeTile(a) {
-  const countries = L.appCountries(a);
-  const where = L.isWorldwide(a) ? "🌍" : countries.slice(0, 3).join(" ");
-  return tile(a,
-    installed.has(a.id) ? t("installed")
-      : `${t("install")}${a.size_kb ? ` · ${Math.max(1, Math.round(a.size_kb / 1024))} MB` : ""} · ${where}`);
-}
-
-function renderStore() {
-  const host = document.getElementById("storeGrid");
-  host.innerHTML = "";
-  const country = userCountry();
-  const apps = compatibleApps();
-  const section = (title, list) => {
-    if (!list.length) return;
-    const h = document.createElement("h2");
-    h.textContent = title;
-    const grid = document.createElement("div");
-    grid.className = `grid tiles-${settings.tileSize}`;
-    list.forEach((a) => grid.appendChild(storeTile(a)));
-    host.append(h, grid);
-  };
-  if (storeCountryFilter === "popular") {
-    // Recommendations first, then literally everything: foreign apps
-    // are never hidden or blocked, only ordered after local ones.
-    section(t("popular_in_country", { country }),
-      L.filterStoreApps(apps, { category: storeCategory,
-        countryFilter: "popular", country }).slice(0, 24));
-    section(t("all_countries"),
-      L.filterStoreApps(apps, { category: storeCategory,
-        countryFilter: "all", country }));
-  } else if (storeCountryFilter === "all") {
-    section(t("all_countries"),
-      L.filterStoreApps(apps, { category: storeCategory,
-        countryFilter: "all", country }));
+function drawItem(item, style) {
+  const node = el("div", "it"), badge = item.badge ? el("span", "badge", item.badge) : null;
+  if (style === "list") {
+    const side = control(item);
+    node.append(el("div", "line", item.icon ? icon(item.icon) : null,
+      el("span", "", el("b", "", item.title), item.subtitle ? el("small", "", item.subtitle) : null), badge, side));
+  } else if (BUTTONS.has(style)) {
+    node.append(el("div", "pill", item.icon ? icon(item.icon) : null,
+      el("span", "", el("b", "", item.title), item.subtitle ? el("small", "", item.subtitle) : null), badge));
   } else {
-    section(`${t("country")}: ${storeCountryFilter}`,
-      L.filterStoreApps(apps, { category: storeCategory,
-        countryFilter: storeCountryFilter, country }));
-  }
-  document.getElementById("storeHint").textContent =
-    `${t("store_hint", { model: MODELS[model].label, profile })} ` +
-    `[${storeCategory} · ${storeCountryFilter}] ${t("store_country_hint")}`;
-}
-
-function renderProfiles() {
-  const grid = document.getElementById("profilesGrid");
-  grid.innerHTML = "";
-  profiles.forEach((p) => grid.appendChild(tile(
-    { id: p.id, name: p.name, icon: p.kids ? "🧒" : "👤",
-      description: p.kids ? t("kids_profile") : t("standard_profile") },
-    p.id === activeProfileId ? "✓" : (p.pinHash ? "🔒" : null),
-    () => selectProfile(p))));
-  grid.appendChild(tile(
-    { id: "add-profile", name: t("add_profile"), icon: "➕", description: "" },
-    null, addProfile));
-  /* Guest mode: temporary profile, auto-erased at session expiry;
-     guest history/favorites never touch the real profiles. */
-  grid.appendChild(tile(
-    { id: "guest", name: t("guest_mode"), icon: "👋",
-      description: `${settings.guestSessionMin} min` },
-    null, startGuestSession));
-}
-
-function selectProfile(p) {
-  if (p.pinHash && p.id !== activeProfileId) return askPin(p, () => activate(p));
-  activate(p);
-}
-
-function activate(p) {
-  activeProfileId = p.id;
-  store.set("activeProfile", activeProfileId);
-  render();
-  show("home");
-}
-
-let guestSession = null;
-function startGuestSession() {
-  guestSession = L.makeGuestSession(Date.now(), settings.guestSessionMin);
-  const guest = L.makeProfile(t("guest_mode"), { id: "guest" });
-  profiles = [...profiles.filter((p) => p.id !== "guest"), guest];
-  activate(guest);
-  setTimeout(() => {
-    if (guestSession && L.guestExpired(guestSession, Date.now())) {
-      guestSession = null; // history/favorites erased with the session
-      profiles = profiles.filter((p) => p.id !== "guest");
-      if (activeProfileId === "guest") activate(profiles[0]);
-      render();
+    const isApp = item.kind === "app";
+    const card = el("div", "card", style === "board" && !item.icon ? item.title : picture(item, isApp || item.id.startsWith("tv:")), badge);
+    if (item.color) card.style.setProperty("--c", item.color);
+    if (item.progress !== undefined) {
+      const fill = el("i");
+      fill.style.width = `${Math.min(100, item.progress)}%`;
+      card.append(el("div", "bar", fill));
     }
-  }, settings.guestSessionMin * 60000);
-}
-
-function addProfile() {
-  const name = `${t("profile")} ${profiles.length + 1}`;
-  profiles = [...profiles, L.makeProfile(name)];
-  store.set("profiles", profiles);
-  renderProfiles();
-  show("profiles");
-}
-
-function askPin(p, onOk) {
-  const pad = document.getElementById("pinPad");
-  pad.classList.remove("hidden");
-  pad.innerHTML = `<p class="hint">${t("enter_pin")} — ${p.name}</p>`;
-  let entered = "";
-  const display = document.createElement("div");
-  display.className = "pin-display";
-  pad.appendChild(display);
-  "1234567890".split("").concat(["⌫", "OK"]).forEach((k) => {
-    const b = document.createElement("button");
-    b.className = "key tile";
-    b.textContent = k;
-    b.addEventListener("click", () => {
-      if (k === "⌫") entered = entered.slice(0, -1);
-      else if (k === "OK") {
-        if (L.checkPin(p, entered)) { pad.classList.add("hidden"); onOk(); }
-        else { entered = ""; display.textContent = "✗"; return; }
-      } else if (entered.length < 8) entered += k;
-      display.textContent = "●".repeat(entered.length);
-    });
-    pad.appendChild(b);
-  });
-  pad.querySelector(".key")?.focus();
-}
-
-/* ---------- settings ---------- */
-const SETTINGS_CATEGORIES = [
-  { id: "personalize", icon: "🎨", key: "personalize", descKey: "personalize_desc" },
-  { id: "display", icon: "🖥️", key: "display", descKey: "display_desc" },
-  { id: "sound", icon: "🔊", key: "sound", descKey: "sound_desc" },
-  { id: "network", icon: "🛜", key: "wifi", descKey: "wifi_desc" },
-  { id: "controllers", icon: "🎮", key: "controllers", descKey: "controllers_desc" },
-  { id: "profiles", icon: "👤", key: "profiles", descKey: "profiles_hint" },
-  { id: "accessibility", icon: "♿", key: "accessibility", descKey: "accessibility_desc" },
-  { id: "system", icon: "⚙️", key: "system", descKey: "system_desc" },
-  { id: "language", icon: "🌐", key: "language", descKey: "language_desc" },
-  { id: "updates", icon: "🔄", key: "updates", descKey: "updates_desc" },
-  { id: "about", icon: "ℹ️", key: "about", descKey: "about_desc" },
-];
-
-/* Control schema: cycle = pick from list, toggle = on/off,
-   range = numeric step. Left/Right on the remote adjusts. */
-function controlsFor(category) {
-  const modes = ["auto", ...L.DEMO_MODES];
-  const resolutions = ["auto", ...new Set(L.DEMO_MODES.map((m) => m.split("@")[0]))];
-  const rates = ["auto", "24", "25", "30", "50", "60"];
-  switch (category) {
-    case "display": return [
-      { key: "resolution", label: t("resolution"), type: "cycle", options: resolutions },
-      { key: "refreshRate", label: t("refresh_rate"), type: "cycle", options: rates },
-      { key: "frameRateMatch", label: t("frame_rate_match"), type: "toggle" },
-      { key: "vrr", label: `${t("vrr")}${L.VRR_SUPPORT[model] ? "" : ` (${t("not_supported")})`}`, type: "toggle", disabled: !L.VRR_SUPPORT[model] },
-      { key: "hdr", label: "HDR", type: "toggle" },
-      { key: "overscan", label: t("overscan"), type: "range", min: 0, max: 10, step: 1, unit: "%" },
-      { key: "cecWake", label: t("cec_wake"), type: "toggle" },
-      { key: "cecSleep", label: t("cec_sleep"), type: "toggle" },
-      { key: "cecVolume", label: t("cec_volume"), type: "toggle" },
-      { key: "_modes", label: t("detected_modes"), type: "info", value: modes.slice(1).join("  ") },
-    ];
-    case "sound": return [
-      { key: "audioOutput", label: t("audio_output"), type: "cycle", options: ["hdmi", "analog", "bluetooth", "usb"] },
-      { key: "volume", label: t("volume"), type: "range", min: 0, max: 100, step: 5, unit: "%" },
-      { key: "passthrough", label: t("passthrough"), type: "toggle" },
-      { key: "audioDelayMs", label: t("audio_delay"), type: "range", min: -500, max: 500, step: 25, unit: " ms" },
-      { key: "eqPreset", label: t("equalizer"), type: "cycle", options: Object.keys(L.EQ_PRESETS),
-        onChange: (v) => { settings.eqBands = L.applyEqPreset(v); } },
-      ...L.EQ_BANDS.map((freq, i) => ({
-        key: `_eq${i}`, label: `${freq >= 1000 ? `${freq / 1000} kHz` : `${freq} Hz`}`,
-        type: "range", min: -12, max: 12, step: 1, unit: " dB",
-        get: () => settings.eqBands[i],
-        set: (v) => { settings.eqBands[i] = v; settings.eqPreset = "custom"; },
-      })),
-    ];
-    case "network": return [
-      { key: "_wifi", label: "Wi-Fi", type: "action",
-        run: () => openTextEntry(t("wifi_password"), "",
-          { password: true,
-            onDone: () => { document.getElementById("footer").textContent =
-              "Wi-Fi ✓"; } }) },
-      { key: "_eth", label: "Ethernet", type: "info", value: t("ethernet_desc") },
-      { key: "dns", label: "DNS", type: "cycle", options: ["auto", "1.1.1.1", "9.9.9.9", "custom"] },
-      { key: "vpn", label: "VPN", type: "cycle", options: ["off", "wireguard", "openvpn"] },
-      { key: "proxy", label: t("proxy"), type: "info", value: settings.proxy || "—" },
-      { key: "bluetooth", label: "Bluetooth", type: "toggle" },
-    ];
-    case "controllers": return [
-      { key: "gamepad", label: t("gamepad"), type: "toggle" },
-      { key: "buttonLayout", label: t("button_layout"), type: "cycle",
-        options: ["standard", "swap-ab"] },
-      { key: "stickDeadzone", label: t("stick_deadzone"), type: "range",
-        min: 5, max: 80, step: 5, unit: "%" },
-      { key: "vibration", label: t("vibration"), type: "toggle" },
-      { key: "_vibtest", label: t("test_vibration"), type: "action",
-        run: testVibration },
-      { key: "mousePointer", label: t("mouse_pointer"), type: "toggle",
-        onChange: applyAppearance },
-      { key: "bluetooth", label: "Bluetooth", type: "toggle" },
-      { key: "_pair", label: t("pair_bluetooth"), type: "info",
-        value: t("pair_bluetooth_desc") },
-      { key: "_devices", label: t("detected_devices"), type: "info",
-        value: detectedDevicesLabel() },
-      { key: "_btntest", label: t("button_test"), type: "info",
-        value: lastInputLabel || t("press_any_button") },
-      { key: "_kbmouse", label: t("keyboard_mouse_desc"), type: "info",
-        value: t("input_hint") },
-    ];
-    case "accessibility": return [
-      { key: "subtitles", label: t("subtitles"), type: "toggle" },
-      { key: "subtitleSize", label: t("subtitle_size"), type: "cycle", options: ["small", "medium", "large", "xlarge"] },
-      { key: "subtitleColor", label: t("subtitle_color"), type: "cycle", options: ["white", "yellow", "cyan", "green"] },
-      { key: "uiZoom", label: t("ui_zoom"), type: "range", min: 80, max: 150, step: 5, unit: "%" },
-      { key: "highContrast", label: t("high_contrast"), type: "toggle" },
-      { key: "reduceMotion", label: t("reduce_motion"), type: "toggle" },
-    ];
-    case "personalize": return [
-      { key: "theme", label: t("theme"), type: "cycle", options: THEMES },
-      { key: "tileSize", label: t("tile_size"), type: "cycle", options: ["small", "medium", "large"] },
-      { key: "showClock", label: t("show_clock"), type: "toggle" },
-      { key: "showWeather", label: t("show_weather"), type: "toggle" },
-      { key: "country", label: t("country"), type: "cycle",
-        options: ["auto", ...L.COUNTRIES] },
-      { key: "_reorder", label: t("reorder_apps"), type: "action",
-        run: () => { reorderMode = true; settings.appOrder = L.orderApps(
-          compatibleApps().filter((a) => installed.has(a.id)), settings).map((a) => a.id);
-          saveSettings(); render(); show("home"); } },
-      { key: "_wallpapers", label: t("wallpaper_gallery"), type: "action", run: renderWallpapers },
-    ];
-    case "system": return [
-      { key: "screensaverMin", label: t("screensaver"), type: "cycle", options: [0, 5, 10, 15, 30], unit: " min" },
-      { key: "ambient", label: t("ambient_mode"), type: "toggle" },
-      { key: "nightMode", label: t("night_mode"), type: "cycle", options: ["auto", "on", "off"] },
-      { key: "sleepTimerMin", label: t("sleep_timer"), type: "cycle", options: [0, 15, 30, 60, 90, 120], unit: " min",
-        onChange: armSleepTimer },
-      { key: "remoteServer", label: t("phone_remote"), type: "toggle" },
-      { key: "phoneNotifications", label: t("phone_notifications"), type: "toggle" },
-      { key: "notificationsDnd", label: t("notifications_dnd"), type: "cycle",
-        options: ["off", "night", "always"] },
-      { key: "offlineQuotaGb", label: t("offline_quota"), type: "range",
-        min: 1, max: 128, step: 1, unit: " GB" },
-      { key: "guestSessionMin", label: t("guest_session"), type: "cycle",
-        options: [30, 60, 120, 240, 480], unit: " min" },
-      { key: "castReceiver", label: t("cast_receiver"), type: "toggle" },
-      { key: "aiProvider", label: t("ai_provider"), type: "cycle",
-        options: Object.keys(L.AI_PROVIDERS)
-          .filter((id) => L.AI_PROVIDERS[id].available) },
-      { key: "aiConsent", label: t("ai_consent"), type: "toggle" },
-      { key: "_aiKey", label: t("ai_api_key"), type: "action",
-        run: () => openTextEntry(t("ai_api_key"), "",
-          { password: true, onDone: (key) => {
-            // Separate local store, never in settings or exports.
-            // On the image: encrypted file (docs/ai-assistants.md).
-            localStorage.setItem("plumetv-ai-key", key);
-            show("settings"); renderSettings();
-          } }) },
-      { key: "timeFormat", label: t("time_format"), type: "cycle", options: ["24h", "12h"] },
-      { key: "_tour", label: t("replay_tour"), type: "action",
-        run: () => startOnboarding("tour") },
-      { key: "_backup", label: t("backup_settings"), type: "action", run: exportSettings },
-      { key: "_import", label: t("import_settings"), type: "action",
-        run: importSettings },
-      { key: "_storage", label: t("storage"), type: "info", value: t("storage_desc") },
-      { key: "_apps", label: t("apps_permissions"), type: "info", value: t("apps_permissions_desc") },
-    ];
-    case "updates": return [
-      { key: "_version", label: t("current_version",
-          { version: PLUMETV_VERSION }), type: "info",
-        value: updateStatus },
-      { key: "updateChannel", label: t("update_channel"), type: "cycle",
-        options: ["stable", "prerelease"] },
-      { key: "autoUpdates", label: t("auto_updates"), type: "toggle" },
-      { key: "_check", label: t("check_updates"), type: "action",
-        run: checkForUpdates },
-    ];
-    default: return [];
+    node.append(card);
+    if (style !== "board") node.append(el("div", "label", el("b", "", item.title), item.subtitle ? el("small", "", item.subtitle) : null));
   }
+  node.item = item;
+  node.onmouseenter = () => mouse() && focus(node, true);
+  node.onclick = () => { focus(node, true); activate(item); };
+  node.oncontextmenu = (e) => { e.preventDefault(); focus(node, true); openMenu(item); };
+  return node;
 }
 
-/* OTA: the shell checks GitHub Releases; the image-side
-   system/ota.py downloads, verifies checksum/signature, backs up,
-   swaps and rolls back on unhealthy boots (docs/ota.md). */
-const PLUMETV_VERSION = "0.2.0";
-let updateStatus = "";
-async function checkForUpdates() {
-  updateStatus = "…";
-  openSettingsCategory("updates");
+function drawRows(rows, columns) {
+  return rows.map((row) => {
+    const track = el("div", "track" + (FLOW.has(row.style) ? " flow" : ""), ...row.items.map((i) => drawItem(i, row.style)));
+    if (row.style === "board") track.style.setProperty("--cols", columns || 4);
+    const node = el("section", `row s-${row.style}`, row.title ? el("h2", "", row.title) : null, track);
+    node.horizontal = !FLOW.has(row.style) && row.style !== "list";
+    return node;
+  });
+}
+
+function drawHero(h) {
+  const pic = el("div", "pic");
+  if (h.color) pic.style.setProperty("--c", h.color);
+  if (h.image) pic.append(picture({ image: h.image, title: h.title, icon: h.icon }, !h.poster));
+  else if (h.icon) pic.append(icon(h.icon));
+  return el("div", "hero" + (h.poster ? " poster" : "") + (h.plain ? " plain" : "") + (h.image ? "" : " bare"), pic,
+    el("div", "", el("h1", "", h.title), h.subtitle ? el("p", "sub", h.subtitle) : null, h.text ? el("p", "txt", h.text) : null));
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  const day = new Date().toLocaleDateString(boot.settings.language, { weekday: "long", day: "numeric", month: "long" });
+  return [hour >= 18 || hour < 5 ? t("greeting") : day.charAt(0).toUpperCase() + day.slice(1), hour >= 18 || hour < 5 ? day : ""];
+}
+
+/* ---- pages ----------------------------------------------------------- */
+async function show({ keep = false } = {}) {
+  const top = stack[stack.length - 1], id = ++loadId;
+  clearTimeout(refreshTimer);
+  const old = keep && focused ? { id: focused.item?.id, row: rowIndex(focused), y: view?.y || 0 } : top.focus;
+  const slow = keep ? 0 : setTimeout(() => id === loadId && $("page").replaceChildren(el("div", "spin")), 350);
+  let data;
   try {
-    const res = await fetch(
-      "https://api.github.com/repos/Nathplay15/PlumeTV/releases?per_page=20");
-    const found = L.pickRelease(await res.json(), PLUMETV_VERSION,
-      settings.updateChannel);
-    updateStatus = found
-      ? t("update_available", { version: found.version })
-      : t("up_to_date");
-  } catch { updateStatus = t("up_to_date"); }
-  openSettingsCategory("updates");
-  document.querySelector("#settingsPanel .control")?.focus();
-}
-
-function renderSettings() {
-  const grid = document.getElementById("settingsGrid");
-  grid.innerHTML = "";
-  SETTINGS_CATEGORIES.forEach((c) => grid.appendChild(tile(
-    { id: c.id, name: t(c.key), icon: c.icon,
-      description: t(c.descKey, { model: MODELS[model].label }) },
-    null, () => openSettingsCategory(c.id))));
-  const picker = document.getElementById("languageGrid");
-  picker.innerHTML = "";
-  languages.forEach((l) => picker.appendChild(tile(
-    { id: `lang-${l.code}`, name: l.name, icon: "🌐", description: l.code },
-    l.code === lang ? "✓" : null,
-    async () => { await loadLanguage(l.code); render(); show("settings"); })));
-}
-
-function detectedDevicesLabel() {
-  const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : [])
-    .filter(Boolean);
-  if (!pads.length) return t("no_device_detected");
-  return pads.map((p) => {
-    const info = L.identifyController(p.id);
-    return `🎮 ${p.id.replace(/\s*\(Vendor:.*\)$/, "")} [${info.family}]`;
-  }).join(" · ");
-}
-
-function testVibration() {
-  if (!settings.vibration) return;
-  const pad = (navigator.getGamepads ? [...navigator.getGamepads()] : [])
-    .filter(Boolean)
-    .find((p) => p.vibrationActuator && p.vibrationActuator.playEffect);
-  if (pad) {
-    pad.vibrationActuator.playEffect("dual-rumble", {
-      duration: 350, strongMagnitude: 0.7, weakMagnitude: 0.4,
-    }).catch(() => {});
-  } else if (navigator.vibrate) navigator.vibrate(200);
-}
-
-function openSettingsCategory(category) {
-  openCategory = category;
-  if (category === "language") return toggleLanguagePicker();
-  if (category === "profiles") { renderProfiles(); return show("profiles"); }
-  if (category === "about") {
-    return openApp({ name: t(category), icon: "ℹ️",
-      description: `${t("about_desc", { model: MODELS[model].label })} · ` +
-        t("current_version", { version: PLUMETV_VERSION }) });
+    data = await call(`/api/screen?path=${encodeURIComponent(top.path)}`);
+  } catch {
+    clearTimeout(slow);
+    if (id === loadId) refreshTimer = setTimeout(() => show({ keep: true }), 1500);
+    return;
   }
-  const panel = document.getElementById("settingsPanel");
-  panel.innerHTML = "";
-  const h = document.createElement("h2");
-  h.textContent = t(SETTINGS_CATEGORIES.find((c) => c.id === category).key);
-  panel.appendChild(h);
-  const list = document.createElement("div");
-  list.className = "control-list";
-  controlsFor(category).forEach((ctl) => list.appendChild(controlRow(ctl, category)));
-  panel.appendChild(list);
-  list.querySelector(".control")?.focus();
+  clearTimeout(slow);
+  if (id !== loadId) return;
+  stopShow();
+  view = { data, y: 0 };
+  const body = document.body.classList;
+  body.toggle("wizard", !!data.wizard);
+  body.toggle("plain", !data.home && !data.wizard);
+  body.toggle("app", !data.home);
+  body.toggle("show-mode", data.layout === "slideshow");
+  drawHeader();
+  if (data.layout === "slideshow") return startShow(data);
+  if (data.layout === "search") return drawSearch(data, old);
+  const scroll = el("div", "scroll");
+  if (data.wizard) scroll.append(el("div", "head", el("div", "steps", ...Array.from({ length: data.steps }, (_, i) => el("i", i <= data.step ? "on" : ""))), el("h1", "", data.title)));
+  else if (data.home) scroll.append(el("div", "spot", el("h1", ""), el("p", "")));
+  else if (data.title && !(data.hero && data.hero.title)) scroll.append(el("div", "head", el("h1", "", data.title), data.subtitle ? el("p", "", data.subtitle) : null));
+  if (data.hero) scroll.append(drawHero(data.hero));
+  scroll.append(...drawRows(data.rows, data.columns));
+  if (data.layout === "text") scroll.append(el("pre", "text", data.text));
+  else if (!data.rows.some((r) => r.items.length) && data.empty) scroll.append(el("div", "empty", icon("feather"), data.empty));
+  $("page").replaceChildren(scroll);
+  view.scroll = scroll;
+  restoreFocus(old, data.focus);
+  if (data.refresh) refreshTimer = setTimeout(() => show({ keep: true }), data.refresh * 1000);
 }
 
-function controlValue(ctl) {
-  if (ctl.type === "info") return ctl.value;
-  const v = ctl.get ? ctl.get() : settings[ctl.key];
-  if (ctl.type === "toggle") return v ? t("on") : t("off");
-  return `${v}${ctl.unit || ""}`;
+function rowIndex(node) { return [...(view?.scroll?.querySelectorAll(".row") || [])].indexOf(node.closest(".row")); }
+
+function restoreFocus(old, wanted) {
+  const all = items();
+  let node = old && all.find((n) => n.item.id === old.id && rowIndex(n) === old.row) || old && all.find((n) => n.item.id === old.id);
+  node ||= wanted && all.find((n) => n.item.id === wanted);
+  node ||= all.find((n) => n.item.open || n.item.control) || all[0];
+  focused = null;
+  if (node) focus(node, tabFocus); else { if (!view.data.wizard && view.data.layout !== "text") tabFocus = tabFocus || false; spotlight(null); }
+  if (tabFocus) focusTab();
 }
 
-function controlRow(ctl, category) {
-  const b = document.createElement("button");
-  b.className = "control tile";
-  b.disabled = Boolean(ctl.disabled);
-  b.innerHTML = `<span class="name"></span><span class="value"></span>`;
-  b.querySelector(".name").textContent = ctl.label;
-  b.querySelector(".value").textContent = controlValue(ctl);
-  const adjust = (delta) => {
-    if (ctl.type === "action") return ctl.run();
-    if (ctl.type === "info" || ctl.disabled) return;
-    if (ctl.type === "toggle") settings[ctl.key] = !settings[ctl.key];
-    else if (ctl.type === "cycle") {
-      const i = ctl.options.indexOf(settings[ctl.key]);
-      settings[ctl.key] = ctl.options[
-        (i + delta + ctl.options.length) % ctl.options.length];
-    } else if (ctl.type === "range") {
-      const cur = ctl.get ? ctl.get() : settings[ctl.key];
-      const next = L.clamp(cur + delta * ctl.step, ctl.min, ctl.max);
-      if (ctl.set) ctl.set(next); else settings[ctl.key] = next;
-    }
-    if (ctl.onChange) ctl.onChange(settings[ctl.key]);
-    saveSettings();
-    applyAppearance();
-    b.querySelector(".value").textContent = controlValue(ctl);
-    if (category === "sound") renderEqNote();
+const items = () => [...(view?.scroll?.querySelectorAll(".it") || [])];
+
+/* ---- focus and movement ------------------------------------------------
+   Positions come from the layout, not from the animated rectangles, so
+   a held arrow key never lands on the wrong card. */
+function place(node) {
+  const row = node.closest(".row"), track = node.parentElement;
+  let x = 0, y = 0, n = node;
+  while (n && n !== view.scroll) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent === view.scroll || !view.scroll.contains(n.offsetParent) ? null : n.offsetParent; }
+  return { x: x + (row.horizontal ? track.shift || 0 : 0), y, w: node.offsetWidth, h: node.offsetHeight };
+}
+
+function focus(node, still) {
+  if (focused && focused !== node) focused.classList.remove("focus");
+  document.querySelectorAll(".row.on").forEach((r) => r.classList.remove("on"));
+  focused = node;
+  if (!tabFocus) node.classList.add("focus");
+  const row = node.closest(".row");
+  row.classList.add("on");
+  row.last = node;
+  if (!still) reveal(node, row);
+  spotlight(node.item);
+}
+
+function reveal(node, row) {
+  const track = node.parentElement, room = track.closest(".right") || $("page"), rtl = boot.rtl;
+  if (row.horizontal) {
+    // Keep one card of context on the side we come from.
+    const pad = rem(track.closest(".right") ? 1.4 : 5), width = room.clientWidth;
+    const start = rtl ? track.offsetWidth - node.offsetLeft - node.offsetWidth : node.offsetLeft;
+    const max = Math.max(0, track.offsetWidth - width);
+    const shift = Math.min(max, Math.max(0, start - pad - (width - 2 * pad - node.offsetWidth) * .38));
+    track.shift = rtl ? shift : -shift;
+    track.style.transform = `translate3d(${track.shift}px,0,0)`;
+  }
+  const h = room.clientHeight, spot = place(node), first = rowIndex(node) === 0 && spot.y < h * .82;
+  const title = row.querySelector("h2")?.offsetHeight || 0;
+  const goal = first ? 0 : Math.max(0, spot.y - title - h * .30);
+  const max = Math.max(0, view.scroll.offsetHeight - h);
+  view.y = Math.min(goal, max);
+  if (spot.y + spot.h + rem(4) - view.y > h) view.y = spot.y + spot.h + rem(4) - h;
+  view.scroll.style.transform = `translate3d(0,${-view.y}px,0)`;
+  $("top").classList.toggle("away", view.y > rem(3) && !track.closest(".right"));
+}
+
+const rem = (n) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+function neighbour(dir) {
+  const row = focused.closest(".row");
+  if (dir === "left" || dir === "right") {
+    const forward = (dir === "right") !== !!boot.rtl;
+    const next = forward ? focused.nextElementSibling : focused.previousElementSibling;
+    if (!next || row.classList.contains("s-list")) return null;
+    // In a wrapped grid, do not jump to another line.
+    return Math.abs(next.offsetTop - focused.offsetTop) < 4 ? next : null;
+  }
+  const from = place(focused), mid = from.x + from.w / 2;
+  let list = items().filter((n) => n !== focused).map((node) => ({ node, ...place(node) }));
+  list = dir === "down" ? list.filter((p) => p.y >= from.y + from.h - 4) : list.filter((p) => p.y + p.h <= from.y + 4);
+  if (!list.length) return null;
+  const edge = dir === "down" ? Math.min(...list.map((p) => p.y)) : Math.max(...list.map((p) => p.y + p.h));
+  list = list.filter((p) => Math.abs((dir === "down" ? p.y : p.y + p.h) - edge) < p.h * .6);
+  const other = list[0].node.closest(".row");
+  // Coming back to a scrolled row: return to the card left there.
+  if (other !== row && other.horizontal && other.last) return other.last;
+  return list.reduce((a, b) => Math.abs(b.x + b.w / 2 - mid) < Math.abs(a.x + a.w / 2 - mid) ? b : a).node;
+}
+
+let spotTimer = 0;
+function spotlight(item) {
+  if (!view?.data.home) return;
+  const [title, text] = view.scroll.querySelector(".spot").children, rich = item && !item.kind;
+  const [hello, day] = greeting();
+  title.textContent = rich ? item.title : hello;
+  text.textContent = rich ? item.subtitle || "" : day;
+  clearTimeout(spotTimer);
+  spotTimer = setTimeout(() => {
+    const art = $("art");
+    $("glow").style.setProperty("--glow", item?.color && item.kind ? item.color : "transparent");
+    if (rich && item.image) { art.src = src(item.image); art.onload = () => art.classList.add("on"); } else art.classList.remove("on");
+  }, 160);
+}
+
+function focusTab(tab) {
+  tabFocus = true;
+  $("top").classList.remove("away");
+  focused?.classList.remove("focus");
+  document.querySelectorAll(".key.focus").forEach((k) => k.classList.remove("focus"));
+  document.querySelectorAll(".tab").forEach((n) => n.classList.remove("focus"));
+  (tab || document.querySelector(".tab.here") || document.querySelector(".tab")).classList.add("focus");
+}
+
+function leaveTabs() {
+  tabFocus = false;
+  document.querySelectorAll(".tab.focus").forEach((n) => n.classList.remove("focus"));
+  if (view?.search) return view.search.enter();
+  if (focused?.isConnected) focus(focused); else { const first = items()[0]; if (first) focus(first); }
+}
+
+/* ---- navigation ----------------------------------------------------------- */
+function push(path, replace) {
+  const top = stack[stack.length - 1];
+  if (focused?.item && !replace) top.focus = { id: focused.item.id, row: rowIndex(focused) };
+  if (replace) stack.pop();
+  // Going back to a page already open below: return to it.
+  const at = stack.findIndex((s) => s.path === path);
+  if (at >= 0) stack.length = at + 1; else stack.push({ path });
+  tabFocus = false;
+  show();
+}
+
+function openTab(path) {
+  stack = [{ path }];
+  tabFocus = false;
+  show();
+}
+
+function back() {
+  if (stack.length > 1) { stack.pop(); tabFocus = false; return show(); }
+  if (stack[0].path.startsWith("welcome")) return;
+  if (stack[0].path !== "home") return openTab("home");
+  if (view?.y > 0 && !tabFocus) { const first = items()[0]; if (first) focus(first); } else if (!tabFocus) focusTab();
+}
+
+/* ---- actions ----------------------------------------------------------------- */
+async function activate(item) {
+  const open = item?.open;
+  if (item?.control) return adjust(item, 1, true);
+  if (!open) return;
+  if (open.menu) return openMenu(item);
+  if (open.screen) return push(open.screen);
+  if (open.confirm && !await confirmBox(open.confirm)) return;
+  const args = { ...open.args };
+  if (open.prompt) {
+    const value = await typeBox(open.prompt);
+    if (value === null) return;
+    args.value = value;
+  }
+  return act(open.action, args);
+}
+
+let busy = false;
+async function act(action, args = {}) {
+  if (busy) return;
+  busy = true;
+  const wait = setTimeout(() => toast(t("loading"), "clock"), 900);
+  let out;
+  try {
+    out = await call("/api/action", { action, args });
+  } catch {
+    out = { toast: t("server_error"), error: true };
+  }
+  clearTimeout(wait);
+  busy = false;
+  if (out.toast) toast(out.toast, out.error ? "warning" : "check"); else if (!$("toast").hidden) $("toast").hidden = true;
+  if (out.boot) await loadBoot();
+  if (out.home) { stack = [{ path: "home" }]; tabFocus = false; return show(); }
+  if (out.goto) return push(out.goto, out.replace);
+  if (out.back) return back();
+  if (out.reload) return show({ keep: true });
+}
+
+async function adjust(item, step, pressed) {
+  const c = item.control;
+  if (c.type === "toggle") return act("toggle", { key: item.id });
+  if (c.type === "range") {
+    const value = Math.max(c.min, Math.min(c.max, c.value + c.step * step));
+    return value === c.value ? null : act("set", { key: c.key, value });
+  }
+  if (!pressed) return;
+  const picked = await listBox(item.title, c.options.map((o) => ({ title: o.label, mark: String(o.value) === String(c.value), value: o.value })));
+  if (picked) act("set", { key: c.key, value: picked.value });
+}
+
+function openMenu(item) {
+  if (!item?.menu) return;
+  listBox(item.title, item.menu, true).then((picked) => picked && activate(picked));
+}
+
+/* ---- layers: menus, confirmation, keyboard --------------------------------------- */
+function layer(box, onkey) {
+  return new Promise((done) => {
+    const node = el("div", "", box);
+    const me = { node, onkey, close(value) { layers = layers.filter((l) => l !== me); node.remove(); done(value); } };
+    node.onclick = (e) => e.target === node && me.close(null);
+    layers.push(me);
+    $("layer").append(node);
+    box.layer = me;
+  });
+}
+
+function pick(nodes, start, close, columns) {
+  let at = start;
+  const paint = () => nodes.forEach((n, i) => { n.classList.toggle("focus", i === at); if (i === at) n.scrollIntoView({ block: "nearest" }); });
+  nodes.forEach((n, i) => { n.onmouseenter = () => { if (mouse()) { at = i; paint(); } }; n.onclick = () => close(i); });
+  paint();
+  return (key) => {
+    const before = columns ? ["left", "up"] : ["up"], after = columns ? ["right", "down"] : ["down"];
+    if (before.includes(key)) at = Math.max(0, at - 1);
+    else if (after.includes(key)) at = Math.min(nodes.length - 1, at + 1);
+    else if (key === "ok") return close(at);
+    else if (key === "back" || key === "menu") return close(-1);
+    paint();
   };
-  b.addEventListener("click", () => adjust(1));
-  b.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); adjust(-1); }
-    if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); adjust(1); }
+}
+
+function listBox(title, options, side) {
+  const nodes = options.map((o) => el("div", "opt", o.icon ? icon(o.icon) : null, o.title, o.mark ? Object.assign(icon("check"), { className: "ic mark" }) : null));
+  const box = el("div", "box" + (side ? " side" : ""), el("h2", "", title), el("div", "opts", ...nodes));
+  const result = layer(box, (k) => keys(k));
+  const keys = pick(nodes, Math.max(0, options.findIndex((o) => o.mark)), (i) => box.layer.close(i < 0 ? null : options[i]));
+  return result;
+}
+
+function confirmBox(text) {
+  const nodes = [el("div", "opt", t("cancel")), el("div", "opt", t("done"))];
+  const box = el("div", "box", el("h2", "", text), el("div", "yes", ...nodes));
+  const result = layer(box, (k) => keys(k));
+  const keys = pick(nodes, 0, (i) => box.layer.close(i === 1), true);
+  return result;
+}
+
+/* On-screen keyboard, shared by dialogs and the search page. `api` has
+   get/set (the text), done, and leave(direction). */
+function keyboard(api, digits) {
+  let shift = false, symbols = false, at = [digits ? 0 : 1, 0], rows = [];
+  const node = el("div", "kb"), lang = boot.settings.language;
+  const press = (key) => {
+    if (key === "⇧") shift = !shift;
+    else if (key === "123" || key === "abc") { symbols = !symbols; at = [at[0], at[1]]; }
+    else if (key === "⌫") api.set([...api.get()].slice(0, -1).join(""));
+    else if (key === "␣") api.set(api.get() + " ");
+    else if (key === "✓") return api.done();
+    else if (key) { api.set(api.get() + (shift ? key.toLocaleUpperCase() : key)); if (shift) { shift = false; } else return; }
+    draw();
+  };
+  const special = { "⇧": "shift", "⌫": "backspace", "␣": "space", "✓": "check" };
+  const draw = () => {
+    const letters = keyboards.layouts[lang] || keyboards.layouts.en;
+    rows = digits ? ["123", "456", "789"].map((r) => [...r]).concat([["⌫", "0", "✓"]])
+      : [[..."1234567890"], ...(symbols ? keyboards.symbols.slice(1) : letters).map((r) => [...r])];
+    if (!digits) rows.push(["⇧", symbols ? "abc" : "123", ...(symbols ? [] : ["@", "."]), "␣", "⌫", ...(api.inline ? [] : ["✓"])]);
+    const latin = !digits && !symbols && !/[a-z]/.test(letters.join(""));
+    if (latin) rows.splice(1, 0, [..."abcdefghijklm"], [..."nopqrstuvwxyz"]);
+    at = [Math.min(at[0], rows.length - 1), at[1]];
+    at[1] = Math.min(at[1], rows[at[0]].length - 1);
+    node.replaceChildren(...rows.map((r, y) => el("div", "", ...r.map((k, x) => {
+      const key = el("span", "key" + (k === "␣" || k === "✓" ? " w2" : "") + (k === "⇧" && shift ? " on" : ""),
+        special[k] ? icon(special[k]) : shift ? k.toLocaleUpperCase() : k);
+      key.classList.toggle("focus", api.active !== false && !tabFocus && y === at[0] && x === at[1]);
+      key.onmouseenter = () => { if (mouse()) { at = [y, x]; api.active = true; paint(); } };
+      key.onclick = () => press(k);
+      return key;
+    }))));
+  };
+  const paint = () => [...node.children].forEach((r, y) => [...r.children].forEach((k, x) => k.classList.toggle("focus", api.active !== false && !tabFocus && y === at[0] && x === at[1])));
+  draw();
+  return { node, paint, press, key(name) {
+    const ratio = (at[1] + .5) / rows[at[0]].length;
+    if (name === "ok") return press(rows[at[0]][at[1]]);
+    if (name === "left") { if (at[1] > 0) at[1]--; else api.leave?.("left"); }
+    if (name === "right") { if (at[1] < rows[at[0]].length - 1) at[1]++; else api.leave?.("right"); }
+    if (name === "up" || name === "down") {
+      const y = at[0] + (name === "up" ? -1 : 1);
+      if (y < 0 || y >= rows.length) return api.leave?.(name);
+      at = [y, Math.min(rows[y].length - 1, Math.floor(ratio * rows[y].length))];
+    }
+    paint();
+  } };
+}
+
+function typeBox(prompt) {
+  let text = prompt.initial || "";
+  const field = el("div", "field"), title = el("h2", "", prompt.title);
+  const draw = () => field.replaceChildren(prompt.secret ? "●".repeat([...text].length) : text, el("i", "caret"));
+  const api = { get: () => text, set: (v) => { text = v; draw(); }, done: () => box.layer.close(text) };
+  const kb = keyboard(api, prompt.digits);
+  const box = el("div", "box " + (prompt.digits ? "pad" : "typing"), title, field, kb.node);
+  draw();
+  const result = layer(box, (name, event) => {
+    if (event?.key === "Enter" && typed) { typed = ""; return api.done(); }
+    if (name === "back") return box.layer.close(null);
+    if (name !== "menu") kb.key(name);
   });
-  return b;
+  box.layer.text = (chars, whole) => { api.set(whole ? chars : text + chars); if (whole && !prompt.digits) return; typed = "x"; };
+  box.layer.erase = () => api.set([...text].slice(0, -1).join(""));
+  return result;
 }
 
-function renderEqNote() {
-  // Backend summary for the sound panel (PipeWire full / ALSA light).
-  const cfg = L.eqBackendConfig(settings, profile);
-  document.getElementById("footer").textContent =
-    `${t("equalizer")}: ${cfg.backend} · ${cfg.bands.map((b) => `${b.freq}Hz ${b.gainDb}dB`).join(" · ")}`;
+/* ---- search ------------------------------------------------------------------------ */
+function drawSearch(data, old) {
+  const field = el("div", "field"), right = el("div", "right"), scroll = el("div", "scroll");
+  let text = data.query, timer = 0, wanted = 0;
+  right.append(scroll);
+  view.scroll = scroll;
+  const draw = () => {
+    field.classList.toggle("void", !text);
+    field.replaceChildren(icon("search"), text || t("search_hint"), text ? el("i", "caret") : "");
+  };
+  const fill = (d) => {
+    focused = null;
+    view.y = 0;
+    scroll.style.transform = "";
+    scroll.replaceChildren(...drawRows(d.rows));
+    if (text && !d.rows.some((r) => r.items.length)) scroll.append(el("div", "empty", icon("search"), t("no_results")));
+  };
+  const api = { inline: true, active: true, get: () => text, set(value) {
+    text = value;
+    draw();
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const id = ++wanted, path = `search?q=${encodeURIComponent(text)}`;
+      const d = await call(`/api/screen?path=${encodeURIComponent(path)}`).catch(() => null);
+      if (d && id === wanted && view.search) { stack[stack.length - 1].path = path; fill(d); }
+    }, 250);
+  }, done() {}, leave(dir) {
+    if (dir === "up") { api.active = false; kb.paint(); focusTab(); }
+    if (dir === (boot.rtl ? "left" : "right")) { const first = items()[0]; if (first) { api.active = false; kb.paint(); focus(first); } }
+  } };
+  const kb = keyboard(api);
+  view.search = { api, kb, enter() { api.active = true; focused?.classList.remove("focus"); focused = null; kb.paint(); } };
+  $("page").replaceChildren(el("div", "search", el("div", "left", field, kb.node), right));
+  $("top").classList.remove("away");
+  draw();
+  fill(data);
+  const node = old && items().find((n) => n.item.id === old.id);
+  if (node) { api.active = false; kb.paint(); focus(node); } else focused = null;
 }
 
-function renderWallpapers() {
-  const panel = document.getElementById("settingsPanel");
-  panel.innerHTML = `<h2>${t("wallpaper_gallery")}</h2>
-    <p class="hint">${t("wallpaper_hint")}</p>`;
-  const grid = document.createElement("div");
-  grid.className = "grid";
-  WALLPAPERS.forEach((w) => {
-    const b = tile({ id: w.id, name: w.name, icon: "🖼️", description: "" },
-      settings.wallpaper === w.id && !settings.wallpaperUrl ? "✓" : null,
-      () => {
-        settings.wallpaper = w.id;
-        settings.wallpaperUrl = "";
-        saveSettings(); applyAppearance(); renderWallpapers();
-        document.querySelector("#settingsPanel .tile")?.focus();
-      });
-    b.style.background = w.css;
-    grid.appendChild(b);
-  });
-  const online = tile({ id: "online", name: t("online_wallpapers"),
-    icon: "🌐", description: "Openverse" }, null,
-    () => openTextEntry(t("online_wallpapers"), "mountain", {
-      onDone: async (query) => {
-        show("settings");
-        try {
-          const data = await (await fetch(
-            L.openverseSearchUrl(query || "nature"))).json();
-          const results = L.parseOpenverse(data).slice(0, 24);
-          // Capped local cache index (50 MB budget, oldest evicted).
-          const cache = store.get("wallpaperCache", []);
-          results.forEach((r) => cache.push(
-            { id: r.id, sizeMb: 2, lastUsed: Date.now() }));
-          const evict = new Set(L.wallpaperCacheEvictions(cache));
-          store.set("wallpaperCache",
-            cache.filter((e) => !evict.has(e.id)));
-          renderWallpapers();
-          const grid2 = document.querySelector("#settingsPanel .grid");
-          results.forEach((r) => {
-            const b = tile({ id: `wp-${r.id}`, name: r.title || r.id,
-              icon: "🖼️", description: r.license }, null, () => {
-              settings.wallpaperUrl = r.url;
-              saveSettings(); applyAppearance(); renderWallpapers();
-            });
-            b.style.backgroundImage = `url(${r.url})`;
-            b.style.backgroundSize = "cover";
-            grid2.appendChild(b);
-          });
-        } catch { renderWallpapers(); }
-      } }));
-  grid.appendChild(online);
-  panel.appendChild(grid);
-  grid.querySelector(".tile")?.focus();
+/* ---- slideshow ------------------------------------------------------------------------ */
+let slide = null;
+function startShow(data) {
+  let at = data.start, playing = true, timer = 0;
+  const a = el("img"), b = el("img"), count = el("span"), imgs = [a, b];
+  $("page").replaceChildren(el("div", "show", a, b, count));
+  const go = (step) => {
+    at = (at + step + data.images.length) % data.images.length;
+    const [next, now] = imgs.reverse();
+    next.onload = () => { next.classList.add("on"); now.classList.remove("on"); };
+    next.onerror = () => { count.textContent = "…"; };
+    next.src = data.images[at];
+    count.textContent = data.auto ? "" : `${at + 1} / ${data.images.length}`;
+    clearTimeout(timer);
+    if (playing) timer = setTimeout(() => go(1), 8000);
+  };
+  slide = { stop: () => clearTimeout(timer), key(name) {
+    if (name === "right" || name === "down") go(1);
+    else if (name === "left" || name === "up") go(-1);
+    else if (name === "ok" || name === "play") { playing = !playing; toast(playing ? "▶" : "❚❚", playing ? "play" : "pause"); go(0); }
+    else if (name === "back") back();
+  } };
+  go(0);
+}
+function stopShow() { slide?.stop(); slide = null; }
+
+/* ---- feedback ---------------------------------------------------------------------------- */
+let toastTimer = 0, volumeTimer = 0;
+function toast(text, name = "about") {
+  $("toast").replaceChildren(icon(name), text);
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3800);
 }
 
-function exportSettings() {
-  const blob = new Blob([JSON.stringify(
-    { settings, profiles: profiles.map(({ pinHash, ...p }) => p),
-      favorites, installed: [...installed] }, null, 2)],
-    { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "plumetv-backup.json";
-  a.click();
-  URL.revokeObjectURL(a.href);
+function volume({ volume: level, muted }) {
+  const fill = el("i");
+  fill.style.height = `${muted ? 0 : level}%`;
+  $("volume").replaceChildren(el("div", "", fill), icon(muted ? "mute" : "sound"));
+  $("volume").hidden = false;
+  clearTimeout(volumeTimer);
+  volumeTimer = setTimeout(() => { $("volume").hidden = true; }, 1600);
 }
 
-function importSettings() {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "application/json";
-  input.addEventListener("change", async () => {
-    try {
-      const payload = JSON.parse(await input.files[0].text());
-      settings = L.mergeSettings(payload.settings || payload);
-      saveSettings(); applyAppearance(); render();
-      show("settings"); renderSettings();
-    } catch { /* invalid backup file: keep current settings */ }
-  });
-  input.click();
+function saver(black) {
+  const node = $("saver"), day = new Date().toLocaleDateString(boot.settings.language, { weekday: "long", day: "numeric", month: "long" });
+  if (node.hidden) {
+    const names = ["aurora", "midnight", "ocean", "sunset", "forest", "ember", "plum", "mono"];
+    const img = el("img");
+    img.src = `/wallpaper/${names[Math.floor(Math.random() * names.length)]}.jpg`;
+    node.replaceChildren(img, el("div", "big", el("b", ""), el("span", "")));
+  }
+  node.classList.toggle("black", !!black || node.classList.contains("black"));
+  node.hidden = false;
+  const big = node.querySelector(".big");
+  big.children[0].textContent = clock();
+  big.children[1].textContent = day;
+  // Move a little every minute: no burnt-in clock on an OLED screen.
+  big.style.transform = `translate(${Math.random() * 55}rem, ${-Math.random() * 35}rem)`;
 }
-
-function toggleLanguagePicker() {
-  const picker = document.getElementById("languageGrid");
-  picker.classList.toggle("hidden");
-  if (!picker.classList.contains("hidden")) picker.querySelector(".tile")?.focus();
-}
-
-/* Fire Stick-style free reordering: in reorder mode, Left/Right moves
-   the focused app, Enter/Esc leaves the mode. Order persists. */
-function moveFocusedApp(id) {
-  // Clicking in reorder mode pins/unpins; arrows do the moving.
-  settings.pinned = settings.pinned.includes(id)
-    ? settings.pinned.filter((p) => p !== id)
-    : [...settings.pinned, id];
-  saveSettings();
-  renderHome();
-  document.querySelector(`#homeRows [data-id="${id}"]`)?.focus();
-}
-
-function reorderByArrow(delta) {
-  const id = document.activeElement?.dataset?.id;
-  if (!id || !settings.appOrder.includes(id)) return false;
-  settings.appOrder = L.moveApp(settings.appOrder, id, delta);
-  settings.pinned = settings.pinned.filter((p) => settings.appOrder.includes(p));
-  saveSettings();
-  renderHome();
-  document.querySelector(`#homeRows [data-id="${id}"]`)?.focus();
+function wake() {
+  const node = $("saver");
+  lastInput = Date.now();
+  if (node.hidden) return false;
+  node.hidden = true;
+  node.classList.remove("black");
   return true;
 }
 
-/* ---------- ambient / screensaver / sleep ---------- */
-function armIdle() {
-  clearTimeout(idleTimer);
-  document.getElementById("ambient").classList.add("hidden");
-  if (!settings.screensaverMin) return;
-  idleTimer = setTimeout(() => {
-    if (settings.ambient) {
-      document.getElementById("ambient").classList.remove("hidden");
-      tickClock();
-    }
-  }, settings.screensaverMin * 60000);
-}
-
-function armSleepTimer() {
-  clearTimeout(sleepTimer);
-  if (!settings.sleepTimerMin) return;
-  sleepTimer = setTimeout(() => {
-    document.getElementById("ambient").classList.remove("hidden");
-    tickClock();
-  }, settings.sleepTimerMin * 60000);
-}
-
-/* ---------- navigation ---------- */
-function render() {
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
-  });
-  document.getElementById("modelLabel").textContent = MODELS[model].label;
-  document.getElementById("footer").textContent =
-    t("footer", { profile });
-  document.getElementById("profileChip").textContent =
-    `${activeProfile().kids ? "🧒" : "👤"} ${activeProfile().name}`;
-  applyAppearance();
-  renderHome();
-  renderLive();
-  renderSearch();
-  renderStore();
-  renderSettings();
-  renderProfiles();
-}
-
-function show(view) {
-  if (view !== currentView) previousView = currentView;
-  currentView = view;
-  document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
-  document.getElementById(`view-${view}`).classList.remove("hidden");
-  document.querySelectorAll(".tab").forEach((tab) =>
-    tab.classList.toggle("active", tab.dataset.view === view));
-  document.querySelector(`#view-${view} .tile, #view-${view} .control`)?.focus();
-  armIdle();
-}
-
-function openApp(app) {
-  if (!app) return;
-  if (currentView === "store" && !installed.has(app.id)) {
-    installed.add(app.id);
-    store.set("installed", [...installed]);
-    render();
-    show("store");
-    return;
-  }
-  if (app.id) {
-    recents = L.pushRecent(recents, app.id);
-    store.set("recents", recents);
-  }
-  document.getElementById("appTitle").textContent = `${app.icon || ""} ${app.name || app.title || ""}`;
-  document.getElementById("appDesc").textContent = app.description || "";
-  show("app");
-}
-
-document.querySelectorAll(".tab").forEach((tab) =>
-  tab.addEventListener("click", () => show(tab.dataset.view)));
-document.getElementById("profileChip").addEventListener("click", () => show("profiles"));
-
-/* ---------- input: remote, gamepad, keyboard, mouse ----------
-   Every device maps to abstract actions (lib.js): directions move
-   focus, confirm clicks, back goes back, context = favorite/options,
-   search opens search, tabPrev/tabNext switch sections, pageUp/
-   pageDown jump a screenful. See docs/input.md for the full matrix. */
-const VIEWS = ["home", "live", "search", "store", "settings"];
-
-function focusablesNow() {
-  return [...document.querySelectorAll(
-    `#view-${currentView} .tile, #view-${currentView} .control, nav .tab, #profileChip`)]
-    .filter((el) => el.offsetParent !== null && !el.disabled);
-}
-
-function moveFocus(action) {
-  const focusables = focusablesNow();
-  const idx = focusables.indexOf(document.activeElement);
-  if (idx === -1) { focusables[0]?.focus(); return; }
-  const grid = document.querySelector(`#view-${currentView} .grid:not(.hidden)`);
-  const cols = Math.max(1, Math.round((grid?.clientWidth || 240) / 240));
-  const delta = { right: 1, left: -1, down: cols, up: -cols,
-    pageDown: cols * 3, pageUp: -cols * 3 }[action];
-  if (delta === undefined) return;
-  const next = Math.min(focusables.length - 1, Math.max(0, idx + delta));
-  focusables[next]?.focus();
-  focusables[next]?.scrollIntoView({ block: "nearest" });
-}
-
-function handleAction(action) {
-  if (!action) return;
-  armIdle();
-  if (action === "back") {
-    if (reorderMode) { reorderMode = false; renderHome(); show("home"); return; }
-    if (currentView === "app") show(previousView === "app" ? "home" : previousView);
-    else if (currentView !== "home") show("home");
-    return;
-  }
-  if (action === "home") { reorderMode = false; show("home"); return; }
-  if (action === "search") { show("search"); return; }
-  if (action === "menu") { show("settings"); return; }
-  if (action === "tabPrev" || action === "tabNext") {
-    const i = VIEWS.indexOf(currentView);
-    const base = i === -1 ? 0 : i;
-    show(VIEWS[(base + (action === "tabNext" ? 1 : VIEWS.length - 1)) % VIEWS.length]);
-    return;
-  }
-  if (action === "context") {
-    const id = document.activeElement?.dataset?.id;
-    if (currentView === "live" && id) toggleFav(id);
-    return;
-  }
-  if (action === "confirm") { document.activeElement?.click(); return; }
-  if (reorderMode && (action === "left" || action === "right")) {
-    reorderByArrow(action === "right" ? 1 : -1);
-    return;
-  }
-  /* Left/Right on a focused settings control adjusts its value,
-     exactly like the remote; up/down moves between controls. */
-  if ((action === "left" || action === "right") &&
-      document.activeElement?.classList.contains("control")) {
-    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {
-      key: action === "right" ? "ArrowRight" : "ArrowLeft", bubbles: true,
-    }));
-    return;
-  }
-  moveFocus(action);
-}
-
-/* Focus QA: focused element always scrolled into the safe area,
-   and focus is never lost to <body> when a view re-renders —
-   remote/gamepad/keyboard navigation stays coherent. */
-document.addEventListener("focusin", (e) => {
-  e.target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-});
-document.addEventListener("focusout", () => {
-  setTimeout(() => {
-    if (document.activeElement === document.body) {
-      document.querySelector(
-        `#view-${currentView} .tile, #view-${currentView} .control, ` +
-        `#view-${currentView} .key`)?.focus();
-    }
-  }, 0);
-});
-
-document.addEventListener("keydown", (e) => {
-  armIdle();
-  /* Type-to-search: printable keys edit the query in the search view
-     (physical keyboard), Backspace deletes, Esc still goes back. */
-  if (currentView === "search" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    if (e.key === "Backspace") {
-      e.preventDefault();
-      searchQuery = searchQuery.slice(0, -1);
-      renderSearch();
-      document.querySelector("#keyboard .key")?.focus();
-      return;
-    }
-    if (e.key.length === 1 && e.key !== " ") {
-      e.preventDefault();
-      searchQuery += e.key;
-      renderSearch();
-      document.querySelector("#keyboard .key")?.focus();
-      return;
-    }
-  }
-  if (e.key === "Backspace") { handleAction("back"); return; }
-  const key = e.key.toLowerCase();
-  if (key === "f" && currentView === "live") { handleAction("context"); return; }
-  if (key === "c" && currentView === "store") {
-    const cats = ["all", ...new Set(compatibleApps().map((a) => a.category).filter(Boolean))];
-    storeCategory = cats[(cats.indexOf(storeCategory) + 1) % cats.length];
-    renderStore();
-    document.querySelector("#view-store .tile")?.focus();
-    return;
-  }
-  if (key === "g" && currentView === "store") {
-    const filters = ["popular", "all", ...L.catalogCountries(compatibleApps())];
-    storeCountryFilter =
-      filters[(filters.indexOf(storeCountryFilter) + 1) % filters.length];
-    renderStore();
-    document.querySelector("#view-store .tile")?.focus();
-    return;
-  }
-  if (key === "r" && currentView === "live") {
-    const c = channels.find((ch) => ch.id === document.activeElement?.dataset?.id);
-    if (c) scheduleRecording(c);
-    return;
-  }
-  const action = L.keyboardAction(e.key);
-  if (action) {
-    /* Left/Right on a settings control adjusts it (its own handler);
-       everywhere else arrows move focus. Enter/Space click natively. */
-    if ((action === "left" || action === "right") &&
-        document.activeElement?.classList.contains("control")) return;
-    if (action === "confirm") return; // native button activation
-    e.preventDefault();
-    handleAction(action);
-  }
-});
-
-/* Gamepads: poll the standard mapping (Xbox/PlayStation/Nintendo/
-   8BitDo/arcade/generic HID all normalize to it via kernel drivers +
-   SDL gamecontrollerdb on the image). Edge-triggered buttons,
-   triggers thresholded, left stick with deadzone + key repeat. */
-const padState = new Map(); // index -> {buttons:Set, axisDir, axisSince, lastRepeat}
-function pollGamepads(nowMs) {
-  requestAnimationFrame(pollGamepads);
-  if (!settings.gamepad || !navigator.getGamepads) return;
-  for (const pad of navigator.getGamepads()) {
-    if (!pad || !pad.connected) continue;
-    let st = padState.get(pad.index);
-    if (!st) {
-      st = { buttons: new Set(), axisDir: null, axisSince: 0, lastRepeat: 0 };
-      padState.set(pad.index, st);
-    }
-    pad.buttons.forEach((btn, i) => {
-      const pressed = btn.pressed || btn.value > 0.5;
-      if (pressed && !st.buttons.has(i)) {
-        st.buttons.add(i);
-        lastInputLabel = `🎮 ${L.identifyController(pad.id).family} · button ${i}` +
-          ` → ${L.gamepadAction(i, settings) || "—"}`;
-        if (currentView === "settings" && openCategory === "controllers") {
-          openSettingsCategory("controllers");
-        }
-        handleAction(L.gamepadAction(i, settings));
-      } else if (!pressed) st.buttons.delete(i);
+function alarm(text) {
+  wake();
+  const nodes = [el("div", "opt", t("stop"))], box = el("div", "box", el("h2", "", text), el("div", "yes", ...nodes));
+  layer(box, (k) => keys(k)).then(() => { stopped = true; });
+  const keys = pick(nodes, 0, () => box.layer.close(null));
+  let stopped = false, rounds = 0;
+  const audio = new AudioContext();
+  const ring = () => {
+    if (stopped || rounds++ > 40) return audio.close();
+    [0, .18, .36].forEach((at) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(.25, audio.currentTime + at);
+      gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + at + .15);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(audio.currentTime + at);
+      osc.stop(audio.currentTime + at + .16);
     });
-    const dir = L.axesToDirection(pad.axes[0], pad.axes[1], settings.stickDeadzone);
-    if (dir !== st.axisDir) {
-      st.axisDir = dir;
-      st.axisSince = nowMs;
-      st.lastRepeat = nowMs;
-      if (dir) {
-        lastInputLabel = `🎮 ${L.identifyController(pad.id).family} · stick ${dir}`;
-        handleAction(dir);
-      }
-    } else if (dir && nowMs - st.axisSince > 450 && nowMs - st.lastRepeat > 140) {
-      st.lastRepeat = nowMs;
-      handleAction(dir);
-    }
-  }
-}
-window.addEventListener("gamepadconnected", (e) => {
-  lastInputLabel = `🎮 ${e.gamepad.id}`;
-  if (currentView === "settings" && openCategory === "controllers") {
-    openSettingsCategory("controllers");
-  }
-});
-window.addEventListener("gamepaddisconnected", (e) => {
-  padState.delete(e.gamepad.index);
-  if (currentView === "settings" && openCategory === "controllers") {
-    openSettingsCategory("controllers");
-  }
-});
-requestAnimationFrame(pollGamepads);
-
-/* Mouse: hover takes focus (so remote/gamepad continue from there),
-   click opens (native), wheel scrolls a screenful of focus. The
-   pointer itself can be hidden in Settings > Controllers. */
-document.addEventListener("mouseover", (e) => {
-  const el = e.target.closest?.(".tile, .control, .tab, #profileChip");
-  if (el && !el.disabled && document.activeElement !== el) el.focus();
-});
-/* Phone remote: poll queued keys and typed text (tools/
-   remote_server.py). Typed text lands in search or the open text
-   entry — the fastest way to enter a Wi-Fi password. */
-setInterval(async () => {
-  if (!settings.remoteServer) return;
-  try {
-    const r = await fetch("/api/keys");
-    if (!r.ok) return;
-    const { keys = [], texts = [] } = await r.json();
-    keys.forEach((k) => handleAction(L.keyboardAction(k) ||
-      (k === "Home" ? "home" : null)));
-    texts.forEach((text) => {
-      if (currentView === "textentry") {
-        const next = L.applyTextKey(textEntryState, text);
-        textEntryState.text = next.text;
-        textEntryState.cursor = next.cursor;
-        document.getElementById("textEntryBox").textContent = textEntryState.text;
-      } else {
-        searchQuery += text;
-        if (currentView === "search") renderSearch();
-      }
-    });
-  } catch { /* remote server not running in the prototype */ }
-}, 700);
-
-document.addEventListener("wheel", (e) => {
-  if (!settings.mousePointer) return;
-  armIdle();
-  handleAction(e.deltaY > 0 ? "pageDown" : "pageUp");
-}, { passive: true });
-
-function tickClock() {
-  const d = new Date();
-  const opts = { hour: "2-digit", minute: "2-digit",
-    hour12: settings.timeFormat === "12h" };
-  document.getElementById("clock").textContent = d.toLocaleTimeString(lang, opts);
-  document.getElementById("ambientClock").textContent =
-    d.toLocaleTimeString(lang, opts);
-  document.getElementById("ambientDate").textContent =
-    d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
-}
-
-/* First-boot wizard, Fire Stick level for complete beginners:
-   language -> country -> Wi-Fi -> profile (optional) -> popular
-   apps of the country -> short skippable tour -> home.
-   Every screen: one question, big text, Back always possible,
-   "Later" always visible, no mandatory account, no terminal.
-   Profiles are optional (family, kids PIN, guest); the single
-   default profile means zero friction. Tour replayable from
-   Settings > System. See docs/first-boot.md. */
-let onboardingStep = "language";
-let onboardingTourCard = 0;
-let onboardingPicked = new Set();
-
-function onboardingButton(label, onClick) {
-  const b = document.createElement("button");
-  b.className = "control onboarding-btn";
-  b.textContent = label;
-  b.addEventListener("click", onClick);
-  return b;
-}
-
-function renderOnboarding() {
-  const title = document.getElementById("onboardingTitle");
-  const hint = document.getElementById("onboardingHint");
-  const grid = document.getElementById("onboardingGrid");
-  const footer = document.getElementById("onboardingFooter");
-  grid.innerHTML = "";
-  footer.innerHTML = "";
-  hint.textContent = "";
-  const go = (action) => {
-    const next = L.onboardingNext(onboardingStep, action);
-    if (next === "home") {
-      store.set("firstBootDone", true);
-      render();
-      show("home");
-      return;
-    }
-    onboardingStep = next;
-    renderOnboarding();
+    setTimeout(ring, 1300);
   };
-  // Back + Later on every screen (Later keeps the defaults).
-  if (onboardingStep !== "language") {
-    footer.appendChild(onboardingButton(`← ${t("back")}`, () => go("back")));
+  ring();
+}
+
+/* ---- keys ------------------------------------------------------------------------------------ */
+const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "ok", Escape: "back",
+  BrowserBack: "back", GoBack: "back", F10: "menu", ContextMenu: "menu", F3: "search", BrowserSearch: "search",
+  MediaPlayPause: "play", PageUp: "pageup", PageDown: "pagedown" };
+
+function press(name, event) {
+  const top = layers[layers.length - 1];
+  if (top) return top.onkey(name, event);
+  if (slide) return slide.key(name);
+  if (name === "search" && !view?.data.wizard) return openTab("search");
+  if (name === "back") return back();
+  if (tabFocus) {
+    const tabs = [...document.querySelectorAll(".tab")], at = tabs.findIndex((n) => n.classList.contains("focus"));
+    const step = name === "left" ? -1 : name === "right" ? 1 : 0;
+    if (step) focusTab(tabs[Math.max(0, Math.min(tabs.length - 1, at + (boot.rtl ? -step : step)))]);
+    else if (name === "down") leaveTabs();
+    else if (name === "ok") { if (tabs[at].classList.contains("here") && stack.length === 1) leaveTabs(); else openTab(tabs[at].dataset.path); }
+    else if (name === "up") { focusTab(tabs[at]); }
+    return;
   }
-  footer.appendChild(onboardingButton(t("later"), () => go("later")));
-
-  if (onboardingStep === "language") {
-    title.textContent = t("welcome");
-    hint.textContent = t("language");
-    languages.forEach((l) => grid.appendChild(tile(
-      { id: l.code, name: l.name, icon: "🌐" }, null,
-      async () => { await loadLanguage(l.code); render(); go("next"); })));
-  } else if (onboardingStep === "country") {
-    title.textContent = t("ob_country_q");
-    hint.textContent = t("store_country_hint");
-    const detected = userCountry();
-    const shortlist = [...new Set([detected, "FR", "BE", "CH", "CA",
-      "GB", "US", "DE", "ES", "IT", "PT", "NL", "PL"])];
-    shortlist.forEach((code) => grid.appendChild(tile(
-      { id: code, name: code, icon: "📍" },
-      code === detected ? "✓" : null,
-      () => { settings.country = code; saveSettings(); go("next"); })));
-  } else if (onboardingStep === "wifi") {
-    title.textContent = t("ob_wifi_q");
-    hint.textContent = t("ob_wifi_phone");
-    grid.appendChild(tile(
-      { id: "wifi-connect", name: t("wifi"), icon: "📶",
-        description: t("wifi_desc") }, null,
-      () => openTextEntry(t("wifi"), "", { onDone: (ssid) => {
-        if (!ssid) { show("onboarding"); renderOnboarding(); return; }
-        openTextEntry(t("wifi_password"), "", { password: true,
-          onDone: () => {
-            // Real association is the image's NetworkManager backend
-            // (docs/first-boot.md); the shell only collects input.
-            show("onboarding"); go("next");
-          } });
-      } })));
-  } else if (onboardingStep === "timezone") {
-    title.textContent = t("ob_timezone_q");
-    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const zones = [...new Set([detected, "Europe/Paris", "Europe/London",
-      "America/New_York", "America/Sao_Paulo", "Asia/Tokyo",
-      "Asia/Shanghai", "Australia/Sydney", "UTC"])];
-    zones.forEach((zone) => grid.appendChild(tile(
-      { id: zone, name: zone, icon: "🕐" },
-      zone === detected ? "✓" : null,
-      () => { settings.timezone = zone; saveSettings(); go("next"); })));
-  } else if (onboardingStep === "profile") {
-    title.textContent = t("ob_profile_q");
-    hint.textContent = t("profiles_hint");
-    grid.appendChild(tile(
-      { id: "just-me", name: t("ob_just_me"), icon: "🙂" }, null,
-      () => go("next"))); // single default profile, zero friction
-    grid.appendChild(tile(
-      { id: "family", name: t("ob_family"), icon: "👨‍👩‍👧" }, null,
-      () => go("next"))); // family + kids profiles already exist
-    grid.appendChild(tile(
-      { id: "kids", name: t("kids_profile"), icon: "🧒" }, null,
-      () => openTextEntry(t("enter_pin"), "", { password: true,
-        onDone: (pin) => {
-          if (/^\d{4}$/.test(pin)) {
-            profiles = profiles.map((p) => p.id === "kids"
-              ? L.makeProfile(p.name, { id: "kids", kids: true, pin }) : p);
-            store.set("profiles", profiles);
-          }
-          show("onboarding"); go("next");
-        } })));
-    grid.appendChild(tile(
-      { id: "guest", name: t("guest_mode"), icon: "👋" }, null,
-      () => go("next"))); // guest session from the profile screen
-  } else if (onboardingStep === "apps") {
-    title.textContent = t("ob_apps_q");
-    const popular = L.popularInCountry(compatibleApps(), userCountry())
-      .filter((a) => !installed.has(a.id)).slice(0, 12);
-    popular.forEach((app) => grid.appendChild(tile(app,
-      onboardingPicked.has(app.id) ? "✓" : null, () => {
-        if (onboardingPicked.has(app.id)) onboardingPicked.delete(app.id);
-        else onboardingPicked.add(app.id);
-        renderOnboarding();
-      })));
-    footer.appendChild(onboardingButton(t("ob_install_selected"), () => {
-      onboardingPicked.forEach((id) => installed.add(id));
-      store.set("installed", [...installed]);
-      onboardingPicked = new Set();
-      go("next");
-    }));
-  } else if (onboardingStep === "tour") {
-    title.textContent = t(L.TOUR_CARDS[onboardingTourCard]);
-    hint.textContent = `${onboardingTourCard + 1} / ${L.TOUR_CARDS.length}`;
-    footer.appendChild(onboardingButton(t("skip_tour"), () => go("later")));
-    footer.appendChild(onboardingButton(t("next"), () => {
-      onboardingTourCard += 1;
-      if (onboardingTourCard >= L.TOUR_CARDS.length) {
-        onboardingTourCard = 0;
-        go("next");
-      } else renderOnboarding();
-    }));
+  if (view?.search?.api.active) return name === "menu" || view.search.kb.key(name);
+  if (!focused) {
+    if (view?.data.layout === "text" && (name === "up" || name === "down")) return scrollText(name);
+    if (name === "up" && !view?.data.wizard) focusTab();
+    return;
   }
-  show("onboarding");
+  if (name === "ok") return activate(focused.item);
+  if (name === "menu") return openMenu(focused.item);
+  if (name === "play") return focused.item.open?.action === "play" ? activate(focused.item) : act("stop");
+  if (name === "pageup" || name === "pagedown") {
+    for (let i = 0; i < 3; i++) { const n = neighbour(name === "pageup" ? "up" : "down"); if (n) focus(n); }
+    return;
+  }
+  const next = neighbour(name);
+  if (next) return focus(next);
+  if ((name === "left" || name === "right") && focused.item.control?.type === "range") return adjust(focused.item, (name === "right") !== !!boot.rtl ? 1 : -1);
+  if (view.search && name === (boot.rtl ? "right" : "left")) return view.search.enter();
+  if (name === "up" && !view.data.wizard) focusTab();
 }
 
-function startOnboarding(step = "language") {
-  onboardingStep = step;
-  onboardingTourCard = 0;
-  renderOnboarding();
+function scrollText(name) {
+  const max = Math.max(0, view.scroll.offsetHeight - $("page").clientHeight);
+  if (name === "up" && view.y === 0) return focusTab();
+  view.y = Math.max(0, Math.min(max, view.y + (name === "down" ? 1 : -1) * rem(18)));
+  view.scroll.style.transform = `translate3d(0,${-view.y}px,0)`;
+  $("top").classList.toggle("away", view.y > 0);
 }
 
-function maybeFirstBoot() {
-  if (store.get("firstBootDone", false)) return;
-  startOnboarding("language");
+function text(chars, whole) {
+  const top = layers[layers.length - 1];
+  if (top?.text) return top.text(chars, whole);
+  if (top || view?.data.wizard || slide) return;
+  if (view?.search) return view.search.api.set(whole ? chars : view.search.api.get() + chars);
+  stack = [{ path: `search?q=${encodeURIComponent(chars)}` }];
+  tabFocus = false;
+  show();
 }
+
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const name = KEYS[e.key];
+  const typing = layers.at(-1)?.text || view?.search?.api.active;
+  if (wake()) return e.preventDefault();
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    if (layers.at(-1)?.erase) return layers.at(-1).erase();
+    if (view?.search && view.search.api.get()) return view.search.api.set([...view.search.api.get()].slice(0, -1).join(""));
+    return press("back", e);
+  }
+  if (name) { e.preventDefault(); if (name !== "ok") typed = ""; if (e.repeat && (name === "ok" || name === "back")) return; return press(name, e); }
+  if (e.key === " " && !typing) { e.preventDefault(); return press("play", e); }
+  if ([...e.key].length === 1) { e.preventDefault(); text(e.key); }
+});
+
+let mouseAt = 0;
+const mouse = () => Date.now() - mouseAt < 400;
+addEventListener("mousemove", (e) => {
+  if (!e.movementX && !e.movementY) return;
+  mouseAt = Date.now();
+  document.body.classList.add("mouse");
+  wake();
+  clearTimeout(mouse.timer);
+  mouse.timer = setTimeout(() => document.body.classList.remove("mouse"), 3000);
+});
+addEventListener("wheel", (e) => { mouseAt = 0; press(e.deltaY > 0 ? "down" : "up"); }, { passive: true });
+
+/* ---- life of the page ---------------------------------------------------------------------------- */
+async function listen() {
+  for (;;) {
+    try {
+      const { last, events } = await call(`/api/events?since=${eventId}`);
+      if (last < eventId) await loadBoot();
+      eventId = last;
+      for (const e of events) {
+        if (e.type === "toast") toast(e.text, e.icon);
+        else if (e.type === "volume") volume(e);
+        else if (e.type === "text") { wake(); text(e.text, true); }
+        else if (e.type === "key") { if (!wake()) press({ volup: "", voldown: "" }[e.key] ?? e.key); }
+        else if (e.type === "alarm") alarm(e.text);
+        else if (e.type === "sleep") saver(true);
+        else if (e.type === "home") { wake(); layers.forEach((l) => l.close(null)); await loadBoot(); if (!view?.data.wizard) openTab("home"); }
+      }
+      if (events.some((e) => e.type === "refresh")) { lastInput = Date.now(); await loadBoot(); if (!layers.length && !view?.search && !slide) await show({ keep: true }); }
+    } catch {
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+}
+
+setInterval(() => {
+  const time = document.querySelector("#status .time");
+  if (time) time.textContent = clock();
+  const minutes = boot.settings?.screensaverMin;
+  if (!$("saver").hidden && new Date().getSeconds() < 10) saver();
+  if (minutes && $("saver").hidden && !slide && Date.now() - lastInput > minutes * 60000) saver();
+}, 10000);
+setInterval(() => loadBoot().catch(() => {}), 600000);
 
 (async () => {
-  try {
-    languages = (await (await fetch("i18n/index.json")).json()).languages;
-  } catch { languages = [{ code: "en", name: "English" }]; }
-  await loadLanguage(lang);
-  render();
-  loadCatalog();
-  show("home");
-  maybeFirstBoot();
-  tickClock();
-  setInterval(tickClock, 30000);
-  armSleepTimer();
+  for (;;) {
+    try {
+      eventId = (await call("/api/health")).ui ? eventId : 0;
+      keyboards = await (await fetch("/keyboards.json")).json();
+      await loadBoot();
+      break;
+    } catch { await new Promise((r) => setTimeout(r, 700)); }
+  }
+  if (location.hash.length > 1) stack = [{ path: decodeURIComponent(location.hash.slice(1)) }];
+  if (!boot.onboarded) stack = [{ path: "welcome" }];
+  await show();
+  listen();
 })();

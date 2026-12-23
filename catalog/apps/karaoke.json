@@ -1,7 +1,7 @@
 {
   "id": "karaoke",
   "name": "Karaoke",
-  "description": "Sing along with synchronized lyrics and a Bluetooth or USB microphone. Bring your own songs (audio + .lrc lyrics) from USB or your network. Microphone mixing needs a quad-core Pi, so the original Pi Zero is not supported.",
+  "description": "Plays your own karaoke videos and CD+G files from a USB drive or network folder.",
   "icon": "🎤",
   "type": "native",
   "models": [

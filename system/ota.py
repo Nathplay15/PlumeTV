@@ -1,28 +1,23 @@
-"""PlumeTV OTA updates.
+"""PlumeTV updates over the air.
 
 Channel: GitHub Releases of Nathplay15/PlumeTV. A release ships
-``plumetv-bundle-<version>.tar.gz`` (shell, catalog, apps, system,
-tools, VERSION) plus ``SHA256SUMS`` and, when a signing key is
+``plumetv-bundle-<version>.tar.gz`` (interface, catalog, apps, system,
+systemd units, VERSION) plus ``SHA256SUMS`` and, when a signing key is
 configured, ``SHA256SUMS.sig`` (detached OpenSSL signature).
 
-Safety model (no A/B partitions yet — that needs image work and
-real-hardware validation):
-  * checksum verification is mandatory, signature verification is
-    mandatory whenever a public key is installed at
-    /etc/plumetv/update-pubkey.pem (a missing/invalid signature then
-    refuses the update);
-  * the current bundle is backed up before anything is replaced;
-  * components are swapped with rename() and any failure restores
-    the backup;
-  * after an update the new bundle must prove health within
-    MAX_BOOT_ATTEMPTS boots (plumetv-health.service), otherwise the
-    backup is restored automatically (repair mode);
-  * channels: "stable" ignores pre-releases, "prerelease" takes the
-    newest release including pre-releases. Downgrades are refused
-    unless explicitly forced (rollback is a separate operation).
+Safety model:
+  * the checksum is mandatory; the signature is mandatory as soon as a
+    public key is installed at /etc/plumetv/update-pubkey.pem;
+  * the current version is saved before anything is replaced, and any
+    failure restores it;
+  * after an update the *interface itself* must report to the core
+    (GET /api/health -> {"ui": true}) within three minutes. Otherwise
+    the box reboots, and after MAX_BOOT_ATTEMPTS bad boots the saved
+    version comes back. The check runs from a frozen copy of this file
+    in /usr/lib/plumetv, so a broken update cannot break its rescue.
 
-OS-level packages keep updating through Debian apt; full SD-image
-A/B updates remain roadmap (docs/ota.md).
+This file only uses the standard library and imports nothing from the
+rest of PlumeTV: it has to run alone.
 """
 import hashlib
 import json
@@ -31,13 +26,16 @@ import re
 import shutil
 import subprocess
 import tarfile
+import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
 REPO = "Nathplay15/PlumeTV"
 RELEASES_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=20"
-COMPONENTS = ("shell", "catalog", "apps", "system", "tools")
+COMPONENTS = ("shell", "catalog", "apps", "system", "tools", "systemd")
+UNITS = Path("/etc/systemd/system")
 MAX_BOOT_ATTEMPTS = 3
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 
@@ -64,7 +62,11 @@ def compare_versions(a, b):
         return 1
     if not pb[1]:
         return -1
-    return -1 if pa[1] < pb[1] else 1
+    # Semver: numeric parts compare as numbers (beta.10 > beta.2) and
+    # rank below words; a longer list wins when the start is equal.
+    ka, kb = ([(0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre]
+              for pre in (pa[1], pb[1]))
+    return -1 if ka < kb else 1
 
 
 def bundle_asset_name(version):
@@ -156,7 +158,7 @@ def safe_extract(bundle_path, dest):
     with tarfile.open(bundle_path, "r:gz") as tar:
         for member in tar.getmembers():
             target = (dest / member.name).resolve()
-            if not str(target).startswith(str(dest.resolve())):
+            if not target.is_relative_to(dest.resolve()):
                 raise ValueError(f"unsafe path in bundle: {member.name}")
             if member.issym() or member.islnk():
                 raise ValueError(f"link in bundle refused: {member.name}")
@@ -168,11 +170,26 @@ class OtaManager:
     """Bundle OTA over an install root (default /opt/plumetv)."""
 
     def __init__(self, root="/opt/plumetv", state_dir="/var/lib/plumetv/ota",
-                 pubkey="/etc/plumetv/update-pubkey.pem", opener=None):
+                 pubkey="/etc/plumetv/update-pubkey.pem", opener=None,
+                 units=UNITS, runner=subprocess.run):
         self.root = Path(root)
         self.state_dir = Path(state_dir)
         self.pubkey = pubkey
         self.opener = opener or self._open
+        self.units, self.runner = Path(units), runner
+
+    sha256 = staticmethod(sha256_file)
+
+    def install_units(self):
+        """Services travel with the bundle: install the current ones."""
+        if not self.units.is_dir() or not (self.root / "systemd").is_dir():
+            return
+        for unit in (self.root / "systemd").glob("plumetv-*"):
+            shutil.copy2(unit, self.units / unit.name)
+        for cmd in (["daemon-reload"], ["enable", "plumetv-core.service",
+                                        "plumetv-shell.service",
+                                        "plumetv-health.service"]):
+            self.runner(["systemctl", *cmd], capture_output=True)
 
     @staticmethod
     def _open(url):
@@ -267,6 +284,8 @@ class OtaManager:
             except Exception as exc:  # restore on any swap failure
                 self.rollback()
                 return {"ok": False, "error": f"swap failed, rolled back: {exc}"}
+            self.install_units()
+            os.sync()
             state = self.load_state()
             state.update({"pending_health": release["version"],
                           "boot_attempts": 0, "available": None,
@@ -314,6 +333,8 @@ class OtaManager:
                 shutil.copytree(backup / comp, self.root / comp)
         if (backup / "VERSION").exists():
             shutil.copy2(backup / "VERSION", self.root / "VERSION")
+        self.install_units()
+        os.sync()
         state = self.load_state()
         state.pop("pending_health", None)
         state["boot_attempts"] = 0
@@ -323,7 +344,7 @@ class OtaManager:
 
     # -- boot health / repair mode ---------------------------------
     def boot_health(self, healthy):
-        """Called each boot by plumetv-health.service.
+        """Called each boot by the update watchdog (see main).
 
         healthy=True marks a pending update good. Unhealthy boots
         count up; past MAX_BOOT_ATTEMPTS the backup is restored."""
@@ -351,3 +372,40 @@ class OtaManager:
             "pending_health": state.get("pending_health"),
             "has_backup": (self.state_dir / "backup").is_dir(),
         }
+
+
+def display_connected(base="/sys/class/drm"):
+    """No screen, no interface: never blame an update for that."""
+    states = [p.read_text().strip() for p in Path(base).glob("*/status")]
+    return "connected" in states
+
+
+def interface_alive(url="http://127.0.0.1:8080/api/health"):
+    try:
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            return bool(json.loads(resp.read()).get("ui"))
+    except (OSError, ValueError):
+        return False
+
+
+def main(manager=None, patience=180, alive=interface_alive,
+         connected=display_connected, reboot=None):
+    """Update watchdog, run at boot by plumetv-health.service."""
+    manager = manager or OtaManager()
+    if not manager.load_state().get("pending_health"):
+        return "none"
+    end = time.monotonic() + patience
+    while not (healthy := alive()) and time.monotonic() < end:
+        time.sleep(min(3, patience / 10))
+    if not healthy and not connected():
+        return "no-display"
+    result = manager.boot_health(healthy)["action"]
+    print(f"update watchdog: {result}", flush=True)
+    if result != "keep":
+        (reboot or (lambda: subprocess.run(["systemctl", "reboot"])))()
+    return result
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)

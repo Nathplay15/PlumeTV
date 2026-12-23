@@ -1,6 +1,6 @@
 {
   "id": "netflix-web",
-  "name": "Netflix (web, SD)",
+  "name": "Netflix",
   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app.",
   "icon": "🍿",
   "type": "web",

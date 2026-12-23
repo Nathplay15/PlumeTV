@@ -4,94 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PlumeTV</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="/icons/feather.svg">
+<link rel="preload" href="/fonts/Outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header>
-  <div class="logo">🪶 PlumeTV</div>
-  <div class="clock" id="clock">--:--</div>
-  <div class="weather" id="weather"></div>
-  <button class="profile-chip" id="profileChip"></button>
-  <div class="model" id="modelLabel"></div>
-</header>
-
-<nav id="tabs" aria-label="Sections">
-  <button data-view="home" class="tab" data-i18n="home">Home</button>
-  <button data-view="live" class="tab" data-i18n="live_tv">Live TV</button>
-  <button data-view="search" class="tab" data-i18n="search">Search</button>
-  <button data-view="store" class="tab" data-i18n="store">App Store</button>
-  <button data-view="settings" class="tab" data-i18n="settings">Settings</button>
-</nav>
-
-<main>
-  <section id="view-home" class="view">
-    <h1 data-i18n="greeting">Good evening</h1>
-    <p class="hint" data-i18n="hint"></p>
-    <div id="homeRows"></div>
-  </section>
-
-  <section id="view-live" class="view hidden">
-    <h1 data-i18n="live_tv">Live TV</h1>
-    <p class="hint" data-i18n="epg_hint"></p>
-    <div class="grid" id="liveGrid"></div>
-  </section>
-
-  <section id="view-search" class="view hidden">
-    <h1 data-i18n="search">Search</h1>
-    <p class="hint" data-i18n="search_hint"></p>
-    <div class="search-box" id="searchBox"></div>
-    <div class="keyboard" id="keyboard"></div>
-    <div class="grid" id="searchGrid"></div>
-  </section>
-
-  <section id="view-store" class="view hidden">
-    <h1 data-i18n="store">App Store</h1>
-    <p class="hint" id="storeHint"></p>
-    <div class="grid" id="storeGrid"></div>
-  </section>
-
-  <section id="view-settings" class="view hidden">
-    <h1 data-i18n="settings">Settings</h1>
-    <div class="grid" id="settingsGrid"></div>
-    <div id="settingsPanel"></div>
-    <div class="grid hidden" id="languageGrid"></div>
-  </section>
-
-  <section id="view-profiles" class="view hidden">
-    <h1 data-i18n="profiles">Profiles</h1>
-    <p class="hint" data-i18n="profiles_hint"></p>
-    <div class="grid" id="profilesGrid"></div>
-    <div id="pinPad" class="hidden"></div>
-  </section>
-
-  <section id="view-textentry" class="view hidden">
-    <h1 id="textEntryTitle"></h1>
-    <div class="search-box" id="textEntryBox"></div>
-    <p class="hint" id="textEntryHint"></p>
-    <div class="keyboard" id="textEntryKeyboard"></div>
-  </section>
-
-  <section id="view-onboarding" class="view hidden">
-    <h1 id="onboardingTitle" class="onboarding-title"></h1>
-    <p class="hint onboarding-hint" id="onboardingHint"></p>
-    <div class="grid" id="onboardingGrid"></div>
-    <div class="onboarding-footer" id="onboardingFooter"></div>
-  </section>
-
-  <section id="view-app" class="view hidden">
-    <h1 id="appTitle"></h1>
-    <p id="appDesc" class="app-desc"></p>
-    <p class="hint" data-i18n="prototype_note"></p>
-  </section>
-</main>
-
-<div id="ambient" class="hidden">
-  <div class="ambient-clock" id="ambientClock"></div>
-  <div class="ambient-date" id="ambientDate"></div>
+<div id="backdrop"><img id="wall" alt=""><img id="art" alt=""><i id="glow"></i><i id="shade"></i></div>
+<div id="safe">
+  <header id="top">
+    <span id="brand"></span>
+    <nav id="tabs"></nav>
+    <span id="status"></span>
+  </header>
+  <main id="page"></main>
 </div>
-
-<footer id="footer"></footer>
-<script src="lib.js"></script>
-<script src="app.js"></script>
+<div id="layer"></div>
+<div id="volume" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="saver" hidden></div>
+<div id="night"></div>
+<script src="/app.js" type="module"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "id": "offline-downloads",
   "name": "Offline Downloads",
-  "description": "Download films and episodes from your Jellyfin (or Plex) library to the SD card or USB drive and watch them offline. Quota with automatic eviction of watched downloads; downloads resume after interruptions.",
+  "description": "Adds a download button to Jellyfin films and episodes, to watch them without network.",
   "icon": "⬇️",
   "type": "native",
   "models": [

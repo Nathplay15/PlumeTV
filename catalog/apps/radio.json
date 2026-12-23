@@ -1,7 +1,7 @@
 {
   "id": "radio",
   "name": "Radio",
-  "description": "Internet radio and podcasts, remote-first interface.",
+  "description": "Thousands of internet radio stations by country and style, from the Radio Browser directory.",
   "icon": "📻",
   "type": "native",
   "models": [

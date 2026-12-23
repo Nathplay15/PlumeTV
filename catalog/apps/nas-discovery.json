@@ -1,7 +1,7 @@
 {
   "id": "nas-discovery",
-  "name": "NAS Discovery (SMB/NFS)",
-  "description": "Find NAS and shared folders on your network automatically (SMB and NFS via mDNS), test the connection, and add them as media sources for Jellyfin, USB Files and Photo Frame. Credentials stay on the device.",
+  "name": "Network folders",
+  "description": "Finds the shared folders of your network (SMB), with or without a password, and opens them like a USB drive.",
   "icon": "🗄️",
   "type": "native",
   "models": [

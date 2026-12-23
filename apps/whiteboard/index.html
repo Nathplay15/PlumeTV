@@ -1,5 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Whiteboard — PlumeTV app prototype</title><style>body{margin:0;background:#10131c;color:#f2f4fa;font-family:system-ui,sans-serif}main{padding:4vh 5vw}h1{font-size:6vh}.big{font-size:4vh;line-height:1.5}.sel{outline:.6vh solid #7cc4ff;border-radius:1vh}button{font-size:3.5vh;padding:1.5vh 3vw;margin:1vh;border-radius:1vh;border:0;background:#232a3d;color:#fff}</style><main><h1>✏️ Whiteboard</h1><p>Draw with mouse/touch here; in the installed app your phone is the pen (local web page, like the phone remote). Press C to clear.</p><canvas id=c width=1280 height=640 style='background:#fff;border-radius:1vh;max-width:90vw'></canvas></main><script>const x=c.getContext('2d');x.lineWidth=6;x.lineCap='round';let d=false;
-c.onpointerdown=e=>{d=true;x.beginPath();x.moveTo(e.offsetX,e.offsetY)};
-c.onpointermove=e=>{if(d){x.lineTo(e.offsetX,e.offsetY);x.stroke()}};
-addEventListener('pointerup',()=>d=false);
-addEventListener('keydown',e=>{if(e.key==='c')x.clearRect(0,0,c.width,c.height)})</script>

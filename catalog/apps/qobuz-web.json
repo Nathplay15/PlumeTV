@@ -1,6 +1,6 @@
 {
   "id": "qobuz-web",
-  "name": "Qobuz (web)",
+  "name": "Qobuz",
   "description": "Qobuz official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Music/audio service in the browser; an account may be required. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "🎼",
   "type": "web",

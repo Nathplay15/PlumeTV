@@ -11,7 +11,11 @@
   ],
   "install": {
     "method": "apt",
-    "package": "kodi"
+    "package": "kodi",
+    "command": [
+      "kodi-standalone"
+    ],
+    "input": "keys"
   },
   "permissions": [
     "network",

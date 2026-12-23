@@ -13,7 +13,12 @@
   ],
   "install": {
     "method": "apt",
-    "package": "retroarch"
+    "package": "retroarch",
+    "command": [
+      "retroarch",
+      "--fullscreen"
+    ],
+    "input": "keys"
   },
   "permissions": [
     "files",

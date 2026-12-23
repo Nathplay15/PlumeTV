@@ -1,6 +1,6 @@
 {
   "id": "twitch-web",
-  "name": "Twitch (web)",
+  "name": "Twitch",
   "description": "Twitch streams in a kiosk browser, chat included (worldwide). Pi 4/5 only. Live streams play without Widevine DRM.",
   "icon": "🟣",
   "type": "web",

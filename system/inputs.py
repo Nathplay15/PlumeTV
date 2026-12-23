@@ -1,0 +1,354 @@
+"""One input model for every remote.
+
+TV remote (HDMI-CEC), Bluetooth/USB remotes, gamepads and the phone
+all end up as plain keyboard keys on a virtual device, so the
+interface, mpv and web pages need no special case. In web pages made
+for a mouse, the arrows of a remote move a pointer instead.
+"""
+import json
+import select
+import socket
+import threading
+import time
+import unicodedata
+
+import evdev
+from evdev import ecodes as e
+
+NAME = "PlumeTV remote"
+KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT,
+        "right": e.KEY_RIGHT, "ok": e.KEY_ENTER, "back": e.KEY_ESC,
+        "menu": e.KEY_F10, "search": e.KEY_F3, "play": e.KEY_PLAYPAUSE,
+        "pageup": e.KEY_PAGEUP, "pagedown": e.KEY_PAGEDOWN}
+# Names mpv understands, used on the light profile where mpv draws
+# straight on the screen and has no keyboard of its own.
+MPV = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT",
+       "ok": "ENTER", "back": "ESC", "play": "PLAYPAUSE", "menu": "MENU",
+       "pageup": "PGUP", "pagedown": "PGDWN"}
+# Remote-control keys that desktops ignore.
+SPECIAL = {
+    e.KEY_BACK: "back", e.KEY_EXIT: "back", e.KEY_OK: "ok",
+    e.KEY_SELECT: "ok", e.KEY_HOMEPAGE: "home", e.KEY_HOME: "home",
+    e.KEY_ROOT_MENU: "home", e.KEY_SETUP: "menu", e.KEY_MENU: "menu",
+    e.KEY_CONTEXT_MENU: "menu", e.KEY_COMPOSE: "menu",
+    e.KEY_SEARCH: "search", e.KEY_INFO: "menu", e.KEY_EPG: "menu",
+    e.KEY_PLAY: "play", e.KEY_PAUSE: "play", e.KEY_PLAYCD: "play",
+    e.KEY_PAUSECD: "play", e.KEY_STOP: "back",
+    e.KEY_CHANNELUP: "pageup", e.KEY_CHANNELDOWN: "pagedown",
+    e.KEY_VOLUMEUP: "volup", e.KEY_VOLUMEDOWN: "voldown",
+    e.KEY_MUTE: "mute"}
+PLAIN = {e.KEY_UP: "up", e.KEY_DOWN: "down", e.KEY_LEFT: "left",
+         e.KEY_RIGHT: "right", e.KEY_ENTER: "ok", e.KEY_KPENTER: "ok",
+         e.KEY_ESC: "back", e.KEY_PLAYPAUSE: "play", e.KEY_SPACE: "play",
+         e.KEY_PAGEUP: "pageup", e.KEY_PAGEDOWN: "pagedown"}
+PAD = {e.BTN_SOUTH: "ok", e.BTN_EAST: "back", e.BTN_NORTH: "menu",
+       e.BTN_WEST: "search", e.BTN_START: "play", e.BTN_MODE: "home",
+       e.BTN_TL: "pageup", e.BTN_TR: "pagedown", e.BTN_SELECT: "menu",
+       e.BTN_DPAD_UP: "up", e.BTN_DPAD_DOWN: "down",
+       e.BTN_DPAD_LEFT: "left", e.BTN_DPAD_RIGHT: "right"}
+ARROWS = ("up", "down", "left", "right")
+CHARS = {" ": e.KEY_SPACE, "\n": e.KEY_ENTER, "-": e.KEY_MINUS,
+         ".": e.KEY_DOT, "/": e.KEY_SLASH, ",": e.KEY_COMMA,
+         "'": e.KEY_APOSTROPHE, ";": e.KEY_SEMICOLON, "=": e.KEY_EQUAL}
+SHIFTED = {"@": e.KEY_2, "!": e.KEY_1, "#": e.KEY_3, "$": e.KEY_4,
+           "%": e.KEY_5, "&": e.KEY_7, "*": e.KEY_8, "(": e.KEY_9,
+           ")": e.KEY_0, "_": e.KEY_MINUS, "+": e.KEY_EQUAL,
+           ":": e.KEY_SEMICOLON, "?": e.KEY_SLASH, '"': e.KEY_APOSTROPHE}
+
+
+def char_key(char):
+    """(key code, shift) on a US layout, or None."""
+    if char in SHIFTED:
+        return SHIFTED[char], True
+    if char in CHARS:
+        return CHARS[char], False
+    if char.isascii() and char.isalnum():
+        return getattr(e, f"KEY_{char.upper()}"), char.isupper()
+    return None
+
+
+def classify(caps):
+    """pad | remote | keyboard | None from evdev capabilities."""
+    keys = set(caps.get(e.EV_KEY, []))
+    if e.BTN_SOUTH in keys and (e.EV_ABS in caps or e.BTN_DPAD_UP in keys):
+        return "pad"
+    if e.KEY_A in keys and e.KEY_Z in keys:
+        return "keyboard"
+    if keys & (set(SPECIAL) | set(PLAIN)):
+        return "remote"
+    return None
+
+
+class Inputs:
+    def __init__(self, core):
+        self.core = core
+        self.mode = "keys"      # keys | pointer | game
+        self.open = {}          # path -> (device, kind)
+        self.held = {}          # name -> (since, next repeat)
+        self.axes = {}
+        self.lock = threading.RLock()
+        self.last_tap = {}
+        self.reload()
+        codes = set(KEYS.values()) | set(CHARS.values()) | set(
+            SHIFTED.values()) | {e.KEY_LEFTSHIFT, e.KEY_BACK, e.KEY_LEFTALT}
+        codes |= {getattr(e, f"KEY_{c}") for c in
+                  "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"}
+        self.keys = evdev.UInput({e.EV_KEY: sorted(codes)}, name=NAME)
+        self.mouse = evdev.UInput({
+            e.EV_KEY: [e.BTN_LEFT, e.BTN_RIGHT],
+            e.EV_REL: [e.REL_X, e.REL_Y, e.REL_WHEEL]}, name=NAME)
+
+    def reload(self):
+        s = self.core.state.settings
+        self.enabled = s["gamepad"]
+        self.swap = s["buttonLayout"] == "swap-ab"
+        self.dead = s["stickDeadzone"] / 100
+        with self.lock:
+            self.held.clear()
+        self.regrab()
+
+    def devices(self):
+        return [d.name for d, kind in list(self.open.values())]
+
+    def start(self):
+        threading.Thread(target=self.loop, daemon=True).start()
+
+    # -- modes -----------------------------------------------------------
+    def set_mode(self, mode):
+        self.mode = mode
+        with self.lock:
+            self.held.clear()
+        self.regrab()
+
+    def regrab(self):
+        """Pads are ours except in games; remotes only while they
+        drive the pointer, otherwise their arrows reach the page."""
+        for device, kind in list(self.open.values()):
+            want = (kind == "pad" and self.enabled and self.mode != "game") \
+                or (kind == "remote" and self.mode == "pointer")
+            try:
+                if want and not getattr(device, "ours", False):
+                    device.grab()
+                elif not want and getattr(device, "ours", False):
+                    device.ungrab()
+                device.ours = want
+            except OSError:
+                pass
+
+    # -- output ------------------------------------------------------------
+    def emit(self, code, value):
+        with self.lock:
+            self.keys.write(e.EV_KEY, code, value)
+            self.keys.syn()
+
+    def press(self, code):
+        self.emit(code, 1)
+        self.emit(code, 0)
+
+    def mpv(self, name):
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(1)
+                s.connect("/run/plumetv/mpv.sock")
+                s.sendall(json.dumps({"command": [
+                    "keypress", MPV[name]]}).encode() + b"\n")
+        except OSError:
+            pass
+
+    @property
+    def direct_player(self):
+        run = self.core.running
+        return self.core.state.light and run and run["kind"] == "player"
+
+    def system_key(self, name):
+        """Keys the core always handles. True when consumed."""
+        if name == "home":
+            busy = bool(self.core.running)
+            self.core.stop_running()
+            self.core.emit("refresh" if busy else "home")
+        elif name == "volup":
+            self.core.action("volume", {"delta": 5})
+        elif name == "voldown":
+            self.core.action("volume", {"delta": -5})
+        elif name == "mute":
+            self.core.action("volume", {"mute": True})
+        else:
+            return False
+        return True
+
+    def tap(self, name):
+        """One press, from a pad, a remote or the phone."""
+        if self.system_key(name):
+            return
+        if self.direct_player:
+            if name in MPV:
+                self.mpv(name)
+        elif self.mode == "pointer" and name in ARROWS:
+            self.move(name, 40)
+        elif self.mode == "pointer" and name == "ok":
+            with self.lock:
+                for value in (1, 0):
+                    self.mouse.write(e.EV_KEY, e.BTN_LEFT, value)
+                    self.mouse.syn()
+        elif self.mode == "pointer" and name == "back":
+            with self.lock:  # Alt+Left: previous page
+                self.emit(e.KEY_LEFTALT, 1)
+                self.press(e.KEY_LEFT)
+                self.emit(e.KEY_LEFTALT, 0)
+        elif self.mode == "pointer" and name in ("pageup", "pagedown"):
+            with self.lock:
+                self.mouse.write(e.EV_REL, e.REL_WHEEL,
+                                 3 if name == "pageup" else -3)
+                self.mouse.syn()
+        elif name in KEYS:
+            self.press(KEYS[name])
+
+    def move(self, name, step):
+        axis = e.REL_X if name in ("left", "right") else e.REL_Y
+        with self.lock:
+            self.mouse.write(e.EV_REL, axis,
+                             step if name in ("right", "down") else -step)
+            self.mouse.syn()
+
+    def type_text(self, text):
+        plain = unicodedata.normalize("NFKD", text)
+        for char in plain:
+            found = char_key(char)
+            if not found:
+                continue
+            code, shift = found
+            if shift:
+                self.emit(e.KEY_LEFTSHIFT, 1)
+            self.press(code)
+            if shift:
+                self.emit(e.KEY_LEFTSHIFT, 0)
+            time.sleep(.012)
+
+    # -- input ---------------------------------------------------------------
+    def hold(self, name, down):
+        """Press with auto-repeat; Back held one second goes home."""
+        now = time.monotonic()
+        with self.lock:
+            if not down:
+                self.held.pop(name, None)
+                return
+            if name in self.held:
+                return
+            self.held[name] = [now, now + (.016 if self.mode == "pointer"
+                                           and name in ARROWS else .42)]
+        self.tap(name) if not (self.mode == "pointer" and name in ARROWS) \
+            else self.move(name, 6)
+
+    def repeat(self):
+        now = time.monotonic()
+        for name, times in list(self.held.items()):
+            if now < times[1]:
+                continue
+            age = now - times[0]
+            if name == "back":
+                if age > 1:
+                    self.held.pop(name, None)
+                    self.system_key("home")
+            elif self.mode == "pointer" and name in ARROWS:
+                times[1] = now + .016
+                self.move(name, int(min(26, 5 + age * 22)))
+            elif name in (*ARROWS, "volup", "voldown"):
+                times[1] = now + .09
+                self.tap(name)
+            else:
+                times[1] = now + 3600
+
+    def on_pad(self, device, event):
+        if not self.enabled:
+            return
+        if event.type == e.EV_KEY and event.value != 2:
+            name = PAD.get(event.code)
+            if self.swap and name in ("ok", "back"):
+                name = "back" if name == "ok" else "ok"
+            if name and (self.mode != "game" or name == "home"):
+                self.hold(name, bool(event.value))
+        elif event.type == e.EV_ABS and self.mode != "game":
+            pair = {e.ABS_X: ("left", "right"), e.ABS_HAT0X: ("left", "right"),
+                    e.ABS_Y: ("up", "down"), e.ABS_HAT0Y: ("up", "down")
+                    }.get(event.code)
+            if not pair:
+                return
+            info = device.absinfo(event.code)
+            mid = (info.max + info.min) / 2
+            value = (event.value - mid) / max(1, (info.max - info.min) / 2)
+            limit = .5 if event.code in (e.ABS_HAT0X, e.ABS_HAT0Y) else \
+                max(.2, self.dead)
+            now = -1 if value < -limit else 1 if value > limit else 0
+            key = (device.path, event.code)
+            if self.axes.get(key, 0) == now:
+                return
+            self.axes[key] = now
+            self.hold(pair[0], now < 0)
+            self.hold(pair[1], now > 0)
+
+    def on_key(self, event, kind):
+        if event.type != e.EV_KEY or event.value == 2:
+            return
+        special = SPECIAL.get(event.code)
+        # Home on a real keyboard is a text key.
+        if kind == "keyboard" and event.code == e.KEY_HOME:
+            special = None
+        plain = PLAIN.get(event.code)
+        if special:
+            if kind == "remote" and self.mode == "pointer" or \
+                    special not in ("play",) or self.direct_player:
+                self.hold(special, bool(event.value))
+        elif plain and (self.direct_player or (
+                kind == "remote" and self.mode == "pointer")):
+            self.hold(plain, bool(event.value))
+        elif plain == "back" and event.value:  # let it act, watch a hold
+            with self.lock:
+                now = time.monotonic()
+                self.held["back"] = [now, now + 1.05]
+        elif plain == "back":
+            self.hold("back", False)
+
+    def scan(self):
+        for path in evdev.list_devices():
+            if path in self.open:
+                continue
+            try:
+                device = evdev.InputDevice(path)
+            except OSError:
+                continue
+            kind = classify(device.capabilities(absinfo=False))
+            if device.name == NAME or not kind:
+                device.close()
+                continue
+            self.open[path] = (device, kind)
+        self.regrab()
+
+    def loop(self):
+        last = 0
+        while True:
+            if time.monotonic() - last > 2:
+                last = time.monotonic()
+                try:
+                    self.scan()
+                except OSError:
+                    pass
+            fds = {d.fd: (path, d, kind)
+                   for path, (d, kind) in self.open.items()}
+            wait = .008 if self.held else 1
+            ready, _, _ = select.select(list(fds), [], [], wait)
+            for fd in ready:
+                path, device, kind = fds[fd]
+                try:
+                    for event in device.read():
+                        if kind == "pad":
+                            self.on_pad(device, event)
+                        else:
+                            self.on_key(event, kind)
+                except OSError:  # unplugged
+                    self.open.pop(path, None)
+                    self.held.clear()
+                    device.close()
+            try:
+                self.repeat()
+            except Exception as exc:
+                print(f"input: {exc!r}", flush=True)

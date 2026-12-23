@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""PlumeTV core: the one service that makes the interface real.
+
+  127.0.0.1:8080  interface files + JSON API (loopback only)
+  0.0.0.0:8090    phone remote, paired with a code shown on the TV
+
+Runs as root because it installs packages, joins Wi-Fi networks and
+mounts drives; the interface, the browser and the player all run as
+the unprivileged "plumetv" user (system/session.py).
+"""
+import collections
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from system import content, device, live, ota, player, screens  # noqa: E402
+from system.actions import Actions  # noqa: E402
+from system.state import MODELS, State  # noqa: E402
+from system.store import Store  # noqa: E402
+
+RUN = Path(player.RUNTIME)
+
+
+class Core(Actions):
+    def __init__(self, data_dir="/var/lib/plumetv", root=None, model=None,
+                 opener=None, home="/home/plumetv"):
+        root = root or Path(__file__).resolve().parent.parent
+        self.state = State(data_dir, root, model)
+        self.store = Store(root, data_dir, self.state.model)
+        if not self.store.registry:
+            for app_id in ("iptv", "jellyfin", "youtube-lite", "radio",
+                           "music", "photos", "usb-files", "meteo"):
+                if app_id in self.store.catalog:
+                    self.store.registry[app_id] = {"version": "1.0.0"}
+            self.store._save()
+        self.home = Path(home)
+        self.opener = opener or urllib.request.urlopen
+        self.http = player.Http(self.opener)
+        self.ota = ota.OtaManager(root=root,
+                                  state_dir=Path(data_dir) / "ota")
+        self.guide = live.Guide(Path(data_dir) / "guide.db")
+        self.channels = []
+        self.drafts, self.games, self.downloads = {}, {}, {}
+        self.jobs = {}
+        self.running = None          # {"id", "kind", "input", ...}
+        self.now_playing = None      # background audio
+        self.last_answer = None
+        self.last_beat = 0
+        self.inputs = None
+        self.sleep_at = 0
+        self.wifi_cache, self.bt_cache, self.modes_cache = [], [], []
+        self._weather = (0, None)
+        self._cache = {}
+        self._drives = (0, [])
+        self.events = collections.deque(maxlen=80)
+        self.event_id = 0
+        self.wake = threading.Condition()
+        self.pair_code = "".join(str(b % 10) for b in os.urandom(6))
+
+    # -- events to the interface ------------------------------------
+    def emit(self, kind, **data):
+        with self.wake:
+            self.event_id += 1
+            self.events.append({"id": self.event_id, "type": kind, **data})
+            self.wake.notify_all()
+
+    def wait_events(self, since, timeout=25):
+        end = time.time() + timeout
+        with self.wake:
+            if since > self.event_id:  # the core restarted
+                since = 0
+            while True:
+                found = [e for e in self.events if e["id"] > since]
+                left = end - time.time()
+                if found or left <= 0:
+                    return {"last": self.event_id, "events": found}
+                self.wake.wait(left)
+
+    def toast(self, text, icon="about"):
+        self.emit("toast", text=text, icon=icon)
+
+    # -- helpers used by the built-in apps ---------------------------
+    @staticmethod
+    def which(name):
+        return shutil.which(name)
+
+    def app_name(self, app_id):
+        key = "app_" + app_id.replace("-", "_")
+        strings = self.state.strings()
+        return strings.get(key) or self.store.catalog.get(
+            app_id, {}).get("name", app_id)
+
+    def is_installed(self, app_id):
+        return app_id in self.store.registry
+
+    def drives(self):
+        stamp, found = self._drives
+        if time.time() - stamp > 3:
+            found = device.mount_drives()
+            self._drives = (time.time(), found)
+        return found
+
+    def nas_mounts(self):
+        base = device.MEDIA
+        return [{"name": p.name[4:] if p.name.startswith("nas-") else p.name,
+                 "path": str(p)} for p in (base.iterdir() if base.is_dir()
+                                           else [])
+                if os.path.ismount(p) and str(p) not in
+                {d["path"] for d in self.drives()}]
+
+    def media_roots(self):
+        roots = [d["path"] for d in self.drives()]
+        roots += [m["path"] for m in self.nas_mounts()]
+        return [*roots, str(self.state.dir / "media")]
+
+    def media_path(self, text):
+        path = Path(text).resolve()
+        if not any(path.is_relative_to(Path(r).resolve())
+                   for r in self.media_roots()) or not path.exists():
+            raise ValueError("path not allowed")
+        return path
+
+    def cached(self, key, seconds, make):
+        stamp, value = self._cache.get(key, (0, None))
+        if time.time() - stamp > seconds:
+            value = make()
+            if len(self._cache) > 100:
+                self._cache.clear()
+            self._cache[key] = (time.time(), value)
+        return value
+
+    def podcast(self, url):
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("bad feed")
+        return self.cached(f"feed:{url}", 900, lambda: content.parse_feed(
+            content.fetch_text(self.opener, url)))
+
+    def youtube_tool(self):
+        fresh = self.state.dir / "bin/yt-dlp"
+        return str(fresh) if fresh.exists() else "yt-dlp"
+
+    def youtube_search(self, text):
+        def search():
+            ok, out = device.run(
+                [self.youtube_tool(), "--flat-playlist", "-J",
+                 "--no-warnings", f"ytsearch24:{text}"], 60)
+            entries = json.loads(out).get("entries", []) if ok else []
+            for e in entries:
+                secs = int(e.get("duration") or 0)
+                e["length"] = f"{secs // 60}:{secs % 60:02d}" if secs else ""
+            return [e for e in entries if re.fullmatch(
+                r"[\w-]{11}", e.get("id") or "")]
+        history = self.state.data.setdefault("yt_history", [])
+        if text in history:
+            history.remove(text)
+        history.insert(0, text)
+        del history[10:]
+        self.state.save()
+        return self.cached(f"yt:{text}", 600, search)
+
+    def weather(self):
+        place = self.state.settings["weatherPlace"]
+        if not place:
+            return None
+        stamp, data = self._weather
+        if time.time() - stamp > 1200:
+            try:
+                data = self.http.json(
+                    "https://api.open-meteo.com/v1/forecast?"
+                    f"latitude={place['lat']}&longitude={place['lon']}"
+                    "&current=temperature_2m,weather_code,is_day"
+                    "&hourly=temperature_2m,weather_code&daily=weather_code,"
+                    "temperature_2m_max,temperature_2m_min&timezone=auto",
+                    timeout=8)
+            except (OSError, ValueError):
+                stamp = time.time() - 1080  # retry in two minutes
+            self._weather = (max(stamp, time.time() - 1080)
+                             if data is None else time.time(), data)
+        return data
+
+    def day_name(self, iso):
+        names = self.state.t("weekdays").split(",")
+        return names[datetime.fromisoformat(iso).weekday() % len(names)]
+
+    @staticmethod
+    def clock_left(seconds):
+        seconds = max(0, int(seconds))
+        return f"{seconds // 60}:{seconds % 60:02d}"
+
+    def remote_url(self):
+        host = device.lan_address()
+        return f"http://{host}:8090/?c={self.pair_code}" if host else ""
+
+    # -- session (player, browser) -----------------------------------
+    def session(self, message, timeout=6):
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(timeout)
+                s.connect(str(RUN / "session.sock"))
+                s.sendall(json.dumps(message).encode() + b"\n")
+                return json.loads(s.makefile().readline() or "{}")
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def launch(self, argv, kind, app_id, title="", keys="keys", entry=None):
+        """Start something full screen in the TV session."""
+        self.stop_running()
+        audio = kind == "audio"
+        reply = self.session({"cmd": "launch", "argv": argv, "kind": kind})
+        if not reply.get("ok"):
+            return {"toast": self.state.t("cannot_start") + " "
+                    + reply.get("error", ""), "error": True}
+        info = {"token": reply.get("token"), "id": app_id, "kind": kind,
+                "title": title, "entry": entry or {}, "since": time.time()}
+        if audio:
+            self.now_playing = info
+        else:
+            self.running = info
+            if self.inputs:
+                self.inputs.set_mode("game" if kind == "game" else keys)
+        return {"reload": audio, "toast": f"♪ {title}" if audio else None}
+
+    def stop_running(self):
+        if self.running or self.now_playing:
+            self.session({"cmd": "stop"})
+        self.running = self.now_playing = None
+        if self.inputs:
+            self.inputs.set_mode("keys")
+
+    def session_event(self, event):
+        """The session agent reports the end of a program."""
+        for slot in ("running", "now_playing"):
+            info = getattr(self, slot)
+            if not info or info["token"] != event.get("token"):
+                continue
+            entry = info["entry"]
+            if entry.get("key") and not entry.get("live"):
+                self.state.remember_position(
+                    entry, event.get("position") or 0,
+                    event.get("duration") or 0)
+            quick = time.time() - info["since"] < 12
+            if event.get("code") and quick and not event.get("stopped"):
+                self.toast(self.state.t("playback_failed" if info["kind"] in (
+                    "player", "audio") else "cannot_start"), "warning")
+            setattr(self, slot, None)
+            if slot == "running" and self.inputs:
+                self.inputs.set_mode("keys")
+            self.emit("refresh")
+
+    # -- live TV ------------------------------------------------------
+    def load_channels(self, guide=True):
+        channels, guides = [], []
+        for n, plist in enumerate(self.state.data.get("playlists", [])):
+            cache = self.state.dir / f"playlist-{n}.m3u"
+            try:
+                if plist["url"].startswith(("http://", "https://")):
+                    text = content.fetch_text(self.opener, plist["url"])
+                else:
+                    text = self.media_path(plist["url"]).read_text(
+                        "utf-8", "replace")
+                if "#EXTM3U" not in text[:200] and "#EXTINF" not in text:
+                    raise ValueError("not a playlist")
+                cache.write_text(text, encoding="utf-8")
+            except (OSError, ValueError):
+                if not cache.exists():
+                    continue
+                text = cache.read_text(encoding="utf-8")
+            found, url = live.parse_m3u(text)
+            channels += [c for c in found if player.valid_url(c["url"])]
+            if url:
+                guides.append(url)
+        seen = set()
+        for c in channels:  # stable unique ids for favourites
+            while c["id"] in seen:
+                c["id"] += "+"
+            seen.add(c["id"])
+        self.channels = channels
+        self.emit("refresh")
+        guides = [self.state.data["guide"]] if self.state.data.get(
+            "guide") else guides
+        if guide and guides:
+            wanted = {c["tvg"] for c in channels if c["tvg"]}
+            try:
+                req = urllib.request.Request(
+                    guides[0], headers={"User-Agent": "PlumeTV"})
+                with self.opener(req, timeout=60) as resp:
+                    self.guide.load(resp, wanted)
+                self.emit("refresh")
+            except Exception as exc:  # a broken guide never breaks TV
+                print(f"guide: {exc}", file=sys.stderr)
+
+    # -- background work ----------------------------------------------
+    def spawn(self, name, target, *args):
+        if name in self.jobs:
+            return False
+        self.jobs[name] = True
+
+        def work():
+            try:
+                target(*args)
+            except Exception as exc:
+                print(f"{name}: {exc!r}", file=sys.stderr)
+                self.toast(str(exc)[:160], "warning")
+            finally:
+                self.jobs.pop(name, None)
+                self.emit("refresh")
+        threading.Thread(target=work, daemon=True, name=name).start()
+        return True
+
+    def apply_settings(self):
+        """Push saved settings to the hardware at start-up."""
+        s = self.state.settings
+        if s["timezone"]:
+            device.set_timezone(s["timezone"])
+        device.wifi_country(s["country"])
+        device.cec_setup()
+        if s["cecWake"]:
+            device.cec_wake()
+        for _ in range(30):  # wait for the TV session's PipeWire
+            if device.audio_sinks():
+                break
+            time.sleep(2)
+        if s["audioOutput"] != "auto":
+            device.set_sink(s["audioOutput"])
+        device.set_volume(s["volume"], s["muted"])
+        if s["resolution"] != "auto" and not self.state.light:
+            device.set_resolution(s["resolution"])
+
+    def tick(self):
+        """Once a second: timers, recordings, sleep, guest expiry."""
+        now, t = time.time(), self.state.t
+        timers = self.state.data.get("timers", [])
+        due = [x for x in timers if x["due"] <= now]
+        if due:
+            self.state.data["timers"] = [x for x in timers if x["due"] > now]
+            self.state.save()
+            for x in due:
+                self.emit("alarm", text=f"{x['label']}")
+                if self.running and self.running["kind"] == "player":
+                    self.session({"cmd": "osd", "text": f"{x['label']}"})
+        for rec in self.state.data.get("recordings", []):
+            if rec["state"] == "planned" and rec["start"] - 30 <= now:
+                rec["state"] = "missed" if rec["stop"] < now else "running"
+                self.state.save()
+                if rec["state"] == "running":
+                    threading.Thread(target=self.record, args=(rec,),
+                                     daemon=True).start()
+        if self.sleep_at and now >= self.sleep_at:
+            self.sleep_at = 0
+            self.state.settings["sleepTimerMin"] = 0
+            self.state.save()
+            self.stop_running()
+            self.emit("sleep")
+            device.cec_standby()
+        if self.state.end_guest_if_needed():
+            self.toast(t("guest_over"), "guest")
+            self.emit("home")
+
+    def recording_dir(self):
+        """First drive with 1 GB free, else the SD card with 4 GB."""
+        for base, need in [(d["path"], 1) for d in self.drives()] + [
+                (str(self.state.dir / "media"), 4)]:
+            Path(base).mkdir(parents=True, exist_ok=True)
+            used, total = device.disk_usage(base)
+            if total - used > need * 1e9:
+                folder = Path(base) / "PlumeTV"
+                folder.mkdir(exist_ok=True)
+                return folder
+        return None
+
+    def record(self, rec):
+        folder = self.recording_dir()
+        if not folder:
+            rec["state"] = "failed"
+            self.toast(self.state.t("disk_full"), "warning")
+        else:
+            stamp = datetime.fromtimestamp(rec["start"]).strftime("%Y%m%d-%H%M")
+            dest = folder / f"{live.safe_name(rec['title'])}-{stamp}.ts"
+            seconds = rec["stop"] + 120 - time.time()
+            try:
+                code = subprocess.run(live.record_command(
+                    rec["url"], dest, seconds), timeout=seconds + 300,
+                    stdin=subprocess.DEVNULL).returncode
+            except (OSError, subprocess.TimeoutExpired):
+                code = 1
+            rec["state"] = "done" if code == 0 and dest.exists() and \
+                dest.stat().st_size > 100_000 else "failed"
+            rec["file"] = str(dest)
+        self.state.save()
+        self.emit("refresh")
+
+    def background(self):
+        self.spawn("settings", self.apply_settings)
+        self.spawn("channels", self.load_channels)
+        last_channels = last_update = time.time()
+        while True:
+            time.sleep(1)
+            try:
+                self.tick()
+                if time.time() - last_channels > 6 * 3600:
+                    last_channels = time.time()
+                    self.spawn("channels", self.load_channels)
+                if time.time() - last_update > 86400 or \
+                        last_update and time.time() - last_update > 300 and \
+                        not self.state.data.get("checked"):
+                    last_update = time.time()
+                    self.state.data["checked"] = True
+                    if self.state.settings["autoUpdates"]:
+                        self.spawn("update", self.check_update, False)
+            except Exception as exc:
+                print(f"tick: {exc!r}", file=sys.stderr)
+
+    def boot_model(self):
+        return MODELS[self.state.model]
+
+    def languages(self):
+        if not hasattr(self, "_langs"):
+            self._langs = json.loads((self.state.root / "shell/i18n/index.json"
+                                      ).read_text("utf-8"))["languages"]
+        return self._langs
+
+    def countries(self):
+        if not hasattr(self, "_countries"):
+            self._countries = json.loads((
+                self.state.root / "shell/countries.json").read_text("utf-8"))
+        return self._countries[self.state.settings["language"]]
+
+    def descriptions(self):
+        if not hasattr(self, "_texts"):
+            self._texts = json.loads((
+                self.state.root / "catalog/descriptions.json"
+                ).read_text("utf-8"))
+        return self._texts
+
+    # -- API -------------------------------------------------------------
+    def boot(self):
+        s, p = self.state.settings, self.state.profile
+        return {"version": self.ota.current_version(),
+                "model": self.state.model, "modelName": MODELS[
+                    self.state.model], "light": self.state.light,
+                "settings": s, "strings": self.state.strings(),
+                "rtl": bool(self.state.strings().get("_rtl")),
+                "onboarded": self.state.onboarded,
+                "profile": {"id": p["id"], "name": p["name"],
+                            "kids": p["kids"], "guest": p["guest"]},
+                "weather": self.weather_badge(),
+                "nowPlaying": self.now_playing and {
+                    "title": self.now_playing["title"]}}
+
+    def weather_badge(self):
+        """Header weather; refreshed in the background, never blocking."""
+        if not (self.state.settings["showWeather"]
+                and self.state.settings["weatherPlace"]):
+            return None
+        if time.time() - self._weather[0] > 1200:
+            self.spawn("weather", self.weather)
+        data = self._weather[1]
+        if not data:
+            return None
+        cur = data["current"]
+        return {"text": f"{round(cur['temperature_2m'])}°",
+                "icon": content.weather_icon(cur["weather_code"],
+                                             not cur["is_day"])}
+
+    def screen(self, path):
+        """Never raises: a failing app shows a readable screen."""
+        path, _, query = path.partition("?")
+        parts = [urllib.parse.unquote(p) for p in path.split("/") if p]
+        query = dict(urllib.parse.parse_qsl(query))
+        try:
+            result = screens.render(self, parts or ["home"], query)
+        except urllib.error.HTTPError as exc:
+            key = "bad_login" if exc.code in (401, 403) else "server_error"
+            result = screens.problem(self, self.state.t(key))
+        except (OSError, TimeoutError):
+            result = screens.problem(self, self.state.t("offline"))
+        except (ValueError, KeyError, IndexError, TypeError, StopIteration,
+                AttributeError) as exc:
+            print(f"screen {parts}: {exc!r}", file=sys.stderr)
+            result = screens.problem(self, self.state.t("server_error"))
+        result["path"] = path
+        return result
+
+    def action(self, name, args):
+        handler = getattr(self, f"do_{name}", None)
+        if not handler:
+            return {"error": True, "toast": f"unknown action {name}"}
+        if self.state.locked and name in self.PARENTAL:
+            return {"error": True, "toast": self.state.t("parental_locked")}
+        try:
+            return {k: v for k, v in (handler(**args) or {}).items()
+                    if v is not None}
+        except urllib.error.HTTPError as exc:
+            key = "bad_login" if exc.code in (401, 403) else "server_error"
+            return {"error": True, "toast": self.state.t(key)}
+        except OSError as exc:
+            print(f"action {name}: {exc!r}", file=sys.stderr)
+            return {"error": True, "toast": self.state.t("offline")}
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            print(f"action {name}: {exc!r}", file=sys.stderr)
+            return {"error": True, "toast": self.state.t("invalid_value")}
+
+
+def main():
+    from system.server import serve
+    data = os.environ.get("PLUMETV_DATA", "/var/lib/plumetv")
+    core = Core(data_dir=data)
+    if os.geteuid() == 0:
+        from system.inputs import Inputs
+        try:
+            core.inputs = Inputs(core)
+            core.inputs.start()
+        except Exception as exc:  # no evdev: keyboards still work
+            print(f"inputs: {exc!r}", file=sys.stderr)
+    threading.Thread(target=core.background, daemon=True).start()
+    serve(core)
+
+
+if __name__ == "__main__":
+    main()

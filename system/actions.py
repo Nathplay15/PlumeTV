@@ -1,0 +1,741 @@
+"""Everything a button of the interface can do. do_<name>(**args)
+returns what the front-end does next: toast, goto, reload, back, home,
+launched. Errors are turned into toasts by Core.action()."""
+import ipaddress
+import json
+import os
+import re
+import secrets
+import shutil
+import signal
+import subprocess
+import time
+import urllib.parse
+from pathlib import Path
+
+from . import content, device, live, player
+from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
+
+
+class Actions:
+    # Refused while a kids profile is locked (needs the parental PIN).
+    PARENTAL = {"install", "uninstall", "set", "toggle", "profile_add",
+                "profile_delete", "pin_set", "pin_clear", "factory_reset",
+                "ota_apply", "ota_rollback", "backup", "restore",
+                "wifi_forget", "forget", "guest", "playlist_remove",
+                "playlist_add", "file_delete", "app_url", "ai_ask",
+                "camera_remove", "vpn", "vpn_import"}
+
+    # -- settings ----------------------------------------------------------
+    def do_set(self, key, value):
+        s = self.state.settings
+        value = coerce(key, value)
+        s[key] = value
+        self.state.save()
+        self.setting_changed(key, value)
+        return {"reload": True, "boot": True}
+
+    def do_toggle(self, key):
+        if not isinstance(DEFAULT_SETTINGS.get(key), bool):
+            raise ValueError(key)
+        return self.do_set(key, not self.state.settings[key])
+
+    def setting_changed(self, key, value):
+        s = self.state.settings
+        if key in ("volume", "muted"):
+            device.set_volume(s["volume"], s["muted"])
+        elif key == "audioOutput" and value != "auto":
+            device.set_sink(value)
+        elif key == "resolution":
+            if not self.state.light:
+                device.set_resolution(value)
+            self.emit("display")
+        elif key == "timezone":
+            device.set_timezone(value)
+        elif key == "country":
+            self.spawn("wifi-country", device.wifi_country, value)
+        elif key == "dns":
+            self.spawn("dns", device.set_dns, value)
+        elif key == "sleepTimerMin":
+            self.sleep_at = time.time() + value * 60 if value else 0
+        elif key == "castReceiver":
+            self.spawn("cast", self.apply_cast, value)
+        elif key in ("gamepad", "buttonLayout", "stickDeadzone") and \
+                self.inputs:
+            self.inputs.reload()
+
+    @staticmethod
+    def apply_cast(on):
+        for unit in ("plumetv-cast.service", "plumetv-airplay.service"):
+            device.service(unit, on)
+
+    def do_volume(self, delta=0, mute=False):
+        s = self.state.settings
+        if mute:
+            s["muted"] = not s["muted"]
+        else:
+            s["muted"] = False
+            s["volume"] = max(0, min(100, s["volume"] + int(delta)))
+        self.state.save()
+        device.set_volume(s["volume"], s["muted"])
+        self.emit("volume", volume=s["volume"], muted=s["muted"])
+        return {}
+
+    # -- apps ----------------------------------------------------------------
+    def do_open(self, id):
+        app = self.store.catalog.get(id)
+        if not app or not self.is_installed(id):
+            return {"goto": f"store/app/{id}"}
+        if self.state.profile["kids"] and app["type"] == "web":
+            return {"error": True, "toast": self.state.t("parental_locked")}
+        if id in content.APPS:
+            self.state.push_recent(id)
+            return {"goto": f"app/{id}"}
+        if app["type"] == "native":
+            return self.open_bundled(app)
+        url = ""
+        if app["install"].get("ask_url"):
+            url = self.state.data.get("urls", {}).get(id, "")
+            if not url:
+                return {"goto": f"store/app/{id}"}
+        self.state.push_recent(id)
+        what = self.store.launch(app, self.state.light, url,
+                                 self.home / "web")
+        return self.launch(what["argv"], what["kind"], id, app["name"],
+                           what["input"])
+
+    def open_bundled(self, app):
+        self.state.push_recent(app["id"])
+        if app["id"] == "screen-mirror":
+            return self.launch(["uxplay", "-n", "PlumeTV", "-nh", "-fs",
+                                "-vs", "waylandsink"], "gui", app["id"],
+                               app["name"])
+        raise ValueError(f"no launcher for {app['id']}")
+
+    def do_install(self, id):
+        app = self.store.catalog[id]
+        self.emit("refresh")
+
+        def work():
+            ok, message = self.store.install(id)
+            if ok and id == "youtube-lite":
+                self.update_youtube_tool()
+            self.toast(f"{app['name']} · " + (self.state.t("installed")
+                                              if ok else message),
+                       "check" if ok else "warning")
+        if not self.spawn(f"install:{id}", work):
+            return {}
+        return {"reload": True, "toast":
+                f"{app['name']} · {self.state.t('installing')}"}
+
+    def do_apt_app(self, id):
+        packages = {"retrogaming": [
+            "retroarch", "libretro-core-info", "libretro-nestopia",
+            "libretro-gambatte", "libretro-mgba", "libretro-beetle-pce-fast",
+            "libretro-beetle-vb", "libretro-beetle-wswan"] + (
+                [] if self.state.light else ["libretro-beetle-psx",
+                                             "libretro-desmume"])}[id]
+
+        def work():
+            ok, message = self.store.apt(packages)
+            self.toast(self.state.t("installed") if ok else message,
+                       "check" if ok else "warning")
+        self.spawn(f"install:{id}", work)
+        return {"toast": self.state.t("installing")}
+
+    def do_uninstall(self, id):
+        ok, message = self.store.uninstall(id, self.home / "web")
+        for p in self.state.profiles:
+            p["recents"] = [r for r in p["recents"] if r != id]
+        self.state.data.get("urls", {}).pop(id, None)
+        self.state.save()
+        return {"reload": True, "toast": self.state.t("uninstalled")
+                if ok else message}
+
+    def do_app_url(self, id, value):
+        value = value.strip()
+        if not re.match(r"https?://[^\s/]+", value):
+            raise ValueError("url")
+        self.state.data.setdefault("urls", {})[id] = value
+        self.state.save()
+        return {"reload": True}
+
+    def do_clear_data(self, id):
+        if id in self.store.catalog:
+            shutil.rmtree(self.home / "web" / id, ignore_errors=True)
+        return {"toast": self.state.t("done"), "reload": True}
+
+    def do_move(self, id, delta):
+        order = [a["id"] for a in self.ordered_apps()]
+        i = order.index(id)
+        j = max(0, min(len(order) - 1, i + int(delta)))
+        order.insert(j, order.pop(i))
+        self.state.profile["order"] = order
+        self.state.save()
+        return {"reload": True}
+
+    def do_move_first(self, id):
+        return self.do_move(id, -999)
+
+    def ordered_apps(self):
+        order = {a: n for n, a in enumerate(self.state.profile["order"])}
+        apps = [a for a in self.store.installed() if self.state.model
+                in a["models"] and not (self.state.profile["kids"]
+                                        and a["type"] == "web")]
+        return sorted(apps, key=lambda a: order.get(a["id"], 999))
+
+    def do_app_search(self, app, value):
+        value = value.strip()
+        if not value:
+            return {}
+        return {"goto": f"app/{app}/q/{urllib.parse.quote(value, safe='')}"}
+
+    # -- playback -----------------------------------------------------------
+    def do_play(self, url, title="", app="", key="", image="", start=0,
+                audio=False, live=False, yt=False, playlist_start=None):
+        if not player.valid_url(url, [*self.media_roots(), player.RUNTIME]):
+            raise ValueError("url not allowed")
+        if yt and not re.fullmatch(
+                r"https://www\.youtube\.com/watch\?v=[\w-]{11}", url):
+            raise ValueError("bad video")
+        for old in self.state.profile["continue"]:
+            if key and old["key"] == key and not start and not live:
+                start = old["position"]
+        cmd = player.mpv_command(
+            url, self.state.model, self.state.settings, title=title,
+            start=start, audio=audio, live=live,
+            playlist_start=playlist_start,
+            ytdl=self.youtube_tool() if yt else None)
+        entry = {"key": key, "title": title, "image": image or "",
+                 "app": app, "live": live, "url": url, "audio": audio,
+                 "yt": yt}
+        return self.launch(cmd, "audio" if audio else "player", app, title,
+                           entry=entry)
+
+    def do_play_dir(self, path, app):
+        folder = self.media_path(path)
+        songs = sorted(p for p in folder.iterdir()
+                       if p.suffix.lower() in content.AUDIO)
+        plist = Path(player.RUNTIME) / "queue.m3u"
+        plist.write_text("\n".join(str(p) for p in songs) + "\n",
+                         encoding="utf-8")
+        plist.chmod(0o644)
+        return self.do_play(str(plist), folder.name, app, audio=True,
+                            live=True)
+
+    def do_channel(self, id):
+        """Play a channel with the others as a playlist: Up/Down zap."""
+        index = next(i for i, c in enumerate(self.channels)
+                     if c["id"] == id)
+        plist = Path(player.RUNTIME) / "live.m3u"
+        lines = ["#EXTM3U"]
+        for c in self.channels:
+            name = c["name"].replace("\n", " ")
+            lines += [f"#EXTINF:-1,{name}", c["url"]]
+        plist.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        plist.chmod(0o644)
+        self.state.push_recent("iptv")
+        return self.do_play(str(plist), app="iptv", live=True,
+                            playlist_start=index)
+
+    def do_stop(self):
+        self.stop_running()
+        self.emit("refresh")
+        return {"reload": True}
+
+    def do_favorite(self, id):
+        on = self.state.toggle_favorite(f"tv:{id}")
+        return {"reload": True, "toast": ("★ " if on else "☆ ")
+                + self.state.t("favorites")}
+
+    def do_forget_position(self, key):
+        p = self.state.profile
+        p["continue"] = [i for i in p["continue"] if i["key"] != key]
+        self.state.save()
+        return {"reload": True}
+
+    def do_rom(self, path, engine):
+        rom = self.media_path(path)
+        if engine not in content.CORES.values():
+            raise ValueError("core")
+        found = next(iter(Path("/usr/lib").glob(
+            f"*/libretro/{engine}_libretro.so")), None)
+        if not found:
+            return {"error": True, "toast": self.state.t("cannot_start")}
+        self.state.push_recent("retrogaming")
+        return self.launch(["retroarch", "--fullscreen", "-L", str(found),
+                            str(rom)], "game", "retrogaming", rom.stem)
+
+    # -- live TV ----------------------------------------------------------------
+    def do_playlist_add(self, value):
+        value = value.strip()
+        if not value.startswith(("http://", "https://")):
+            value = str(self.media_path(value))
+        lists = self.state.data.setdefault("playlists", [])
+        if value in [p["url"] for p in lists]:
+            return {}
+        name = Path(urllib.parse.urlsplit(value).path).stem or "TV"
+        lists.append({"url": value, "name": name[:40]})
+        self.state.save()
+        self.spawn("channels", self.load_channels)
+        return {"toast": self.state.t("loading"), "goto": "live"}
+
+    def do_playlist_remove(self, url):
+        self.state.data["playlists"] = [
+            p for p in self.state.data.get("playlists", [])
+            if p["url"] != url]
+        for old in self.state.dir.glob("playlist-*.m3u"):
+            old.unlink()
+        self.state.save()
+        self.spawn("channels", self.load_channels)
+        return {"reload": True}
+
+    def do_playlist_refresh(self):
+        self.spawn("channels", self.load_channels)
+        return {"toast": self.state.t("loading")}
+
+    def do_guide_set(self, value):
+        self.state.data["guide"] = value.strip()
+        self.state.save()
+        self.spawn("channels", self.load_channels)
+        return {"reload": True, "toast": self.state.t("loading")}
+
+    def do_record(self, id, start, stop, title):
+        channel = next(c for c in self.channels if c["id"] == id)
+        recs = self.state.data.setdefault("recordings", [])
+        if not any(r["start"] == start and r["channel"] == id for r in recs):
+            recs.append({"id": secrets.token_hex(4), "channel": id,
+                         "url": channel["url"], "title": title,
+                         "start": int(start), "stop": int(stop),
+                         "state": "planned"})
+            self.state.save()
+        return {"reload": True, "toast": f"● {title}"}
+
+    def do_record_cancel(self, id):
+        self.state.data["recordings"] = [
+            r for r in self.state.data.get("recordings", [])
+            if r["id"] != id or r["state"] == "running"]
+        self.state.save()
+        return {"reload": True}
+
+    # -- accounts ------------------------------------------------------------------
+    def do_draft(self, form, field, value):
+        self.drafts.setdefault(form, {})[field] = value.strip() \
+            if field != "password" else value
+        return {"reload": True}
+
+    def do_jellyfin_login(self):
+        d = self.drafts.get("jellyfin", {})
+        client = player.Jellyfin(d["server"], opener=self.opener)
+        self.state.set_secret("jellyfin", client.login(
+            d["user"], d.get("password", "")))
+        self.drafts.pop("jellyfin")
+        return {"reload": True, "toast": "✓ Jellyfin"}
+
+    def do_plex_login(self):
+        d = self.drafts.get("plex", {})
+        client = player.Plex(d["server"], d["token"], self.opener)
+        client.sections()  # raises when the token is refused
+        self.state.set_secret("plex", {"base": client.base,
+                                       "token": client.token})
+        self.drafts.pop("plex")
+        return {"reload": True, "toast": "✓ Plex"}
+
+    def do_forget(self, key):
+        if key in ("jellyfin", "plex", "ai_key"):
+            self.state.set_secret(key, None)
+        return {"reload": True}
+
+    def do_ai_key(self, value):
+        self.state.set_secret("ai_key", value.strip())
+        return {"reload": True}
+
+    def do_ai_ask(self, value):
+        s = self.state.settings
+        url, headers, body = content.ai_request(
+            s["aiProvider"], s["aiModel"], s["aiEndpoint"],
+            self.state.secrets.get("ai_key", ""), value)
+        data = self.http.json(url, headers, body, timeout=60)
+        self.last_answer = (value, content.ai_answer(s["aiProvider"], data))
+        return {"reload": True}
+
+    # -- tools ---------------------------------------------------------------------------
+    def do_weather_place(self, value):
+        data = self.http.json(
+            "https://geocoding-api.open-meteo.com/v1/search?count=1&language="
+            f"{self.state.settings['language']}&name="
+            + urllib.parse.quote(value.strip()))
+        found = (data.get("results") or [None])[0]
+        if not found:
+            return {"error": True, "toast": self.state.t("no_results")}
+        self.state.settings["weatherPlace"] = {
+            "name": found["name"], "lat": found["latitude"],
+            "lon": found["longitude"]}
+        self._weather = (0, None)
+        self.state.save()
+        return {"reload": True, "boot": True}
+
+    def do_timer_add(self, minutes=None, value=None):
+        minutes = int(minutes or value)
+        if not 0 < minutes <= 1440:
+            raise ValueError("minutes")
+        self.state.data.setdefault("timers", []).append({
+            "id": secrets.token_hex(4), "label": f"{minutes} min",
+            "due": time.time() + minutes * 60})
+        self.state.save()
+        return {"reload": True}
+
+    def do_timer_cancel(self, id):
+        self.state.data["timers"] = [
+            x for x in self.state.data.get("timers", []) if x["id"] != id]
+        self.state.save()
+        return {"reload": True}
+
+    def do_camera_add(self, value):
+        value = value.strip()
+        if not player.valid_url(value):
+            raise ValueError("url")
+        cams = self.state.data.setdefault("cameras", [])
+        cams.append({"name": urllib.parse.urlsplit(value).hostname
+                     or "Camera", "url": value})
+        self.state.save()
+        return {"reload": True}
+
+    def do_camera_remove(self, url):
+        self.state.data["cameras"] = [
+            c for c in self.state.data.get("cameras", []) if c["url"] != url]
+        self.state.save()
+        return {"reload": True}
+
+    def do_nas_open(self, value):
+        host = value.strip()
+        if not re.fullmatch(r"[\w.-]+", host):
+            raise ValueError("host")
+        return {"goto": f"app/nas-discovery/host/{host}"}
+
+    def do_nas_mount(self, host, share):
+        if not re.fullmatch(r"[\w.-]+", host) or "/" in share:
+            raise ValueError("share")
+        d = self.drafts.get("nas", {})
+        ok, target = device.smb_mount(host, share, d.get("user", ""),
+                                      d.get("password", ""))
+        if not ok:
+            return {"error": True, "toast": self.state.t("bad_login")}
+        return {"goto": "app/usb-files/dir/"
+                + urllib.parse.quote(target, safe="")}
+
+    def do_eject(self, path):
+        ok, message = device.eject(path)
+        self._drives = (0, [])
+        return {"reload": True, "toast": "✓" if ok else message}
+
+    def do_file_delete(self, path):
+        target = self.media_path(path)
+        if not target.is_relative_to((self.state.dir / "media").resolve()):
+            raise ValueError("path")
+        target.unlink()
+        return {"reload": True}
+
+    def do_download(self, url, title):
+        if not player.valid_url(url):
+            raise ValueError("url")
+        key = secrets.token_hex(4)
+        folder = self.state.dir / "media" / "downloads"
+        folder.mkdir(parents=True, exist_ok=True)
+        used, total = device.disk_usage(folder)
+        if total - used < 4e9:
+            return {"error": True, "toast": self.state.t("disk_full")}
+        part = folder / f".{live.safe_name(title)}.part"
+        job = self.downloads[key] = {"id": key, "title": title, "bytes": 0}
+
+        def work():
+            job["proc"] = subprocess.Popen(live.record_command(
+                url, part, 6 * 3600), stdin=subprocess.DEVNULL)
+            while job["proc"].poll() is None:
+                time.sleep(1)
+                job["bytes"] = part.stat().st_size if part.exists() else 0
+            self.downloads.pop(key, None)
+            if job["proc"].returncode == 0 and part.exists():
+                part.rename(folder / f"{live.safe_name(title)}.ts")
+                self.toast(f"✓ {title}", "download")
+            else:
+                part.unlink(missing_ok=True)
+        self.spawn(f"download:{key}", work)
+        return {"toast": f"{self.state.t('download')} · {title}"}
+
+    def do_download_cancel(self, id):
+        job = self.downloads.get(id)
+        if job and job.get("proc"):
+            job["proc"].terminate()
+        return {"reload": True}
+
+    def do_game(self, game, cell):
+        content.play_game(self, game, int(cell))
+        return {"reload": True}
+
+    # -- network ----------------------------------------------------------------------------
+    def do_wifi_scan(self):
+        self.spawn("wifi-scan", lambda: setattr(
+            self, "wifi_cache", device.wifi_scan()))
+        return {"reload": True}
+
+    def do_wifi_join(self, ssid, value=""):
+        ok, out = device.wifi_connect(ssid, value)
+        if not ok:
+            return {"error": True, "toast": self.state.t("wifi_failed")}
+        self.wifi_cache = device.wifi_scan()
+        self.spawn("channels", self.load_channels)
+        return {"reload": True, "toast": f"✓ {ssid}", "next": True}
+
+    def do_wifi_hidden(self, value):
+        return {"goto": "wifi/hidden/"
+                + urllib.parse.quote(value.strip(), safe="")}
+
+    def do_wifi_forget(self, ssid):
+        device.run(["nmcli", "connection", "delete", "id", ssid])
+        self.wifi_cache = device.wifi_scan()
+        return {"reload": True}
+
+    def do_bt_scan(self):
+        self.spawn("bt-scan", lambda: setattr(
+            self, "bt_cache", device.bt_scan()))
+        return {"reload": True, "toast": self.state.t("searching")}
+
+    def do_bt_pair(self, mac):
+        ok, _ = device.bt_pair(mac)
+        self.bt_cache = [{**d, "paired": d["paired"] or (
+            ok and d["mac"] == mac)} for d in self.bt_cache]
+        return {"reload": True, "error": not ok or None,
+                "toast": "✓" if ok else self.state.t("cannot_connect")}
+
+    def do_bt_remove(self, mac):
+        device.bt_remove(mac)
+        self.bt_cache = [d for d in self.bt_cache if d["mac"] != mac]
+        return {"reload": True}
+
+    def do_vpn(self, name, on):
+        ok, out = device.run(["nmcli", "connection", "up" if on else "down",
+                              "id", name], 40)
+        return {"reload": True, "toast": "✓" if ok else out[:120]}
+
+    def do_vpn_import(self, path):
+        if path not in [str(p) for p in device.vpn_files()]:
+            raise ValueError("path")
+        ok, out = device.vpn_import(path)
+        return {"reload": True, "toast": "✓" if ok else out[:120]}
+
+    # -- profiles ------------------------------------------------------------------------------
+    def do_profile(self, id, value=""):
+        target = next(p for p in self.state.profiles if p["id"] == id)
+        if self.state.locked and target["id"] != self.state.active and \
+                not self.state.unlock(value, minutes=0):
+            return {"error": True, "toast": self.state.t("wrong_pin")}
+        pin = self.state.secrets.get(f"pin:{id}")
+        if pin and id != self.state.active and not check_pin(pin, value):
+            return {"error": True, "toast": self.state.t("wrong_pin")}
+        self.state.unlocked_until = 0
+        self.state.active = id
+        self.state.save()
+        self.state.end_guest_if_needed()
+        return {"home": True, "boot": True}
+
+    def do_unlock(self, value):
+        if self.state.unlock(value):
+            return {"reload": True}
+        return {"error": True, "toast": self.state.t("wrong_pin")}
+
+    def do_profile_add(self, value, kids=False):
+        if not value.strip():
+            raise ValueError("name")
+        self.state.add_profile(value.strip(), kids)
+        need_pin = kids and not self.state.secrets.get("parental")
+        return {"goto": "profiles/parental"} if need_pin else {
+            "reload": True}
+
+    def do_profile_delete(self, id):
+        if id == self.state.active or len(self.state.profiles) < 2:
+            raise ValueError("active profile")
+        self.state.profiles = [p for p in self.state.profiles
+                               if p["id"] != id]
+        self.state.set_secret(f"pin:{id}", None)
+        self.state.save()
+        return {"goto": "profiles", "replace": True}
+
+    def do_pin_set(self, slot, value):
+        if not re.fullmatch(r"\d{4,8}", value):
+            return {"error": True, "toast": self.state.t("pin_rule")}
+        if slot != "parental" and not any(
+                f"pin:{p['id']}" == slot for p in self.state.profiles):
+            raise ValueError("slot")
+        self.state.set_secret(slot, hash_pin(value))
+        return {"goto": "profiles", "replace": True, "toast": "✓"}
+
+    def do_pin_clear(self, slot):
+        if slot == "parental" or slot.startswith("pin:"):
+            self.state.set_secret(slot, None)
+        return {"reload": True}
+
+    def do_guest(self):
+        self.state.start_guest()
+        return {"home": True, "boot": True}
+
+    # -- onboarding ----------------------------------------------------------------------------------
+    def do_onboard_language(self, value):
+        self.do_set("language", value)
+        return {"goto": "welcome/country", "boot": True}
+
+    def do_onboard_country(self, value):
+        self.do_set("country", value)
+        self.spawn("wifi-first", lambda: (device.wifi_country(value), setattr(
+            self, "wifi_cache", device.wifi_scan())))
+        zone = self.country_zone(value)
+        if zone:
+            self.do_set("timezone", zone)
+        return {"goto": "welcome/wifi"}
+
+    @staticmethod
+    def country_zone(country):
+        """Main time zone of a country, from the tz database."""
+        try:
+            table = Path("/usr/share/zoneinfo/zone.tab").read_text()
+        except OSError:
+            return ""
+        big = {"US": "America/New_York", "CA": "America/Toronto",
+               "BR": "America/Sao_Paulo", "AU": "Australia/Sydney",
+               "RU": "Europe/Moscow", "MX": "America/Mexico_City",
+               "ES": "Europe/Madrid", "PT": "Europe/Lisbon"}
+        if country in big:
+            return big[country]
+        return next((ln.split("\t")[2].strip() for ln in table.splitlines()
+                     if ln.startswith(country + "\t")), "")
+
+    def do_onboard_done(self):
+        self.state.onboarded = True
+        self.state.save()
+        return {"home": True, "boot": True}
+
+    def do_tour(self):
+        return {"goto": "welcome/tour"}
+
+    # -- system -------------------------------------------------------------------------------------------
+    def check_update(self, manual=True):
+        found = self.ota.check(self.state.settings["updateChannel"])
+        if found:
+            self.toast(self.state.t("update_available",
+                                    version=found["version"]), "update")
+        elif manual:
+            self.toast(self.state.t("up_to_date"), "check")
+        if self.is_installed("youtube-lite"):
+            self.update_youtube_tool()
+
+    def update_youtube_tool(self):
+        """YouTube changes often: fetch the current official yt-dlp
+        (checksum verified) instead of the frozen Debian one."""
+        base = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"
+        sums = content.fetch_text(self.opener, base + "SHA2-256SUMS")
+        want = re.search(r"^([0-9a-f]{64})\s+yt-dlp$", sums, re.M).group(1)
+        folder = self.state.dir / "bin"
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / "yt-dlp"
+        if dest.exists() and self.ota.sha256(dest) == want:
+            return
+        tmp = folder / "yt-dlp.new"
+        self.ota._download(base + "yt-dlp", tmp)
+        if self.ota.sha256(tmp) != want:
+            tmp.unlink()
+            raise ValueError("yt-dlp checksum mismatch")
+        tmp.chmod(0o755)
+        os.replace(tmp, dest)
+
+    def do_ota_check(self):
+        self.spawn("update", self.check_update)
+        return {"reload": True, "toast": "…"}
+
+    def do_ota_apply(self):
+        def work():
+            found = self.ota.check(self.state.settings["updateChannel"])
+            result = self.ota.apply(found) if found else {"ok": False}
+            if not result["ok"]:
+                self.toast(result.get("error") or self.state.t("up_to_date"),
+                           "warning")
+                return
+            device.run(["systemctl", "reboot"])
+        self.spawn("ota", work)
+        return {"reload": True, "toast": self.state.t("installing")}
+
+    def do_ota_rollback(self):
+        result = self.ota.rollback()
+        if not result["ok"]:
+            return {"error": True, "toast": self.state.t("no_backup")}
+        device.run(["systemctl", "reboot"])
+        return {}
+
+    def do_restart_ui(self):
+        device.run(["systemctl", "restart", "--no-block",
+                    "plumetv-shell.service"])
+        return {}
+
+    def do_reboot(self):
+        device.run(["systemctl", "reboot"])
+        return {}
+
+    def do_standby(self):
+        """TV off through CEC, Pi stays ready."""
+        self.stop_running()
+        if self.state.settings["cecSleep"]:
+            self.spawn("cec", device.cec_standby)
+        self.emit("sleep")
+        return {}
+
+    def do_shutdown(self):
+        device.run(["systemctl", "poweroff"])
+        return {}
+
+    def do_factory_reset(self):
+        self.stop_running()
+        for name in ("state.json", "secrets.json", "installed.json",
+                     "guide.db"):
+            (self.state.dir / name).unlink(missing_ok=True)
+        shutil.rmtree(self.home / "web", ignore_errors=True)
+        device.run(["systemctl", "reboot"])
+        os.kill(os.getpid(), signal.SIGKILL)  # never save the old state
+
+    def do_backup(self):
+        drives = self.drives()
+        if not drives:
+            return {"error": True, "toast": self.state.t("plug_usb")}
+        dest = Path(drives[0]["path"]) / "plumetv-backup.json"
+        dest.write_text(json.dumps(self.state.export(), indent=1),
+                        encoding="utf-8")
+        os.sync()
+        return {"toast": f"✓ {dest.name}"}
+
+    def do_restore(self):
+        for drive in self.drives():
+            source = Path(drive["path"]) / "plumetv-backup.json"
+            if source.exists():
+                self.state.restore(json.loads(source.read_text("utf-8")))
+                self.spawn("channels", self.load_channels)
+                return {"home": True, "boot": True, "toast": "✓"}
+        return {"error": True, "toast": self.state.t("no_backup")}
+
+    def do_wallpaper(self, id="", url=""):
+        s = self.state.settings
+        if url:
+            if not url.startswith("https://"):
+                raise ValueError("url")
+            s["wallpaperUrl"] = url
+        else:
+            s["wallpaper"], s["wallpaperUrl"] = id, ""
+        self.state.save()
+        return {"reload": True, "boot": True}
+
+    def do_wallpaper_search(self, value):
+        return {"goto": "settings/wallpaper/"
+                + urllib.parse.quote(value.strip(), safe="")}
+
+
+def is_lan(address):
+    ip = ipaddress.ip_address(address.split("%")[0])
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return ip.is_private or ip.is_loopback or ip.is_link_local

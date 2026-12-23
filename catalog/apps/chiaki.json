@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "apt",
-    "package": "chiaki"
+    "package": "chiaki",
+    "input": "keys"
   },
   "permissions": [
     "network",

@@ -10,7 +10,9 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.home-assistant.io"
+    "url": "https://www.home-assistant.io",
+    "ask_url": true,
+    "example": "http://homeassistant.local:8123"
   },
   "permissions": [
     "network"

@@ -64,6 +64,11 @@ def validate(path: Path) -> list[str]:
     models = set(m["models"])
     if not models or not models <= MODELS:
         errors.append(f"{path.name}: invalid models {sorted(models - MODELS)}")
+    install = m["install"]
+    if install.get("launch", "gui") not in ("gui", "terminal"):
+        errors.append(f"{path.name}: unknown install.launch")
+    if install.get("input", "pointer") not in ("pointer", "keys"):
+        errors.append(f"{path.name}: unknown install.input")
     if m["type"] == "web" and models & LIGHT_MODELS:
         errors.append(
             f"{path.name}: a web app cannot target the light profile "
@@ -141,9 +146,8 @@ def main() -> int:
     # The generated index the shell loads must match the manifests.
     index_path = ROOT / "catalog" / "index.json"
     try:
-        index_ids = [a["id"] for a in
-                     json.loads(index_path.read_text(encoding="utf-8"))["apps"]]
-        if sorted(index_ids) != sorted(seen):
+        from build_catalog_index import build
+        if json.loads(index_path.read_text(encoding="utf-8")) != build():
             all_errors.append(
                 "catalog/index.json is stale — run "
                 "python3 tools/build_catalog_index.py")

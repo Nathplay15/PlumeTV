@@ -13,7 +13,11 @@
   ],
   "install": {
     "method": "apt",
-    "package": "scummvm"
+    "package": "scummvm",
+    "command": [
+      "scummvm",
+      "--fullscreen"
+    ]
   },
   "permissions": [
     "files"

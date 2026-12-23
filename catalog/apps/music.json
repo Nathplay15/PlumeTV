@@ -1,7 +1,7 @@
 {
   "id": "music",
   "name": "Music & Podcasts",
-  "description": "Local music, podcasts and internet radio with a couch-friendly player.",
+  "description": "Your music from USB or the network, and podcasts. Keeps playing while you browse.",
   "icon": "🎵",
   "type": "native",
   "models": [

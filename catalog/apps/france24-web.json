@@ -1,6 +1,6 @@
 {
   "id": "france24-web",
-  "name": "France 24 (web)",
+  "name": "France 24",
   "description": "France 24 official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. Standard content plays without Widevine DRM; premium/DRM content may be standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
   "icon": "📰",
   "type": "web",

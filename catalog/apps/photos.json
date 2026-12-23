@@ -1,7 +1,7 @@
 {
   "id": "photos",
   "name": "Photos",
-  "description": "Photo viewer and ambient slideshow from local folders or USB.",
+  "description": "Photo albums from USB or the network, with slideshow.",
   "icon": "🖼️",
   "type": "native",
   "models": [

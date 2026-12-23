@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c16">
+<title>PlumeTV</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { margin: 0; min-height: 100dvh; background: #0a0c16; color: #f4f6ff; font: 500 17px system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); user-select: none; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -.01em; } [hidden] { display: none !important; }
+button { border: 0; color: inherit; font: inherit; background: #1b1f33; border-radius: 20px; height: 62px; display: grid; place-items: center; }
+button:active { background: #8ea2ff; color: #0a0c16; } button:focus-visible, input:focus-visible { outline: 3px solid #8ea2ff; }
+svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pad { position: relative; width: min(74vw, 290px); aspect-ratio: 1; border-radius: 50%; background: #1b1f33; }
+.pad button { position: absolute; background: none; width: 33%; height: 33%; }
+.pad .u { top: 0; left: 33.5%; } .pad .d { bottom: 0; left: 33.5%; } .pad .l { left: 0; top: 33.5%; } .pad .r { right: 0; top: 33.5%; }
+.pad .o { inset: 30%; width: 40%; height: 40%; border-radius: 50%; background: #f4f6ff; color: #0a0c16; font-weight: 700; font-size: 20px; }
+.pad button:active { color: #8ea2ff; } .pad .o:active { background: #8ea2ff; color: #0a0c16; }
+.g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(100%, 380px); }
+form { display: flex; gap: 10px; width: min(100%, 380px); }
+input { flex: 1; min-width: 0; height: 58px; border-radius: 18px; border: 0; padding: 0 18px; font: inherit; background: #1b1f33; color: inherit; }
+form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
+#pair input { text-align: center; font-size: 26px; letter-spacing: .3em; }
+#msg { min-height: 1.4em; color: #ffab7d; margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<h1>PlumeTV</h1>
+<p id="msg" role="status"></p>
+<form id="pair" hidden><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></button></form>
+<div id="remote" hidden style="display:contents">
+<div class="g">
+<button data-k="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-7l-7 7 7 7"/></svg></button>
+<button data-k="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+<button data-k="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<button data-k="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button>
+</div>
+<div class="pad">
+<button class="u" data-k="up" data-r aria-label="Up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+<button class="l" data-k="left" data-r aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button class="r" data-k="right" data-r aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="d" data-k="down" data-r aria-label="Down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<button class="o" data-k="ok">OK</button>
+</div>
+<div class="g">
+<button data-k="voldown" data-r aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button data-k="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6m0-6l-5 6"/></svg></button>
+<button data-k="volup" data-r aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button data-k="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM17 5v14M21 5v14"/></svg></button>
+</div>
+<form id="type"><input id="text" maxlength="500" autocomplete="off"><button><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button></form>
+</div>
+<script>
+const T = /*STRINGS*/{};
+const $ = (id) => document.getElementById(id);
+const send = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const paired = (yes) => { $("pair").hidden = yes; $("remote").hidden = !yes; $("remote").style.display = yes ? "contents" : ""; $("msg").textContent = yes ? "" : T.enter_code; };
+$("text").placeholder = T.send_text; $("text").setAttribute("aria-label", T.send_text); $("code").setAttribute("aria-label", T.code);
+async function pair(code) {
+  const answer = await send("/api/pair", { code });
+  paired(answer.ok);
+  if (!answer.ok) { $("msg").textContent = T.wrong_pin; $("code").value = ""; }
+}
+async function key(k) {
+  const answer = await send("/api/key", { key: k }).catch(() => null);
+  if (!answer) $("msg").textContent = "…"; else if (answer.status === 401) paired(false); else $("msg").textContent = "";
+}
+document.querySelectorAll("[data-k]").forEach((b) => {
+  let timer = 0;
+  const stop = () => { clearTimeout(timer); clearInterval(timer); };
+  b.onpointerdown = (e) => { e.preventDefault(); navigator.vibrate?.(12); key(b.dataset.k);
+    if ("r" in b.dataset) timer = setTimeout(() => { timer = setInterval(() => key(b.dataset.k), 130); }, 420); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+  b.onkeydown = (e) => e.key === "Enter" && key(b.dataset.k);
+});
+$("pair").onsubmit = (e) => { e.preventDefault(); pair($("code").value.trim()); };
+$("type").onsubmit = async (e) => { e.preventDefault(); if (!$("text").value) return;
+  const answer = await send("/api/text", { text: $("text").value }); if (answer.ok) $("text").value = ""; else if (answer.status === 401) paired(false); };
+(async () => {
+  const code = new URLSearchParams(location.search).get("c");
+  history.replaceState(null, "", "/");
+  const test = await send("/api/key", { key: "" });
+  if (test.status !== 401) return paired(true);
+  if (code) return pair(code);
+  paired(false);
+})();
+</script>
+</body>
+</html>

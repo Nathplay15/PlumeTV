@@ -13,7 +13,11 @@
   ],
   "install": {
     "method": "apt",
-    "package": "tuxpaint"
+    "package": "tuxpaint",
+    "command": [
+      "tuxpaint",
+      "--fullscreen"
+    ]
   },
   "permissions": [
     "files"

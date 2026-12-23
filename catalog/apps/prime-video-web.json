@@ -1,6 +1,6 @@
 {
   "id": "prime-video-web",
-  "name": "Prime Video (web, SD)",
+  "name": "Prime Video",
   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only.",
   "icon": "📦",
   "type": "web",
