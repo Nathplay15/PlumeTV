@@ -49,57 +49,22 @@ fi
 # the pi-gen root, so copy the payload there too (~2 MB).
 rm -rf "${PIGEN}/stage-plumetv"
 cp -a "${ROOT}/image/stage-plumetv" "${PIGEN}/stage-plumetv"
-for comp in shell catalog apps system tools systemd; do
+for comp in shell catalog system tools systemd; do
   rm -rf "${PIGEN:?}/${comp}"
   cp -a "${ROOT}/${comp}" "${PIGEN}/${comp}"
 done
 cp "${ROOT}/VERSION" "${PIGEN}/VERSION"
-mkdir -p "${PIGEN}/image/stage-plumetv/00-plumetv"
-cp "${ROOT}/image/gamecontrollerdb.txt" "${PIGEN}/image/gamecontrollerdb.txt"
-cp "${ROOT}/image/stage-plumetv/00-plumetv/99-plumetv-input.rules" \
-  "${PIGEN}/image/stage-plumetv/00-plumetv/99-plumetv-input.rules"
+mkdir -p "${PIGEN}/image"
+rm -rf "${PIGEN}/image/files"
+cp -a "${ROOT}/image/files" "${ROOT}/image/gamecontrollerdb.txt" \
+  "${ROOT}/image/check-payload.sh" "${PIGEN}/image/"
 
 # pi-gen only runs stage scripts that are executable, and snapshot
 # pushes strip executable bits: restore them on the copies.
 chmod +x "${PIGEN}/stage-plumetv/prerun.sh" \
-  "${PIGEN}/stage-plumetv/00-plumetv/01-run.sh"
-
-# Preflight: every source stage-plumetv/00-plumetv/01-run.sh reads
-# must exist in the copied pi-gen tree, checked now, in seconds.
-# CI run 50851401437 built for 32 minutes before 01-run.sh died
-# copying from a payload path that did not exist; a missing or
-# mis-copied source must never cost a full stage build again.
-# Keep this list in sync with 01-run.sh (which re-checks at stage
-# time, resolving the same payload root relative to itself).
-echo "Preflight: checking stage payload sources in ${PIGEN}…"
-MISSING_SOURCES=""
-for comp in shell catalog apps system tools; do
-  [ -d "${PIGEN}/${comp}" ] || MISSING_SOURCES="${MISSING_SOURCES} ${comp}/"
-done
-for file in VERSION \
-    systemd/plumetv-shell.service \
-    systemd/plumetv-firstboot.service \
-    systemd/plumetv-ota-check.service \
-    systemd/plumetv-ota-check.timer \
-    systemd/plumetv-health.service \
-    systemd/plumetv-cast.service \
-    systemd/plumetv-airplay.service \
-    image/stage-plumetv/00-plumetv/99-plumetv-input.rules \
-    image/gamecontrollerdb.txt \
-    stage-plumetv/prerun.sh \
-    stage-plumetv/00-plumetv/01-run.sh \
-    stage-plumetv/00-plumetv/00-packages \
-    stage-plumetv/EXPORT_IMAGE; do
-  [ -f "${PIGEN}/${file}" ] || MISSING_SOURCES="${MISSING_SOURCES} ${file}"
-done
-if [ -n "$MISSING_SOURCES" ]; then
-  echo "ERROR: payload sources missing in copied tree:${MISSING_SOURCES}" >&2
-  echo "01-run.sh resolves its payload root as the pi-gen root" >&2
-  echo "(two levels above stage-plumetv/00-plumetv/); check the" >&2
-  echo "copy step above and the repository layout." >&2
-  exit 1
-fi
-echo "Preflight OK: all stage payload sources present."
+  "${PIGEN}/stage-plumetv/00-plumetv/01-run.sh" \
+  "${PIGEN}/image/check-payload.sh"
+"${PIGEN}/image/check-payload.sh" "$PIGEN"
 
 # pi-gen exports an image for every stage carrying EXPORT_IMAGE and no
 # SKIP_IMAGES. stage2 ships EXPORT_IMAGE upstream, so without this the
@@ -142,10 +107,10 @@ PYEOF
 cp "${ROOT}/image/config-${PROFILE}" "${PIGEN}/config"
 # The profile must reach the stage even where host environment
 # variables are not forwarded (Docker); pi-gen sources config.
-# FIRST_USER_NAME keeps pi-gen's default "pi" with no password: the
-# first-boot rename/password wizard stays in charge, so no
-# FIRST_USER_PASS and no DISABLE_FIRST_BOOT_USER_RENAME are needed
-# (pi-gen only requires a password when the rename is disabled).
+# pi-gen wants a password to skip its keyboard-only user dialog: give
+# it a random one nobody knows, which the stage then locks.
+printf '\nFIRST_USER_PASS="%s"\n' "$(openssl rand -hex 24)" \
+  >> "${PIGEN}/config"
 printf '\nPLUMETV_PROFILE="%s"\nexport PLUMETV_PROFILE\n' "$PROFILE" \
   >> "${PIGEN}/config"
 export WORK_DIR="${WORK}/work"

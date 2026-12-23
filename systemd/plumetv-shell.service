@@ -1,15 +1,29 @@
 [Unit]
-Description=PlumeTV — TV interface
-After=network.target systemd-user-sessions.service
-Wants=network.target
+Description=PlumeTV screen
+After=plumetv-core.service systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service
+Wants=plumetv-core.service
+Conflicts=getty@tty1.service
 
 [Service]
-Type=simple
-# Standardized gamepad mappings for SDL apps/games (docs/input.md).
-Environment=SDL_GAMECONTROLLERCONFIG_FILE=/opt/plumetv/gamecontrollerdb.txt
-# Minimal Wayland (cage): the interface starts directly, no desktop.
-# On the light profile, the native launcher will replace the local server.
-ExecStart=/usr/bin/cage -- /usr/bin/python3 -m http.server 8080 --directory /opt/plumetv/shell
+# A real login session on tty1: gives access to the display, the
+# sound server and a runtime directory without being root.
+User=plumetv
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+WorkingDirectory=/home/plumetv
+Environment=PYTHONUNBUFFERED=1
+Environment=XDG_SESSION_TYPE=wayland
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+Environment=SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/plumetv/gamecontrollerdb.txt
+ExecStart=/usr/bin/python3 /opt/plumetv/system/session.py
 Restart=always
 RestartSec=2
 

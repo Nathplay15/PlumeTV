@@ -1,0 +1,16 @@
+[Unit]
+Description=PlumeTV core (settings, apps, remotes, updates)
+After=dbus.service NetworkManager.service systemd-tmpfiles-setup.service
+Wants=NetworkManager.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/plumetv/system/core.py
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=2
+# apt and recordings run as children; stop only the core itself first.
+KillMode=mixed
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

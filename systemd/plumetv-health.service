@@ -1,12 +1,12 @@
 [Unit]
-Description=PlumeTV — OTA boot health / automatic rollback
+Description=PlumeTV update watchdog
 After=plumetv-shell.service
 
 [Service]
 Type=oneshot
-# Marks a pending OTA update good, or rolls back after repeated
-# unhealthy boots (repair mode, docs/ota.md).
-ExecStart=/usr/bin/python3 /opt/plumetv/system/cli.py ota-health
+# A frozen copy, outside of what an update replaces.
+ExecStart=/usr/bin/python3 /usr/lib/plumetv/ota.py
+TimeoutStartSec=300
 
 [Install]
 WantedBy=multi-user.target

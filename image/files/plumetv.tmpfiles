@@ -1,0 +1,2 @@
+d /run/plumetv 0770 root plumetv -
+d /media/plumetv 0755 root root -

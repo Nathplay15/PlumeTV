@@ -2,33 +2,33 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - name: Validate the app catalog
-        run: python3 tools/validate_catalog.py
-      - name: Validate translations
-        run: python3 tools/validate_i18n.py
-      - name: Validator tests
-        run: python3 tests/test_validate_catalog.py
-      - name: Phone remote tests
-        run: python3 tests/test_remote_server.py
-      - name: Interface JavaScript syntax and logic tests
+          node-version: 22
+      - name: Tools the tests use
         run: |
-          node --check shell/app.js
-          node --check shell/lib.js
-          node tests/test_shell_lib.js
-      - name: ShellCheck
+          sudo apt-get update
+          sudo apt-get install -y shellcheck mpv qrencode libraqm0 \
+            fonts-noto-core python3-pygame python3-pil python3-evdev
+          npm install --no-save playwright@1
+          npx playwright install --with-deps --only-shell chromium
+      - name: All checks (nothing may be skipped)
+        env:
+          # The system Python, which has the packages above.
+          PATH_PREFIX: /usr/bin
         run: |
-          sudo apt-get update && sudo apt-get install -y shellcheck
-          shellcheck image/build.sh scripts/check.sh \
-            image/stage-plumetv/prerun.sh \
-            image/stage-plumetv/00-plumetv/01-run.sh
+          export PATH="$PATH_PREFIX:$PATH"
+          bash scripts/check.sh | tee checks.log
+          ! grep -E "SKIP|skipped" checks.log

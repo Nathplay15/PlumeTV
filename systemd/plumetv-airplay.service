@@ -1,11 +1,12 @@
 [Unit]
-Description=PlumeTV — AirPlay audio receiver (shairport-sync)
-After=network-online.target
+Description=PlumeTV AirPlay audio receiver
+After=network-online.target plumetv-shell.service
 Wants=network-online.target
 
 [Service]
-Type=simple
-ExecStart=/usr/bin/shairport-sync -a PlumeTV
+User=plumetv
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/usr/bin/shairport-sync -a PlumeTV -o alsa
 Restart=on-failure
 RestartSec=5
 

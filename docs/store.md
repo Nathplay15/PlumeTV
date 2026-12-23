@@ -1,176 +1,43 @@
-# PlumeTV app store
+# Store
 
-## Principle
+One JSON file per app in `catalog/apps/`, checked by
+`tools/validate_catalog.py`; `tools/build_catalog_index.py` makes the
+index the box reads. 233 apps, of which 190 are websites. The store
+only shows what the current Pi can run, and puts the services of your
+country first without hiding the others.
 
-The store is based on a **Git catalog**: the `catalog/` folder in this
-repository. Every app is described by a JSON manifest in `catalog/apps/`,
-validated automatically against the schema
-`catalog/schema/app-manifest.schema.json`.
+| Type | What installing does |
+|---|---|
+| `native` | adds a built-in app to the home |
+| `web` (Pi 4/5) | adds the site, with its own browser profile |
+| `debian` | `apt-get install` of the Debian package |
 
-The store built into the interface:
+Removing an app removes its package or its browser profile.
 
-1. reads the catalog (local, or updated online);
-2. **filters by Pi model** — a Pi Zero never sees a Pi 4/5 web app;
-   recommends by country ("Popular in your country") without ever
-   geo-blocking a download (see below);
-3. installs in one click, no terminal;
-4. applies the permissions declared in the manifest.
+## Manifest
 
-## The three app types
+Required: `id, name, description, type, models, install, permissions,
+version, size_kb, category, license, source`. Optional: `countries`,
+`languages`. Schema: `catalog/schema/app-manifest.schema.json`.
 
-| Type | For whom | Installation |
-|---|---|---|
-| `native` | Everyone, Pi Zero included | Lightweight PlumeTV package, no browser |
-| `web` | Pi 4/5 only | Full-screen kiosk website, dedicated tile |
-| `debian` | Per manifest | Standard Debian package via apt |
+Useful in `install`:
 
-## Manifest format
+- `command`: how to start a Debian program, when it is not its name;
+- `launch`: `gui` or `terminal`;
+- `input`: `pointer` when the arrows must move a mouse, or `keys`;
+- `ask_url`: the address is the user's own server.
 
-```json
-{
-  "id": "iptv",
-  "name": "IPTV",
-  "description": "TV channels from M3U playlists with EPG program guide.",
-  "icon": "📡",
-  "type": "native",
-  "models": ["zero", "zero2", "pi3", "pi4", "pi5"],
-  "install": { "method": "plumetv-package", "package": "plumetv-iptv" },
-  "permissions": ["network", "files"],
-  "version": "0.1.0",
-  "size_kb": 450,
-  "category": "media",
-  "license": "MIT",
-  "source": "https://github.com/Nathplay15/PlumeTV",
-  "countries": ["*"],
-  "languages": ["en", "fr"]
-}
-```
+`permissions` inform the user. Web apps are confined by the browser and
+everything runs without root, but Debian programs are **not** sandboxed
+from each other.
 
-Required fields: `id`, `name`, `description`, `type`, `models`,
-`install`, `permissions`, `version`, `size_kb`, `category`,
-`license`, `source`. Optional (retrocompatible): `countries` — ISO
-3166-1 alpha-2 codes where the service is offered, or `["*"]` alone
-for worldwide (absent = worldwide) — and `languages` (ISO 639
-codes). The full schema lives in
-`catalog/schema/app-manifest.schema.json`, and
-`tools/validate_catalog.py` checks every manifest (CI included) —
-including the rule that a `web` app can never target the light profile.
+## Logos
 
-## Permissions
+In `catalog/logos/`, made by `tools/build_logos.py`; origin and
+licences in its [README](../catalog/logos/README.md). A service without
+a file there shows its site's own icon, or its name.
 
-Declared in the manifest, shown before installation:
+## Rules
 
-- `network` — Internet/local network access;
-- `files` — access to user files (media, M3U playlists);
-- `bluetooth`, `cast`, `recording`, `microphone` — as named;
-- `none` — no particular permission.
-
-## Categories, licenses, sizes
-
-The catalog holds **251 apps** across 11 categories (`media`, `music`,
-`games`, `web`, `utilities`, `home`, `photos`, `reading`,
-`communication`, `education`, `system`); the store filters by model,
-category (C key cycles categories) and country (G key cycles
-Popular / All countries / each country) and shows the estimated size
-before installation. Every manifest carries the app's SPDX `license`
-and official `source` page: PlumeTV's own apps are MIT, integrated
-open-source projects keep their upstream license (Kodi/RetroArch/
-Moonlight GPL, Home Assistant Apache-2.0, Firefox MPL-2.0…), and
-**185 proprietary streaming/music services** are labeled
-`Proprietary` honestly as Pi 4/5-only web apps (DRM video = SD only,
-Widevine L3, stated in every such manifest and enforced by the
-validator).
-
-## Countries: recommendations, never geo-blocking
-
-Manifests declare `countries`/`languages`. The user's country is
-auto-detected from the locale at first boot and can be changed in
-Settings → Personalize → Country. The store opens on **"Popular in
-your country"** (local services first, then worldwide ones), followed
-by **"All countries"**; the G key cycles Popular / All countries /
-each specific country. **PlumeTV applies no geographic restriction
-of its own: every app is downloadable from every country**, including
-foreign ones — a user in France can install BBC iPlayer, Abema or
-Globoplay tiles, and vice versa.
-
-Honest limit: many services geo-restrict their own playback by IP
-address and/or account country (rights are sold per territory). That
-restriction is the service's, it applies in any browser, and the
-store does not circumvent it (no VPN/proxy trickery bundled; the
-user's own network settings remain theirs). Each proprietary
-manifest says so. Coverage today: 151 countries, e.g. France 14
-local services, US 19, Canada 15, UK 14, Germany 13, Spain 12,
-Japan 11, Australia 11, India 9, plus 94 worldwide apps.
-
-**Lean-launcher rule**: optional features are downloadable catalog
-apps, never built into the launcher. `size_kb` is mandatory and the
-validator rejects a native Pi Zero app over 10 MiB. The shell loads
-`catalog/index.json` (generated by `tools/build_catalog_index.py`)
-instead of embedding the catalog in code. See
-[downloadable-apps.md](downloadable-apps.md).
-
-**No Android APKs**: an APK does not run natively on Linux/Pi, so
-Android-only apps are not catalog entries. Waydroid on Pi 4/5 is an
-optional system add-on on the roadmap (heavy, Widevine L3 SD); see
-[features.md](features.md). No pirated-streaming apps, no ROMs/BIOS.
-
-Effective isolation (restricted systemd units) is on the roadmap;
-permissions are mandatory in the manifest from now on so the catalog
-is ready.
-
-## Lightweight runtime for proprietary web apps
-
-Proprietary services (Netflix, Disney+, France TV, Spotify…) ship no
-Linux/Pi app, so PlumeTV runs their official websites. Done naively
-that means one heavy Electron shell per service and a remote that
-half-works. The PlumeTV strategy is the opposite:
-
-- **One shared web engine, never one Electron per app.** A single
-  kiosk browser process serves every web app: Chromium in kiosk mode
-  on the full profile (Pi 4/5), with **WPE WebKit** (the embedded
-  WebKit port built for TV boxes) as the lighter alternative under
-  evaluation. Installing a web app adds a ~50 KiB tile/manifest, not
-  a 100+ MB runtime; only one engine is ever resident, and it exits
-  when you go back to the launcher. This is also why web apps are
-  Pi 4/5 only: no browser at all on the light profile (Pi Zero/3).
-- **Separate profile per service.** Each web app gets its own browser
-  profile directory (cookies, local storage, Widevine CDM state), so
-  accounts stay logged in per service, one service cannot read
-  another's session, and uninstalling an app deletes its profile.
-- **Full remote mapping, injected.** The shell injects a small
-  navigation layer into web apps: D-pad arrows move a visible focus
-  between clickable elements (spatial navigation), OK clicks,
-  Back goes back/exits, Play/Pause and media keys (play, pause,
-  stop, fast-forward, rewind, next/previous) drive the page's
-  `<video>`/`<audio>` element, volume keys go through HDMI-CEC.
-  Honest limit: this is best-effort — some services' web UIs are
-  mouse-first and a few screens (login forms, PIN pads) may still
-  need the on-screen keyboard or the phone remote.
-- **Kodi + InputStream Adaptive as the native alternative, when it
-  exists.** For services with a maintained Kodi add-on, the Kodi
-  route is lighter and truly remote-native: Kodi's
-  InputStream Adaptive plays the DASH/HLS stream with the Widevine
-  CDM, hardware decoding, no browser. Honest limits: these add-ons
-  are **unofficial community projects** (there is no official
-  open-source Netflix app, and PlumeTV will never promise one),
-  they break whenever the service changes its API/login, and DRM
-  stays **Widevine L3 = SD** exactly like the browser. Where a
-  stable add-on exists the catalog can offer it as an alternative
-  tile; the official website in the shared kiosk engine remains the
-  supported default.
-- **No DRM or geo circumvention.** Widevine L3 SD and per-service
-  geo-restrictions are documented per manifest (see Countries
-  above); neither the kiosk engine nor the Kodi route changes them.
-
-## Signing and trust
-
-Goal: signed packages, catalog reviewed before publishing. Until signing
-is effective, the rule is simple: **no app enters the catalog without
-review** (pull request approved by the maintainer).
-
-## Proposing an app
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md): add your manifest to
-`catalog/apps/`, run `python3 tools/validate_catalog.py`, open a pull
-request. Never promise in the description what the hardware cannot do
-(see the compatibility matrix).
+No DRM or geographic circumvention, no pirated content, no ROMs, no
+promise the hardware cannot keep.

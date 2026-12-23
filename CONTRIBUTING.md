@@ -21,7 +21,7 @@ Non-negotiable rules:
 
 ## Translations
 
-The interface speaks 25 languages and wants more. See
+The interface has 29 languages, 23 of them incomplete. See
 [docs/i18n.md](docs/i18n.md): one JSON file per language, validated by
 `python3 tools/validate_i18n.py`. Native-speaker corrections welcome.
 
@@ -33,7 +33,8 @@ with the exact model, the image tested, what works and what breaks
 
 ## Code
 
-- Interface: `shell/` (dependency-free HTML/CSS/JS, remote-first).
+- Interface: `shell/` (web, dependency-free) and `system/native_ui.py`
+  (light profile). Screens are described once, in `system/`.
 - Repository language is English: code, comments, docs, commits.
   Only interface translations are multilingual.
 - Before pushing: `./scripts/check.sh` must be green.

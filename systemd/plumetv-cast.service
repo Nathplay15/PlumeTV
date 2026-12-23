@@ -1,10 +1,11 @@
 [Unit]
-Description=PlumeTV — DLNA cast receiver (gmediarender)
-After=network-online.target
+Description=PlumeTV DLNA receiver
+After=network-online.target plumetv-shell.service
 Wants=network-online.target
 
 [Service]
-Type=simple
+User=plumetv
+Environment=XDG_RUNTIME_DIR=/run/user/1000
 ExecStart=/usr/bin/gmediarender -f PlumeTV --gstout-audiosink=alsasink
 Restart=on-failure
 RestartSec=5

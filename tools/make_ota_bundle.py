@@ -3,8 +3,8 @@
 
 Produces dist/plumetv-bundle-<version>.tar.gz + dist/SHA256SUMS
 (+ SHA256SUMS.sig when PLUMETV_SIGNING_KEY points to an OpenSSL
-private key). The build-images workflow uploads these on tags —
-see docs/ota.md; workflow changes go through the GitHub web UI.
+private key). The build-images workflow uploads these on tags,
+see docs/ota.md.
 """
 import hashlib
 import os
@@ -14,7 +14,8 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPONENTS = ("shell", "catalog", "apps", "system", "tools")
+sys.path.insert(0, str(ROOT))
+from system.ota import COMPONENTS  # noqa: E402
 
 
 def main():

@@ -231,9 +231,8 @@ class TvHandler(Handler):
         return self.reply(200, data, ctype, Cache_Control="max-age=86400")
 
     def static(self, path):
-        root = self.core.state.root
-        base = root / "apps" if path.startswith("/apps/") else root / "shell"
-        rel = path.removeprefix("/apps/").lstrip("/") or "index.html"
+        base = self.core.state.root / "shell"
+        rel = path.lstrip("/") or "index.html"
         target = (base / rel).resolve()
         if not target.is_relative_to(base.resolve()) or \
                 not target.is_file():

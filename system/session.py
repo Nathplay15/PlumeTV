@@ -179,10 +179,12 @@ def interface_command():
 
 
 def main():
-    agent = Agent()
     if detect_model() in LIGHT:
         from system.native_ui import run
-        return run(agent)
+        return run(Agent())
+    if "WAYLAND_DISPLAY" not in os.environ:  # come back inside cage
+        os.execvp("cage", ["cage", "-s", "--", sys.executable, __file__])
+    agent = Agent()
     threading.Thread(target=agent.serve, daemon=True).start()
     wait_core()
     while True:  # the interface is always there

@@ -1,5 +1,6 @@
 """Live TV: M3U playlists, XMLTV guide (SQLite, streamed so a 100 MB
 guide fits a Pi Zero), catch-up URLs and scheduled recordings."""
+import contextlib
 import gzip
 import re
 import sqlite3
@@ -86,8 +87,11 @@ class Guide:
             db.execute("CREATE INDEX IF NOT EXISTS prog_i ON prog"
                        "(channel, start)")
 
+    @contextlib.contextmanager
     def _db(self):
-        return sqlite3.connect(self.path, timeout=20)
+        with contextlib.closing(sqlite3.connect(self.path, timeout=20)) as db:
+            with db:  # commit, or undo everything on an error
+                yield db
 
     def load(self, stream, wanted, now=None):
         """Import an XMLTV stream for the wanted channel ids."""

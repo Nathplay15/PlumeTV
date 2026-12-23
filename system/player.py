@@ -43,6 +43,7 @@ def valid_url(url, roots=()):
 
 def mpv_command(url, model, settings, title="", start=0, audio=False,
                 live=False, playlist_start=None, ytdl=None):
+    """ytdl: path of the YouTube helper, for a YouTube address."""
     cmd = ["mpv", f"--config-dir={HERE / 'mpv'}",
            f"--input-ipc-server={RUNTIME}/mpv.sock", "--ao=pipewire,alsa",
            f"--audio-delay={settings['audioDelayMs'] / 1000:.3f}"]
@@ -79,6 +80,8 @@ def mpv_command(url, model, settings, title="", start=0, audio=False,
         cmd += ["--ytdl=yes", f"--script-opts=ytdl_hook-ytdl_path={ytdl}",
                 "--ytdl-format=bestvideo[height<=%d][vcodec^=avc]+bestaudio/"
                 "best[height<=%d]/best" % (height, height)]
+        if ytdl.startswith("/"):  # the current one; YouTube needs a JS engine
+            cmd.append("--ytdl-raw-options=js-runtimes=quickjs")
     else:
         cmd.append("--ytdl=no")
     return [*cmd, "--", url]

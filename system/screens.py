@@ -706,7 +706,7 @@ def welcome(core, parts, query):
         return screen(t("welcome"), [row(t("language"), [item(
             n["name"], act("onboard_language", value=n["code"]),
             id=n["code"], badge="✓" if n["code"] == current else None)
-            for n in langs], "tile")], **meta)
+            for n in langs], "tile")], focus=current, **meta)
     if step == "country":
         lang = core.state.settings["language"].upper()
         first = {"EN": "GB", "JA": "JP", "KO": "KR", "ZH": "CN", "UK": "UA",

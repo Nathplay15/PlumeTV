@@ -2,10 +2,11 @@
 """Validate PlumeTV interface translations.
 
 Every language in shell/i18n/ must have exactly the same keys as
-English, keep {model}/{profile} placeholders, and be listed in
+English, keep its {placeholders}, and be listed in
 index.json. No external dependency.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,7 +19,8 @@ def main() -> int:
     listed = {entry["code"] for entry in index["languages"]}
     partial = {entry["code"] for entry in index["languages"]
                if entry.get("partial")}
-    errors = []
+    errors = [f"{code} must stay complete" for code in
+              ("en", "fr", "es", "de", "it", "pt") if code in partial]
     files = {p.stem for p in I18N.glob("*.json")} - {"index"}
     if files != listed:
         errors.append(f"index.json mismatch: files={sorted(files)} listed={sorted(listed)}")
@@ -42,8 +44,8 @@ def main() -> int:
             if key not in data:
                 continue
             if isinstance(value, str):
-                for placeholder in ("{model}", "{profile}"):
-                    if placeholder in value and placeholder not in data[key]:
+                for placeholder in re.findall(r"\{\w+\}", value):
+                    if placeholder not in data[key]:
                         errors.append(f"{code}.json: '{key}' lost placeholder {placeholder}")
             if isinstance(data[key], str) and not data[key].strip():
                 errors.append(f"{code}.json: '{key}' is empty")

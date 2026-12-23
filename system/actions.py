@@ -485,7 +485,9 @@ class Actions:
             return {"error": True, "toast": self.state.t("wifi_failed")}
         self.wifi_cache = device.wifi_scan()
         self.spawn("channels", self.load_channels)
-        return {"reload": True, "toast": f"✓ {ssid}", "next": True}
+        if not self.state.onboarded:
+            return {"goto": "welcome/apps", "toast": f"✓ {ssid}"}
+        return {"reload": True, "toast": f"✓ {ssid}"}
 
     def do_wifi_hidden(self, value):
         return {"goto": "wifi/hidden/"

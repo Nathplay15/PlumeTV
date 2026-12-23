@@ -447,6 +447,8 @@ class Core(Actions):
     def boot(self):
         s, p = self.state.settings, self.state.profile
         return {"version": self.ota.current_version(),
+                # A restarted interface must not replay old events.
+                "event": self.event_id,
                 "model": self.state.model, "modelName": MODELS[
                     self.state.model], "light": self.state.light,
                 "settings": s, "strings": self.state.strings(),

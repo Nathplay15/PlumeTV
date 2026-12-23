@@ -157,7 +157,7 @@ function greeting() {
 async function show({ keep = false } = {}) {
   const top = stack[stack.length - 1], id = ++loadId;
   clearTimeout(refreshTimer);
-  const old = keep && focused ? { id: focused.item?.id, row: rowIndex(focused), y: view?.y || 0 } : top.focus;
+  const old = () => keep && focused ? { id: focused.item?.id, row: rowIndex(focused), y: view?.y || 0 } : top.focus;
   const slow = keep ? 0 : setTimeout(() => id === loadId && $("page").replaceChildren(el("div", "spin")), 350);
   let data;
   try {
@@ -169,6 +169,7 @@ async function show({ keep = false } = {}) {
   }
   clearTimeout(slow);
   if (id !== loadId) return;
+  const spot = old();  // the user may have moved while this was loading
   stopShow();
   view = { data, y: 0 };
   const body = document.body.classList;
@@ -178,7 +179,7 @@ async function show({ keep = false } = {}) {
   body.toggle("show-mode", data.layout === "slideshow");
   drawHeader();
   if (data.layout === "slideshow") return startShow(data);
-  if (data.layout === "search") return drawSearch(data, old);
+  if (data.layout === "search") return drawSearch(data, spot);
   const scroll = el("div", "scroll");
   if (data.wizard) scroll.append(el("div", "head", el("div", "steps", ...Array.from({ length: data.steps }, (_, i) => el("i", i <= data.step ? "on" : ""))), el("h1", "", data.title)));
   else if (data.home) scroll.append(el("div", "spot", el("h1", ""), el("p", "")));
@@ -189,7 +190,7 @@ async function show({ keep = false } = {}) {
   else if (!data.rows.some((r) => r.items.length) && data.empty) scroll.append(el("div", "empty", icon("feather"), data.empty));
   $("page").replaceChildren(scroll);
   view.scroll = scroll;
-  restoreFocus(old, data.focus);
+  restoreFocus(spot, data.focus);
   if (data.refresh) refreshTimer = setTimeout(() => show({ keep: true }), data.refresh * 1000);
 }
 
@@ -563,7 +564,7 @@ function stopShow() { slide?.stop(); slide = null; }
 /* ---- feedback ---------------------------------------------------------------------------- */
 let toastTimer = 0, volumeTimer = 0;
 function toast(text, name = "about") {
-  $("toast").replaceChildren(icon(name), text);
+  $("toast").replaceChildren(icon(name), text.replace(/^✓ /, ""));
   $("toast").hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3800);

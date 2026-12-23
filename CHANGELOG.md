@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+Rebuilt so that everything shown on screen really works. Cards with
+0.2.0 must be flashed again.
+
+- One core service does the work; a new native interface for Pi Zero,
+  Zero 2 and 3 and a new web interface for Pi 4 and 5 show the same
+  screens. New design, wallpapers and real logos.
+- Fixed: the image did not start its interface, installs, Wi-Fi,
+  recording, casting and most settings had no effect, updates could not
+  be undone after a bad one, the phone remote had no pairing.
+- Browser, player and apps no longer run as root.
+- Removed: HDR, VRR, proxy, voice and Miracast entries, which had no
+  code behind them, and catalog entries that could not be installed.
+- Documentation rewritten to match what exists.
+
 ## Unreleased — OTA + roadmap backends
 
 - OTA updates from GitHub Releases: stable/prerelease channels,

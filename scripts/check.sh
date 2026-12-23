@@ -1,37 +1,58 @@
 #!/usr/bin/env bash
-# PlumeTV local checks: catalog, translations, tests, syntax.
+# PlumeTV checks: catalog, translations, tests, interfaces, syntax.
+# Independent checks run side by side. Anything skipped is said.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+logs="$(mktemp -d)"
+trap 'rm -rf "$logs"' EXIT
+names=() pids=()
 
-echo "== Catalog =="
-python3 tools/validate_catalog.py
+run() {
+  local name="$1"
+  shift
+  "$@" > "$logs/$name" 2>&1 &
+  names+=("$name")
+  pids+=("$!")
+}
 
-echo "== Translations =="
-python3 tools/validate_i18n.py
-
-echo "== Tests =="
-python3 tests/test_validate_catalog.py
-python3 tests/test_remote_server.py
-python3 tests/test_ui_qa.py
-python3 tests/test_system.py
-python3 -m py_compile system/*.py tools/make_ota_bundle.py
-
-echo "== JavaScript syntax =="
-if command -v node >/dev/null 2>&1; then
-  node --check shell/app.js
-  node --check shell/lib.js
-  node tests/test_shell_lib.js
+run catalog python3 tools/validate_catalog.py
+run translations python3 tools/validate_i18n.py
+run catalog-tests python3 tests/test_validate_catalog.py
+run system-tests python3 tests/test_system.py
+run native-interface python3 tests/test_native_ui.py
+run python-syntax python3 -m compileall -q system tools tests
+run image-files bash image/check-payload.sh .
+if command -v node >/dev/null; then
+  run javascript node --check shell/app.js
+  if node -e 'require("playwright")' 2>/dev/null; then
+    run web-interface node tests/test_web_ui.js
+  else
+    echo "SKIP web-interface (Playwright not found)"
+  fi
 else
-  echo "(node not found, skipped)"
+  echo "SKIP javascript (node not found)"
+fi
+if command -v shellcheck >/dev/null; then
+  run shellcheck shellcheck image/*.sh image/files/plumetvctl scripts/*.sh \
+    image/stage-plumetv/prerun.sh image/stage-plumetv/00-plumetv/01-run.sh
+else
+  echo "SKIP shellcheck (not found)"
+fi
+if command -v systemd-analyze >/dev/null; then
+  # Programs of the image do not exist here: only report bad syntax.
+  run units bash -c '! systemd-analyze verify systemd/*.service 2>&1 |
+    grep -E "Unknown|Invalid|Failed to parse|bad unit"'
 fi
 
-echo "== ShellCheck =="
-if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck image/build.sh scripts/check.sh \
-    image/stage-plumetv/prerun.sh \
-    image/stage-plumetv/00-plumetv/01-run.sh
-else
-  echo "(shellcheck not found, skipped)"
-fi
-
-echo "All green."
+failed=0
+for n in "${!names[@]}"; do
+  if wait "${pids[$n]}"; then
+    echo "ok   ${names[$n]} $(grep -oE 'skipped=[0-9]+' "$logs/${names[$n]}" || true)"
+  else
+    failed=1
+    echo "FAIL ${names[$n]}"
+    tail -40 "$logs/${names[$n]}"
+  fi
+done
+[ "$failed" = 0 ] && echo "All green."
+exit "$failed"

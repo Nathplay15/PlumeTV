@@ -1,224 +1,499 @@
-#!/usr/bin/env python3
-"""System backend tests: OTA end-to-end with a fake release server,
-player/store/extras logic. No network, no hardware."""
+"""Core tests: every screen of every model, updates, store, players,
+sessions, phone remote and inputs. No network, no hardware."""
 import hashlib
+import http.client
 import io
 import json
+import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from system import extras, ota, player, store as store_mod  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+from demo_server import demo_core  # noqa: E402
+from system import live, ota, player, server, state  # noqa: E402
+from system import store as store_mod  # noqa: E402
+from system.session import Agent  # noqa: E402
 
-
-def make_bundle(version):
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-        for comp in ota.COMPONENTS:
-            data = f"{comp} {version}".encode()
-            info = tarfile.TarInfo(f"{comp}/file.txt")
-            info.size = len(data)
-            tar.addfile(info, io.BytesIO(data))
-        # shell health marker
-        data = b"<html></html>"
-        info = tarfile.TarInfo("shell/index.html")
-        info.size = len(data)
-        tar.addfile(info, io.BytesIO(data))
-        data = version.encode()
-        info = tarfile.TarInfo("VERSION")
-        info.size = len(data)
-        tar.addfile(info, io.BytesIO(data))
-    return buf.getvalue()
+MODELS = ("zero", "zero2", "pi3", "pi4", "pi5")
 
 
-class FakeResponse(io.BytesIO):
+def wait_for(test, timeout=8):
+    end = time.time() + timeout
+    while time.time() < end:
+        if test():
+            return True
+        time.sleep(.02)
+    return False
+
+
+class Reply(io.BytesIO):
     def __init__(self, data):
         super().__init__(data)
         self.headers = {"Content-Length": str(len(data))}
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *a):
-        self.close()
+def make_bundle(version, extra=()):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        files = {f"{c}/file.txt": f"{c} {version}" for c in ota.COMPONENTS}
+        files["VERSION"] = version
+        for name, text in [*files.items(), *extra]:
+            info = tarfile.TarInfo(name)
+            info.size = len(text)
+            tar.addfile(info, io.BytesIO(text.encode()))
+    return buf.getvalue()
+
+
+class ScreensTest(unittest.TestCase):
+    """Follow every link of the interface, like a very patient user."""
+
+    def crawl(self, core, start="home", limit=400):
+        todo, seen, actions = [start, "live", "search?q=art", "store",
+                               "settings"], set(), set()
+        while todo and len(seen) < limit:
+            path = todo.pop(0)
+            if path in seen:
+                continue
+            seen.add(path)
+            page = core.screen(path)
+            self.assertIn("rows", page, path)
+            self.assertNotIn("error", page, path)
+            items = [i for r in page["rows"] for i in r["items"]]
+            self.assertTrue(items or page.get("text") or page.get("empty")
+                            or page.get("hero")
+                            or page["layout"] != "rows", f"{path} is empty")
+            if path != start:
+                self.assertTrue(page["title"] or page.get("hero")
+                                or page["layout"] in ("search", "slideshow"),
+                                path)
+            for item in items:
+                for entry in [item, *(item.get("menu") or [])]:
+                    self.assertTrue(entry.get("title"), f"{path}: {entry}")
+                    do = entry.get("open") or {}
+                    if do.get("screen"):
+                        # One detail page per kind is enough.
+                        todo.append(do["screen"])
+                    if do.get("action"):
+                        actions.add(do["action"])
+        return seen, actions
+
+    def test_no_dead_end(self):
+        for model in ("zero", "pi5"):
+            with self.subTest(model=model):
+                core = demo_core(model)
+                seen, actions = self.crawl(core)
+                self.assertGreater(len(seen), 60)
+                for name in actions:
+                    self.assertTrue(hasattr(core, f"do_{name}"), name)
+
+    def test_first_start_reaches_home(self):
+        core = demo_core("zero", new=True)
+        self.assertFalse(core.boot()["onboarded"])
+        seen, _ = self.crawl(core, "welcome", 12)
+        self.assertIn("welcome", seen)
+
+    def test_store_only_lists_what_runs(self):
+        for model in MODELS:
+            core = demo_core(model)
+            for app in core.store.available():
+                self.assertIn(model, app["models"])
+            if model in state.LIGHT:
+                self.assertFalse([a for a in core.store.available()
+                                  if a["type"] == "web"])
+
+    def test_error_answers_are_messages(self):
+        core = demo_core("pi5")
+        out = core.action("no-such-action", {})
+        self.assertTrue(out["error"])
+        self.assertTrue(out["toast"])
+
+    def test_every_text_exists(self):
+        import re
+        english = json.loads((HERE.parent / "shell/i18n/en.json").read_text())
+        used = set()
+        for path in (HERE.parent / "system").glob("*.py"):
+            used |= set(re.findall(r'(?:\bt|\.t)\("([a-z0-9_]+)"',
+                                   path.read_text("utf-8")))
+        self.assertGreater(len(used), 100)
+        self.assertEqual(sorted(used - set(english)), [])
+
+
+class StateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_bad_values_never_enter(self):
+        self.assertEqual(state.coerce("volume", 300), 100)
+        with self.assertRaises((ValueError, KeyError)):
+            state.coerce("theme", "../../etc")
+
+    def test_survives_a_damaged_file(self):
+        st = state.State(self.tmp.name, model="pi5")
+        st.settings["volume"] = 35
+        st.save()
+        self.assertEqual(state.State(self.tmp.name, model="pi5")
+                         .settings["volume"], 35)
+        for path in Path(self.tmp.name).glob("*.json"):
+            path.write_text("{broken")
+        self.assertEqual(state.State(self.tmp.name, model="pi5")
+                         .settings["volume"],
+                         state.DEFAULT_SETTINGS["volume"])
+
+    def test_pin_is_hashed(self):
+        stored = state.hash_pin("1234")
+        self.assertNotIn("1234", json.dumps(stored))
+        self.assertTrue(state.check_pin(stored, "1234"))
+        self.assertFalse(state.check_pin(stored, "1235"))
+
+    def test_models(self):
+        for text, model in (("raspberrypi,model-zero-w\0brcm,bcm2835", "zero"),
+                            ("raspberrypi,model-zero-2-w\0brcm,bcm2837",
+                             "zero2"),
+                            ("raspberrypi,3-model-b-plus\0brcm,bcm2837",
+                             "pi3"),
+                            ("raspberrypi,4-model-b\0brcm,bcm2711", "pi4"),
+                            ("raspberrypi,5-model-b\0brcm,bcm2712", "pi5")):
+            self.assertEqual(state.detect_model(text), model)
+
+
+class LiveTest(unittest.TestCase):
+    def test_playlist_with_commas_and_junk(self):
+        found, _ = live.parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="a" '
+                               'group-title="Info, sport",Chaîne, Une\n'
+                               "http://x/1.m3u8\njunk\n")
+        self.assertEqual(found[0]["name"], "Chaîne, Une")
+        self.assertEqual(found[0]["group"], "Info, sport")
+
+    def test_recording_copies(self):
+        cmd = live.record_command("http://x/1", "/tmp/a.ts", 60)
+        self.assertIn("copy", cmd)
+
+
+class PlayerTest(unittest.TestCase):
+    settings = dict(state.DEFAULT_SETTINGS)
+
+    def test_command_per_model(self):
+        light = player.mpv_command("http://x", "zero", self.settings)
+        self.assertIn("--gpu-context=drm", light)
+        full = player.mpv_command("http://x", "pi5", self.settings)
+        self.assertIn("--gpu-context=wayland", full)
+        self.assertEqual(full[-2:], ["--", "http://x"])
+
+    def test_refuses_local_files_outside_media(self):
+        self.assertFalse(player.valid_url("/etc/shadow", ["/media"]))
+        self.assertFalse(player.valid_url("file:///etc/shadow"))
+        self.assertTrue(player.valid_url("https://a.b/c.m3u8"))
+
+    @unittest.skipUnless(shutil.which("mpv"), "mpv not installed")
+    def test_mpv_accepts_our_options(self):
+        for model in MODELS:
+            cmd = player.mpv_command("av://lavfi:testsrc", model,
+                                     self.settings, title="x", start=1)
+            cmd = [c for c in cmd if not c.startswith("--input-ipc")]
+            done = subprocess.run([*cmd[:-2], "--version"],
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+
+class StoreTest(unittest.TestCase):
+    def test_install_remove(self):
+        calls = []
+
+        def runner(cmd, **_):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        with tempfile.TemporaryDirectory() as tmp:
+            st = store_mod.Store(HERE.parent, tmp, "pi5", runner)
+            self.assertTrue(st.install("kodi")[0])
+            self.assertIn("kodi", calls[-1])
+            self.assertIn("kodi", store_mod.Store(HERE.parent, tmp, "pi5")
+                          .registry)
+            self.assertTrue(st.uninstall("kodi")[0])
+            self.assertFalse(store_mod.Store(HERE.parent, tmp, "zero", runner)
+                             .install("netflix-web")[0])
+            self.assertFalse(st.apt(["--allow-unauthenticated"])[0])
 
 
 class OtaTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        base = Path(self.tmp.name)
-        self.root = base / "opt"
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.root = self.base / "opt"
         for comp in ota.COMPONENTS:
             (self.root / comp).mkdir(parents=True)
             (self.root / comp / "file.txt").write_text("old")
-        (self.root / "shell" / "index.html").write_text("<html>")
         (self.root / "VERSION").write_text("0.2.0")
-        self.bundle = make_bundle("0.3.0")
-        digest = hashlib.sha256(self.bundle).hexdigest()
-        self.sums = f"{digest}  plumetv-bundle-0.3.0.tar.gz\n".encode()
-        releases = [{
-            "tag_name": "v0.3.0", "prerelease": False, "draft": False,
-            "body": "notes",
-            "assets": [
-                {"name": "plumetv-bundle-0.3.0.tar.gz",
-                 "browser_download_url": "https://x/bundle",
-                 "size": len(self.bundle)},
-                {"name": "SHA256SUMS",
-                 "browser_download_url": "https://x/sums"},
-            ]}]
-        self.files = {"https://x/bundle": self.bundle,
-                      "https://x/sums": self.sums}
-        self.releases = releases
+        bundle = make_bundle("0.3.0")
+        name = "plumetv-bundle-0.3.0.tar.gz"
+        self.files = {"https://x/bundle": bundle, "https://x/sums":
+                      f"{hashlib.sha256(bundle).hexdigest()}  {name}\n"
+                      .encode()}
+        self.releases = [{"tag_name": "v0.3.0", "assets": [
+            {"name": name, "browser_download_url": "https://x/bundle"},
+            {"name": "SHA256SUMS",
+             "browser_download_url": "https://x/sums"}]}]
+        self.mgr = ota.OtaManager(
+            self.root, self.base / "state", self.base / "key.pem",
+            lambda url: Reply(json.dumps(self.releases).encode()
+                              if "api.github" in url else self.files[url]),
+            units=self.base / "none")
 
-        def opener(url):
-            if "api.github.com" in url:
-                return FakeResponse(json.dumps(self.releases).encode())
-            return FakeResponse(self.files[url])
-
-        self.mgr = ota.OtaManager(root=self.root,
-                                  state_dir=base / "state",
-                                  pubkey=base / "no-key.pem",
-                                  opener=opener)
-
-    def tearDown(self):
-        self.tmp.cleanup()
+    def update(self):
+        return self.mgr.apply(self.mgr.check())
 
     def test_versions(self):
-        self.assertEqual(ota.compare_versions("1.0.0", "0.9.9"), 1)
-        self.assertEqual(ota.compare_versions("1.0.0-beta", "1.0.0"), -1)
-        self.assertEqual(ota.compare_versions("v1.0.0", "1.0.0"), 0)
+        for a, b, want in (("1.0.0", "0.9.9", 1), ("1.0.0-beta", "1.0.0", -1),
+                           ("v1.0.0", "1.0.0", 0),
+                           ("1.0.0-beta.10", "1.0.0-beta.2", 1)):
+            self.assertEqual(ota.compare_versions(a, b), want)
 
-    def test_channel_filter(self):
+    def test_channel(self):
         rel = [dict(self.releases[0], prerelease=True)]
         self.assertIsNone(ota.pick_release(rel, "0.2.0", "stable"))
-        self.assertIsNotNone(ota.pick_release(rel, "0.2.0", "prerelease"))
-        self.assertIsNone(ota.pick_release(rel, "0.3.0", "prerelease"))
+        self.assertTrue(ota.pick_release(rel, "0.2.0", "prerelease"))
 
-    def test_apply_and_rollback(self):
-        found = self.mgr.check("stable")
-        self.assertEqual(found["version"], "0.3.0")
-        result = self.mgr.apply(found)
-        self.assertTrue(result["ok"], result)
-        self.assertEqual(self.mgr.current_version(), "0.3.0")
-        self.assertEqual(
-            (self.root / "shell" / "file.txt").read_text(), "shell 0.3.0")
-        # health ok keeps it
-        self.assertEqual(self.mgr.boot_health(True)["action"], "keep")
-        # manual rollback restores backup
+    def test_update_then_manual_rollback(self):
+        self.assertTrue(self.update()["ok"])
+        self.assertEqual((self.root / "shell/file.txt").read_text(),
+                         "shell 0.3.0")
+        self.assertEqual(ota.main(self.mgr, .1, lambda: True), "keep")
         self.assertTrue(self.mgr.rollback()["ok"])
         self.assertEqual(self.mgr.current_version(), "0.2.0")
 
-    def test_bad_checksum_refused(self):
-        self.files["https://x/sums"] = b"0" * 64 + b"  plumetv-bundle-0.3.0.tar.gz\n"
-        found = self.mgr.check("stable")
-        result = self.mgr.apply(found)
-        self.assertFalse(result["ok"])
+    def test_bad_checksum(self):
+        self.files["https://x/bundle"] += b"x"
+        self.assertFalse(self.update()["ok"])
         self.assertEqual(self.mgr.current_version(), "0.2.0")
 
-    def test_unhealthy_boots_auto_rollback(self):
-        found = self.mgr.check("stable")
-        self.assertTrue(self.mgr.apply(found)["ok"])
-        self.assertEqual(self.mgr.boot_health(False)["action"], "retry")
-        self.assertEqual(self.mgr.boot_health(False)["action"], "retry")
-        self.assertEqual(self.mgr.boot_health(False)["action"], "rollback")
-        self.assertEqual(self.mgr.current_version(), "0.2.0")
+    def test_signature_required_with_a_key(self):
+        (self.base / "key.pem").write_text("key")
+        self.assertFalse(self.update()["ok"])
 
-    def test_safe_extract_refuses_traversal(self):
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-            info = tarfile.TarInfo("../evil.txt")
-            info.size = 1
-            tar.addfile(info, io.BytesIO(b"x"))
-        evil = Path(self.tmp.name) / "evil.tar.gz"
-        evil.write_bytes(buf.getvalue())
+    @unittest.skipUnless(shutil.which("openssl"), "openssl not installed")
+    def test_real_signature(self):
+        def ssl(*args):
+            subprocess.run(["openssl", *args], check=True,
+                           capture_output=True, cwd=self.base)
+        ssl("genpkey", "-algorithm", "ed25519", "-out", "private.pem")
+        ssl("pkey", "-in", "private.pem", "-pubout", "-out", "key.pem")
+        (self.base / "sums").write_bytes(self.files["https://x/sums"])
+        ssl("pkeyutl", "-sign", "-inkey", "private.pem", "-rawin", "-in",
+            "sums", "-out", "sig")
+        self.files["https://x/sig"] = (self.base / "sig").read_bytes()
+        self.releases[0]["assets"].append({
+            "name": "SHA256SUMS.sig", "browser_download_url": "https://x/sig"})
+        self.assertTrue(self.update().get("signed"))
+
+    def test_dead_interface_brings_the_old_version_back(self):
+        self.assertTrue(self.update()["ok"])
+        boots = []
+
+        def boot():
+            return ota.main(self.mgr, .05, lambda: False, lambda: True,
+                            lambda: boots.append(1))
+        self.assertEqual([boot(), boot(), boot()],
+                         ["retry", "retry", "rollback"])
+        self.assertEqual(self.mgr.current_version(), "0.2.0")
+        self.assertEqual(len(boots), 3)
+
+    def test_no_screen_is_not_a_failure(self):
+        self.update()
+        self.assertEqual(ota.main(self.mgr, .05, lambda: False,
+                                  lambda: False), "no-display")
+
+    def test_traversal_refused(self):
+        evil = self.base / "evil.tar.gz"
+        evil.write_bytes(make_bundle("1.0.0", [("../evil.txt", "x")]))
         with self.assertRaises(ValueError):
-            ota.safe_extract(evil, Path(self.tmp.name) / "out")
+            ota.safe_extract(evil, self.base / "out")
 
 
-class PlayerTest(unittest.TestCase):
-    def test_mpv_hwdec_per_model(self):
-        self.assertIn("--hwdec=v4l2m2m-copy",
-                      player.mpv_command("http://x", "zero"))
-        self.assertIn("--hwdec=v4l2request",
-                      player.mpv_command("http://x", "pi5"))
+class SessionTest(unittest.TestCase):
+    """Real processes."""
 
-    def test_record_copy_no_reencode(self):
-        cmd = player.record_command("http://x", "/tmp/a.ts", 60)
-        self.assertIn("copy", cmd)
-        self.assertEqual(player.recording_filename("France 2", "2026-12-21T20:00"),
-                         "France-2-202612212000.ts")
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.screen, self.events = [], []
+        self.agent = Agent(tmp.name, lambda: self.screen.append("free"),
+                           lambda: self.screen.append("back"),
+                           self.events.append)
+        self.addCleanup(self.agent.stop)
 
-    def test_jellyfin_resume_and_transcode_on_zero(self):
-        def opener(req, timeout=0):
-            return FakeResponse(json.dumps({"Items": [{
-                "Id": "1", "Name": "Film", "Type": "Movie",
-                "UserData": {"PlaybackPositionTicks": 600_000_000}}]}
-            ).encode())
-        client = player.JellyfinClient("http://nas:8096", "tok", "u1",
-                                       opener=opener)
-        items = client.resume_items()
-        self.assertEqual(items[0]["resume_seconds"], 60)
-        self.assertIn("VideoCodec=h264", client.playback_url("1", "zero"))
-        self.assertIn("Static=true", client.playback_url("1", "pi5"))
+    def test_program_end_gives_the_screen_back(self):
+        self.agent.launch(["sh", "-c", "exit 3"], "gui")
+        self.assertTrue(wait_for(lambda: self.events))
+        self.assertEqual(self.events[0]["code"], 3)
+        self.assertEqual(self.screen, ["free", "back"])
+
+    def test_stop_kills_the_whole_family(self):
+        with tempfile.NamedTemporaryFile("r") as out:
+            self.agent.launch(["sh", "-c", f"trap '' TERM; sh -c 'trap \"\" "
+                               f"TERM; echo $$ > {out.name}; sleep 60'"],
+                              "gui")
+            self.assertTrue(wait_for(lambda: Path(out.name).read_text()
+                                     .strip()))
+            child = int(Path(out.name).read_text())
+        self.agent.handle({"cmd": "stop"})
+
+        def gone():
+            try:
+                stat = Path(f"/proc/{child}/stat").read_text()
+                return stat.rsplit(")", 1)[1].split()[0] == "Z"
+            except OSError:
+                return True
+        self.assertTrue(wait_for(gone))
+        self.assertTrue(wait_for(lambda: self.events))
+        self.assertTrue(self.events[0]["stopped"])
+
+    def test_music_leaves_the_interface(self):
+        self.agent.launch(["sleep", "30"], "audio")
+        self.agent.stop()
+        self.assertEqual(self.screen, [])
+
+    def test_missing_program(self):
+        out = self.agent.launch(["/no/such/program"], "gui")
+        self.assertFalse(out["ok"])
+        self.assertEqual(self.screen, ["free", "back"])
 
 
-class StoreTest(unittest.TestCase):
-    def test_web_install_profile_and_uninstall(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            st = store_mod.Store(root=tmp, data_dir=f"{tmp}/data")
-            manifest = {"id": "x-web", "name": "X", "type": "web",
-                        "models": ["pi4", "pi5"],
-                        "install": {"method": "web-app",
-                                    "url": "https://example.com"},
-                        "permissions": ["network"], "version": "1"}
-            self.assertFalse(st.install(manifest, "zero")["ok"])
-            self.assertTrue(st.install(manifest, "pi5")["ok"])
-            self.assertTrue(Path(tmp, "data", "x-web", "profile").is_dir())
-            self.assertEqual(st.permissions_of("x-web"), ["network"])
-            self.assertTrue(st.uninstall("x-web")["ok"])
-            self.assertFalse(Path(tmp, "data", "x-web").exists())
+class ServerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.core = demo_core("pi5")
+        cls.ports = []
+        cls.servers = [server.make_server(cls.core, ("127.0.0.1", 0), h)
+                       for h in (server.TvHandler, server.RemoteHandler)]
+        for srv in cls.servers:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            cls.ports.append(srv.server_address[1])
+
+    @classmethod
+    def tearDownClass(cls):
+        for srv in cls.servers:
+            srv.shutdown()
+            srv.server_close()
+
+    def ask(self, which, path, body=None, **headers):
+        conn = http.client.HTTPConnection("127.0.0.1", self.ports[which],
+                                          timeout=10)
+        headers = {k.replace("_", "-"): v for k, v in headers.items()}
+        if body is not None:
+            headers.setdefault("Content-Type", "application/json")
+        conn.request("POST" if body is not None else "GET", path,
+                     json.dumps(body) if body is not None else None, headers)
+        resp = conn.getresponse()
+        data = resp.read()
+        conn.close()
+        return resp, data
+
+    def test_tv_api_is_closed_to_web_pages(self):
+        ok, _ = self.ask(0, "/api/boot", X_PlumeTV="1")
+        self.assertEqual(ok.status, 200)
+        for bad in ({}, {"X_PlumeTV": "1", "Host": "evil.example"},
+                    {"X_PlumeTV": "1", "Sec_Fetch_Site": "cross-site"}):
+            resp, _ = self.ask(0, "/api/boot", **bad)
+            self.assertEqual(resp.status, 403, bad)
+
+    def test_static_files_stay_in_the_shell(self):
+        self.assertEqual(self.ask(0, "/index.html")[0].status, 200)
+        for path in ("/../VERSION", "/..%2fVERSION", "/../system/core.py"):
+            self.assertEqual(self.ask(0, path)[0].status, 404, path)
+
+    def test_phone_pairing(self):
+        with mock.patch.object(server.time, "sleep"):
+            self.assertEqual(self.ask(1, "/api/key", {"key": "up"})[0]
+                             .status, 401)
+            wrong = "000000" if self.core.pair_code != "000000" else "1"
+            first = self.core.pair_code
+            for _ in range(5):
+                self.assertEqual(self.ask(1, "/api/pair", {"code": wrong})[0]
+                                 .status, 403)
+            self.assertNotEqual(self.core.pair_code, first)
+            resp, _ = self.ask(1, "/api/pair", {"code": self.core.pair_code})
+        self.assertEqual(resp.status, 200)
+        cookie = resp.headers["Set-Cookie"].split(";")[0]
+        resp, _ = self.ask(1, "/api/key", {"key": "up"}, Cookie=cookie)
+        self.assertEqual(resp.status, 200)
+        self.assertEqual(self.core.events[-1]["key"], "up")
+        resp, _ = self.ask(1, "/api/key", {"key": "reboot"}, Cookie=cookie)
+        self.assertEqual(resp.status, 400)
 
 
-class ExtrasTest(unittest.TestCase):
-    def test_cast_per_model(self):
-        self.assertNotIn("airplay_video", extras.cast_commands("zero"))
-        self.assertIn("airplay_video", extras.cast_commands("pi5"))
-        self.assertIn("dlna", extras.cast_commands("zero"))
+try:
+    import evdev
+except ImportError:
+    evdev = None
 
-    def test_bluetooth_parse(self):
-        devices = extras.parse_bluetooth_devices(
-            "Device AA:BB:CC:DD:EE:FF Xbox Controller\nnoise")
-        self.assertEqual(devices[0]["name"], "Xbox Controller")
 
-    def test_import_settings(self):
-        result = extras.import_settings(
-            {"settings": {"theme": "dark", "aiApiKey": "secret",
-                          "volume": "loud"}},
-            {"theme": "midnight", "volume": 60})
-        self.assertEqual(result["settings"]["theme"], "dark")
-        self.assertEqual(result["settings"]["volume"], 60)
-        self.assertIn("aiApiKey", result["skipped"])
+@unittest.skipUnless(evdev, "evdev not installed")
+class InputsTest(unittest.TestCase):
+    def setUp(self):
+        from system import inputs
+        self.mod, self.sent = inputs, []
+        test = self
 
-    def test_vpn_and_voice_and_sync(self):
-        self.assertTrue(extras.validate_wireguard_config("[Interface]"))
-        self.assertEqual(extras.voice_search_query("Recherche Dune"), "dune")
-        merged = extras.sync_merge(
-            [{"key": "a", "updated": 1}],
-            [{"key": "a", "updated": 2, "deleted": True}])
-        self.assertEqual(merged, [])
+        class Output:
+            def __init__(self, *_, **__):
+                pass
 
-    def test_wallpaper_and_offline(self):
-        entries = [{"id": "a", "size_mb": 40, "last_used": 1},
-                   {"id": "b", "size_mb": 40, "last_used": 2}]
-        self.assertEqual(extras.wallpaper_cache_evictions(entries, 50), ["a"])
-        plan = extras.offline_download_plan(
-            [{"id": "x", "size_gb": 6, "watched": True},
-             {"id": "y", "size_gb": 6, "watched": False}], 8)
-        self.assertEqual(plan["keep"], ["y"])
+            def write(self, kind, code, value):
+                test.sent.append((kind, code, value))
+
+            def syn(self):
+                pass
+        patch = mock.patch.object(inputs.evdev, "UInput", Output)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.core = demo_core("pi5")
+        self.inputs = inputs.Inputs(self.core)
+
+    def pad(self, code, value):
+        e = self.mod.e
+        self.inputs.on_pad(mock.Mock(path="/dev/x"), mock.Mock(
+            type=e.EV_KEY, code=code, value=value))
+
+    def test_pad_buttons_are_keys(self):
+        e = self.mod.e
+        self.pad(e.BTN_SOUTH, 1)
+        self.pad(e.BTN_SOUTH, 0)
+        self.assertEqual(self.sent, [(e.EV_KEY, e.KEY_ENTER, 1),
+                                     (e.EV_KEY, e.KEY_ENTER, 0)])
+
+    def test_long_back_goes_home(self):
+        self.pad(self.mod.e.BTN_EAST, 1)
+        self.inputs.held["back"][0] -= 2
+        self.inputs.held["back"][1] = 0
+        self.inputs.repeat()
+        self.assertEqual(self.core.events[-1]["type"], "home")
+
+    def test_pointer_mode_moves_the_mouse(self):
+        e = self.mod.e
+        self.inputs.set_mode("pointer")
+        self.inputs.tap("right")
+        self.assertEqual(self.sent[0][:2], (e.EV_REL, e.REL_X))
+
+    def test_games_own_the_pad(self):
+        self.inputs.set_mode("game")
+        self.pad(self.mod.e.BTN_SOUTH, 1)
+        self.assertEqual(self.sent, [])
+
+    def test_accents_are_typed(self):
+        e = self.mod.e
+        self.inputs.type_text("éA")
+        self.assertEqual([c for _, c, v in self.sent if v],
+                         [e.KEY_E, e.KEY_LEFTSHIFT, e.KEY_A])
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    unittest.main()

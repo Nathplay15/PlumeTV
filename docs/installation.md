@@ -1,63 +1,43 @@
-# Installation and image builds
+# Installation
 
-> ⚠️ PlumeTV images have not yet been validated on real hardware.
-> This page describes the planned build chain and its status.
-
-## Pick your image
+> Not yet validated on a real Raspberry Pi. Use a spare card.
 
 | Your Pi | Image |
 |---|---|
-| Pi Zero, Pi Zero W, Pi Zero 2 W, Pi 3 | `plumetv-lite` |
-| Pi 4, Pi 5 | `plumetv-full` |
+| Zero, Zero W, Zero 2 W, 3 | `plumetv-lite` |
+| 4, 5 | `plumetv-full` |
 
-## Flashing (once images are published)
+1. Take the image from the releases, or from a run of **Build SD
+   images** in the Actions tab.
+2. Write it on a card (8 GB or more) with
+   [Raspberry Pi Imager](https://www.raspberrypi.com/software/), "Use
+   custom image". Do not apply Imager's own settings.
+3. Card, HDMI, then power. The first start enlarges the card and takes
+   longer.
 
-1. Download your profile's image from the GitHub releases.
-2. Flash it to a microSD card (8 GB minimum) with
-   [Raspberry Pi Imager](https://www.raspberrypi.com/software/) or `dd`.
-3. Insert the card, plug in HDMI, then power.
-4. The first-boot wizard sets language, Wi-Fi/Ethernet and timezone,
-   using the remote.
+## Console access
 
-## Building an image yourself
-
-Requirements: a Linux machine (or pi-gen's Docker container).
+No password works on a new image, and SSH is off. To open it, mount the
+card's second partition on a Linux computer and set one:
 
 ```bash
-# Light profile (Pi Zero / Pi 3)
-./image/build.sh lite
-
-# Full profile (Pi 4 / Pi 5)
-./image/build.sh full
+sudo chroot /mnt passwd plumetv
 ```
 
-The script clones pi-gen if needed, applies the profile configuration
-(`image/config-lite` or `image/config-full`) and the PlumeTV stage
-(`image/stage-plumetv/`), which installs the interface, systemd
-services, fonts and catalog.
+(On a computer that is not a Pi this needs `qemu-user-static`.) Then
+Ctrl+Alt+F2 on the box gives a console, and
+`sudo systemctl enable --now ssh` opens SSH.
 
-Build modes (`PLUMETV_BUILD_MODE=auto|direct|docker`, default `auto`):
-
-- **direct**: pi-gen runs on the machine itself as root (via `sudo`),
-  with its host dependencies installed by apt in CI
-  (`qemu-user-static` + binfmt for armhf emulation, loop devices for
-  the image export). This is what GitHub Actions uses: the runner's
-  Docker network could not resolve Debian mirrors during the build,
-  while the host network works.
-- **docker**: pi-gen's `build-docker.sh`, kept for local machines.
-- **auto**: direct in CI or when already root, docker otherwise.
-
-GitHub Actions CI (`.github/workflows/build-images.yml`) builds both
-profiles in direct mode and publishes images as artifacts (and as
-release assets on version tags); official releases will come after
-real-hardware validation.
-
-## Trying without a Pi
-
-The interface prototype runs in a browser:
+## Build an image
 
 ```bash
-cd shell && python3 -m http.server 8080
-# http://localhost:8080 — arrow keys, Enter, Esc
-# ?model=pi5 for the full profile, ?lang=ar for Arabic (RTL)
+./image/build.sh lite    # or full; Linux, about 45 minutes
+```
+
+`PLUMETV_BUILD_MODE=direct|docker` chooses where pi-gen runs.
+
+## Without a Pi
+
+```bash
+python3 tests/demo_server.py pi5     # then http://localhost:8080
 ```

@@ -1,7 +1,7 @@
 """PlumeTV updates over the air.
 
 Channel: GitHub Releases of Nathplay15/PlumeTV. A release ships
-``plumetv-bundle-<version>.tar.gz`` (interface, catalog, apps, system,
+``plumetv-bundle-<version>.tar.gz`` (interface, catalog, system,
 systemd units, VERSION) plus ``SHA256SUMS`` and, when a signing key is
 configured, ``SHA256SUMS.sig`` (detached OpenSSL signature).
 
@@ -34,7 +34,7 @@ from pathlib import Path
 
 REPO = "Nathplay15/PlumeTV"
 RELEASES_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=20"
-COMPONENTS = ("shell", "catalog", "apps", "system", "tools", "systemd")
+COMPONENTS = ("shell", "catalog", "system", "tools", "systemd")
 UNITS = Path("/etc/systemd/system")
 MAX_BOOT_ATTEMPTS = 3
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")

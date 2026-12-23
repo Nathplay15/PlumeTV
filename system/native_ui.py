@@ -157,6 +157,9 @@ class Fonts:
         x, y = xy
         runs = self.runs(text)
         for name, part in reversed(runs) if rtl else runs:
+            if rtl:  # the space between two scripts changes side
+                body = part.rstrip()
+                part = " " * (len(part) - len(body)) + body
             font = self.get(name, size, weight)
             pen.text((x, y), part, font=font, fill=color, anchor="ls")
             x += font.getlength(part)
@@ -345,7 +348,7 @@ class UI:
         return False
 
     def listener(self):
-        since = 0
+        since = self.boot["event"]
         while True:
             try:
                 data = api(f"/api/events?since={since}", timeout=40)
@@ -412,7 +415,6 @@ class UI:
     def show(self, keep=False):
         self.load_id += 1
         ident, top = self.load_id, self.stack[-1]
-        old = self.current_focus() if keep else top.get("focus")
         self.refresh_at = 0
         if not keep:
             self.slow_at = time.time() + .4
@@ -423,7 +425,9 @@ class UI:
             if not isinstance(data, dict):
                 self.refresh_at = time.time() + 1.5
                 return
-            self.set_view(data, old, keep)
+            # The user may have moved while this was loading.
+            self.set_view(data, self.current_focus() if keep
+                          else top.get("focus"), keep)
         self.later(lambda: api("/api/screen?path=" + urllib.parse.quote(
             top["path"], safe=""), timeout=60), done)
 
@@ -874,7 +878,7 @@ class UI:
                                    stop))
 
     def toast(self, text, icon="about"):
-        self.toast_text = (text, icon)
+        self.toast_text = (text.removeprefix("✓ "), icon)
         self.toast_end = time.time() + 3.8
         self.dirty = True
 
@@ -1837,6 +1841,7 @@ def dump(value):
 
 def run(agent):
     from .session import wait_core
+    os.environ.setdefault("SDL_VIDEODRIVER", "kmsdrm")
     wait_core()
     ui = UI(agent)
     agent.before, agent.after = ui.before, ui.after

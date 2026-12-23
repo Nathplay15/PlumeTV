@@ -1,7 +1,6 @@
 name: Build SD images
 
-# Manual builds or version tags. Produced images are test artifacts
-# until validated on real hardware (Pi Zero first).
+# By hand for a test, or on a version tag for a release.
 on:
   workflow_dispatch:
   push:
@@ -9,16 +8,20 @@ on:
 
 permissions:
   contents: write
-  
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         profile: [lite, full]
     steps:
       - uses: actions/checkout@v4
+      - name: Tag and VERSION must agree
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
       - name: Build image (${{ matrix.profile }})
         env:
           PLUMETV_PROFILE: ${{ matrix.profile }}
@@ -28,19 +31,26 @@ jobs:
         with:
           name: plumetv-${{ matrix.profile }}
           path: image/work-${{ matrix.profile }}/deploy/*.img.xz
-          if-no-files-found: warn
-      - name: Upload image to release
+          if-no-files-found: error
+          compression-level: 0
+      - name: Build update bundle
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
+        env:
+          # Optional, see docs/ota.md.
+          SIGNING_KEY: ${{ secrets.PLUMETV_SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+            export PLUMETV_SIGNING_KEY="$RUNNER_TEMP/key.pem"
+          fi
+          python3 tools/make_ota_bundle.py
+          rm -f "$RUNNER_TEMP/key.pem"
+      - name: Upload to the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: image/work-${{ matrix.profile }}/deploy/*.img.xz
-      - name: Build OTA bundle
-        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
-        run: python3 tools/make_ota_bundle.py
-      - name: Upload OTA bundle to release
-        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
-        uses: softprops/action-gh-release@v2
-        with:
           files: |
+            image/work-${{ matrix.profile }}/deploy/*.img.xz
             dist/plumetv-bundle-*.tar.gz
             dist/SHA256SUMS
+            dist/SHA256SUMS.sig
