@@ -38,10 +38,19 @@ def guide():
     return "".join([*out, "</tv>"])
 
 
+SOUNDS = [{"Type": "Audio", "Index": 0, "Language": "eng", "Codec": "ac3",
+           "IsDefault": True},
+          {"Type": "Audio", "Index": 1, "Language": "fre", "Codec": "ac3"}]
+
+
 def jelly_items():
     return [{"Id": f"f{n}", "Name": name, "Type": "Movie",
              "ProductionYear": year, "RunTimeTicks": 6000 * 10**7,
-             "ImageTags": {"Primary": "x"}, "Overview":
+             "ImageTags": {"Primary": "x"}, "MediaStreams": [
+                 *SOUNDS, {"Type": "Subtitle", "Index": 2, "Codec": "subrip",
+                           "Language": "fre"},
+                 {"Type": "Subtitle", "Index": 3, "Codec": "subrip",
+                  "Language": "eng"}], "Overview":
              "Un court métrage libre de la Blender Foundation.",
              "UserData": {"PlaybackPositionTicks":
                           2400 * 10**7 if n < 3 else 0}}
@@ -131,10 +140,12 @@ def answer(url, data):
                 "Id": "src", "SupportsDirectPlay": "/f0/" in u.path,
                 "TranscodingUrl": "/videos/x/master.m3u8?ApiKey=t&"
                 "VideoBitrate=39000000", "MediaStreams": [
-                    {"Language": "fre", "DeliveryMethod": "External",
-                     "DeliveryUrl": "/Videos/x/fr.srt"},
-                    {"Language": "eng", "DeliveryMethod": "External",
-                     "DeliveryUrl": "/Videos/x/en.srt"}]}]}
+                    {"Type": "Subtitle", "Index": 2, "IsExternal": True,
+                     "Language": "fre", "Codec": "subrip",
+                     "DeliveryUrl": "/Videos/x/fr.subrip"},
+                    {"Type": "Subtitle", "Index": 3, "IsExternal": True,
+                     "Language": "eng", "Codec": "subrip",
+                     "DeliveryUrl": "/Videos/x/en.srt"}, *SOUNDS]}]}
         if "AuthenticateByName" in u.path:
             if json.loads(data)["Pw"] != "secret":
                 raise urllib.error.HTTPError(url, 401, "no", Message(), None)

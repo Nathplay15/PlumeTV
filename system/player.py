@@ -62,7 +62,8 @@ def valid_url(url, roots=()):
 
 def mpv_command(url, model, settings, title="", start=0, audio=False,
                 live=False, playlist_start=None, ytdl=None,
-                sound="", agent="", subs=(), card=None):
+                sound="", agent="", subs=(), card=None,
+                sound_track=None, text_track=None):
     """ytdl: path of yt-dlp, when the list has pages of channels;
     sound: address of a separate sound track; card: see tv_sound."""
     cmd = ["mpv", f"--config-dir={HERE / 'mpv'}",
@@ -74,6 +75,10 @@ def mpv_command(url, model, settings, title="", start=0, audio=False,
     if sound:
         cmd.append(f"--audio-file={sound}")
     cmd += [f"--sub-file={s}" for s in subs]
+    if sound_track is not None:
+        cmd.append(f"--aid={sound_track + 1}")
+    if text_track is not None:
+        cmd.append(f"--sid={text_track + 1 if text_track >= 0 else 'no'}")
     if agent:
         cmd.append(f"--user-agent={agent}")
     if audio:
@@ -113,6 +118,55 @@ def mpv_command(url, model, settings, title="", start=0, audio=False,
     else:
         cmd.append("--ytdl=no")
     return [*cmd, "--", url]
+
+
+# Three letters of each language, as films write them.
+SPOKEN = {
+    "en": "eng", "fr": "fre fra", "es": "spa", "de": "ger deu",
+    "it": "ita", "pt": "por", "nl": "dut nld", "pl": "pol", "ru": "rus",
+    "uk": "ukr", "tr": "tur", "ar": "ara", "zh": "chi zho", "ja": "jpn",
+    "ko": "kor", "hi": "hin", "sv": "swe", "da": "dan", "fi": "fin",
+    "cs": "cze ces", "el": "gre ell", "he": "heb", "id": "ind",
+    "vi": "vie", "th": "tha", "ms": "may msa", "ro": "rum ron",
+    "hu": "hun", "no": "nor nob"}
+
+
+def speaks(stream, language):
+    code = (stream.get("Language") or "").lower()
+    return bool(code) and (code[:2] == language and len(code) != 3
+                           or code in SPOKEN.get(language, "").split())
+
+
+def pick_tracks(streams, language, wanted=None, subtitles=True):
+    """(sound, subtitles) to use, None for none. wanted: the names that
+    were chosen for this film or series. Otherwise our language when it
+    is there, and subtitles only for a film in another language."""
+    wanted = wanted or {}
+    kind = lambda k: [s for s in streams if s.get("Type") == k]  # noqa: E731
+
+    def named(found, name):
+        return next((s for s in found if track_id(s) == name), None)
+    sounds, texts = kind("Audio"), kind("Subtitle")
+    sound = named(sounds, wanted.get("Audio")) or next(
+        (s for s in sounds if speaks(s, language)), None) or next(
+        (s for s in sounds if s.get("IsDefault")), None) or next(
+        iter(sounds), None)
+    if wanted.get("Subtitle") == "none":
+        return sound, None
+    text = named(texts, wanted.get("Subtitle"))
+    if not text and subtitles:
+        known = sound and speaks(sound, language)
+        mine = [s for s in texts if speaks(s, language)
+                and bool(s.get("IsForced")) == bool(known)]
+        text = next((s for s in mine if s.get("IsTextSubtitleStream")),
+                    None) or next(iter(mine), None)
+    return sound, text
+
+
+def track_id(stream):
+    """The same in every episode, unlike its number."""
+    return "|".join(str(stream.get(k) or "") for k in (
+        "Language", "Title", "Codec", "Channels", "IsForced"))
 
 
 class Http:
@@ -289,13 +343,29 @@ class Jellyfin:
                     "dvbsub") for way in (("Embed", "External") if len(f) < 4
                                           or f == "subrip" else ("Embed",))]}
 
-    def play(self, item_id, model, language="", convert=False):
+    def item(self, item_id):
+        return self._get(f"/Users/{self.user}/Items/{item_id}")
+
+    def after(self, series, item_id):
+        """The next episode, None after the last one."""
+        found = self._get(f"/Shows/{series}/Episodes", UserId=self.user,
+                          StartItemId=item_id, Limit=2).get("Items", [])
+        return found[1] if len(found) > 1 else None
+
+    def next_up(self):
+        return self._get("/Shows/NextUp", UserId=self.user,
+                         Limit=20).get("Items", [])
+
+    def play(self, item_id, model, sound=None, text=None, convert=False):
         """Ask the server: the file itself when this board can play it,
-        converted only when it cannot."""
+        converted only when it cannot. sound, text: from pick_tracks."""
         data = self.http.json(
             f"{self.base}/Items/{item_id}/PlaybackInfo?UserId={self.user}",
             self._auth(), {
                 "UserId": self.user, "DeviceProfile": self.profile(model),
+                "MediaSourceId": item_id,
+                **({"AudioStreamIndex": sound["Index"]} if sound else {}),
+                "SubtitleStreamIndex": text["Index"] if text else -1,
                 "AutoOpenLiveStream": True, "EnableDirectPlay": not convert,
                 "EnableDirectStream": not convert}, timeout=40)
         source = next(iter(data.get("MediaSources") or []), None)
@@ -310,21 +380,38 @@ class Jellyfin:
                 url = re.sub(r"VideoBitrate=\d+", lambda m: "VideoBitrate="
                              + str(min(5_000_000, int(m[0][13:]))), url) \
                     + "&MaxWidth=1280"
+            streams = None
         else:  # also when this account may not convert
             url = self.file(item_id, source.get("Id"))
-        subs = [self.base + s["DeliveryUrl"]
-                for s in source.get("MediaStreams") or []
-                if s.get("DeliveryMethod") == "External"
-                and s.get("DeliveryUrl", "").startswith("/")
-                and (s.get("Language") or language)[:2] in (
-                    language, {"de": "ge", "es": "sp"}.get(language))][:3]
-        return {"url": url, "subs": subs,
+            streams = source.get("MediaStreams") or []
+        # Numbers of the tracks in the file; a converted one has only
+        # those that were asked for.
+        numbers, subs = {"sound_track": None, "text_track": -1}, []
+        inside = [s for s in streams or [] if not s.get("IsExternal")]
+        if sound and streams:
+            numbers["sound_track"] = next((n for n, s in enumerate(
+                s for s in inside if s["Type"] == "Audio")
+                if s["Index"] == sound["Index"]), None)
+        if text:
+            texts = [s["Index"] for s in inside if s["Type"] == "Subtitle"]
+            now = next((s for s in source.get("MediaStreams") or []
+                        if s.get("Index") == text["Index"]), {})
+            if text["Index"] in texts:
+                numbers["text_track"] = texts.index(text["Index"])
+            elif now.get("DeliveryUrl", "").startswith("/"):
+                # VLC goes by the end of the name.
+                subs = [self.base + now["DeliveryUrl"].replace(
+                    ".subrip", ".srt")]
+                numbers["text_track"] = len(texts)  # added at the end
+        return {"url": url, "subs": subs, **numbers,
                 "session": data.get("PlaySessionId") or ""}
 
-    def stopped(self, item_id, session, seconds):
-        """Resume on any screen; the server also ends its conversion."""
+    def stopped(self, item_id, session, seconds, over=True):
+        """Resume on any screen; the server also ends its conversion.
+        over: False while it still plays."""
         req = urllib.request.Request(
-            f"{self.base}/Sessions/Playing/Stopped", method="POST",
+            f"{self.base}/Sessions/Playing/"
+            + ("Stopped" if over else "Progress"), method="POST",
             data=json.dumps({
                 "ItemId": item_id, "MediaSourceId": item_id,
                 "PlaySessionId": session,

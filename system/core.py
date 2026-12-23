@@ -63,6 +63,7 @@ class Core(Actions):
         self.jobs = {}
         self.links = {}       # codes waiting to be accepted on a phone
         self.jelly_found = (0, [])
+        self.in_a_row = 0            # episodes without a key press
         self.leaving = None          # just stopped, may still report
         self.running = None          # {"id", "kind", "input", ...}
         self.now_playing = None      # background audio
@@ -384,6 +385,11 @@ class Core(Actions):
 
     def session_event(self, event):
         """The session agent reports the end of a program."""
+        if event.get("alive"):  # a plug can be pulled out at any time
+            info = self.running
+            if info and info["token"] == event.get("token"):
+                self.keep_place(info, event, over=False)
+            return
         left = self.leaving
         if left and left["token"] == event.get("token"):
             self.leaving = None  # stopped by us: only the place is kept
@@ -413,6 +419,8 @@ class Core(Actions):
                     return
                 self.toast(self.state.t("playback_failed" if info["kind"] in (
                     "player", "audio") else "cannot_start"), "warning")
+            if self.finished(info, event):
+                self.spawn("next", self.play_next, entry)
             setattr(self, slot, None)
             if slot == "running" and self.overlay:
                 self.session({"cmd": "hide"}, 2, "overlay.sock")
@@ -421,7 +429,41 @@ class Core(Actions):
                 self.inputs.set_mode("keys")
             self.emit("refresh")
 
-    def keep_place(self, info, event):
+    def finished(self, info, event):
+        """Seen to the end, and somebody is still there."""
+        here, length = event.get("position") or 0, event.get("duration") or 0
+        if self.active_at > info["since"] + 5:
+            self.in_a_row = 0
+        return info["entry"].get("series") and not event.get("stopped") \
+            and self.state.settings["nextEpisode"] and length > 60 \
+            and here > length - max(15, length * .03) and self.in_a_row < 3 \
+            and not self.state.time_over
+
+    def play_next(self, entry):
+        client = content.jelly_client(self)
+        try:
+            it = client.after(entry["series"], entry["key"][9:])
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"next: {exc}", file=sys.stderr)
+            return
+        if not it:
+            return
+        title = content.jelly_item(self, client, it)["title"]
+        self.toast(self.state.t("next_soon", title=title), "next")
+        began = time.time()
+        time.sleep(6)
+        if self.active_at > began or self.running:
+            return  # a key was pressed: stay here
+        self.in_a_row += 1
+        active = self.active_at
+        out = self.action("play", {
+            "url": client.file(it["Id"]), "title": title, "app": "jellyfin",
+            "key": f"jellyfin:{it['Id']}", "image": client.poster(it)})
+        self.active_at = active  # nobody pressed anything
+        if out.get("error"):
+            self.toast(out["toast"], "warning")
+
+    def keep_place(self, info, event, over=True):
         entry, here = info["entry"], event.get("position") or 0
         if entry.get("key") and not entry.get("live"):
             self.state.remember_position({k: v for k, v in entry.items()
@@ -430,12 +472,12 @@ class Core(Actions):
         film = entry.get("key", "").partition("jellyfin:")[2]
         if film:
             self.spawn(f"stopped-{info['token']}", self.tell_jellyfin,
-                       film, entry, here)
+                       film, entry, here, over)
 
-    def tell_jellyfin(self, film, entry, position):
+    def tell_jellyfin(self, film, entry, position, over=True):
         try:
             content.jelly_client(self).stopped(
-                film, entry.get("session", ""), position)
+                film, entry.get("session", ""), position, over)
         except (OSError, ValueError, AttributeError) as exc:
             print(f"jellyfin: {exc}", file=sys.stderr)
 

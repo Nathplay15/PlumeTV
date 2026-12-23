@@ -1102,7 +1102,15 @@ class UI:
             control = item.get("control") or {}
             if spot.style == "list":
                 end = self.draw_control(image, control, end, h, on, accent)
-            if side_text and control.get("type") != "toggle":
+            if side_text == "✓":  # not a letter of our font
+                mark = self.px(1.8)
+                end -= mark
+                image.alpha_composite(self.icon_image(
+                    "check", mark, DARK if on else accent),
+                    (round(w - end - mark if self.rtl else end),
+                     (h - mark) // 2))
+                end -= self.px(1)
+            elif side_text and control.get("type") != "toggle":
                 small = self.px(1.4)
                 text = self.fonts.fit(str(side_text), small, 400, w * .5)
                 wide = self.fonts.width(text, small)
@@ -1285,11 +1293,18 @@ class UI:
 
     def draw_badge(self, face, text):
         size = self.px(1.05)
-        wide = round(self.fonts.width(text, size, 500)) + self.px(1.3)
+        done = text == "✓"
+        wide = self.px(1.8) if done else \
+            round(self.fonts.width(text, size, 500)) + self.px(1.3)
         tall = self.px(1.8)
         x = self.px(.6) if self.rtl else face.width - wide - self.px(.6)
         tag = self.rounded(wide, tall, self.px(.5), (0, 0, 0, 190))
         face.paste(tag, (x, self.px(.6)), tag)
+        if done:
+            mark = self.icon_image("check", self.px(1.3), WHITE)
+            face.paste(mark, (x + (wide - mark.width) // 2, self.px(.6)
+                              + (tall - mark.height) // 2), mark)
+            return
         self.fonts.draw(face, (x + self.px(.65), self.px(.6) + tall * .72),
                         text, size, WHITE, 500, self.rtl)
 

@@ -127,7 +127,10 @@ class Agent:
 
     PATIENCE = 25  # seconds for the first picture, slow servers included
 
+    BEAT = 60  # seconds between two notes of the place
+
     def watch(self, proc, token, visible, engine, film=False):
+        beat = time.monotonic()
         position, since, seen, blank = (0, 0), time.monotonic(), False, False
         while proc.poll() is None:
             if engine in ("mpv", "vlc"):
@@ -138,6 +141,14 @@ class Agent:
                 if now and now["seen"] and not seen:
                     seen = True
                     print(f"player: {engine} works, {now}", flush=True)
+                if film and seen and time.monotonic() - beat > self.BEAT:
+                    beat = time.monotonic()
+                    try:
+                        self.report({"token": token, "alive": True,
+                                     "position": position[0],
+                                     "duration": position[1]})
+                    except OSError:
+                        pass
                 if film and not seen and not self.stopping and \
                         time.monotonic() - since > self.PATIENCE:
                     print(f"player: {engine} shows nothing, {now}",

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.4
+
+- New "Check sound and picture": plays a sound, then a short film, and
+  changes the output or the player until you hear and see them. Offered at
+  the end of the set-up and at the top of Settings > System.
+- Jellyfin: the language of the film and its subtitles are chosen on its
+  page, and kept for the whole series. The box takes your language when
+  the film has it, and shows subtitles only for a film in another one.
+- Jellyfin: the next episode starts by itself, after a few seconds to say
+  no. It stops after three when nobody touches the remote (Settings).
+- Jellyfin: a "Next episodes" row, a first page that loads faster, and
+  the place in a film sent every minute, even if the plug is pulled out.
+- Fixed: "no subtitles" still showed those the film marks as default.
+- Fixed: chosen subtitles were missing when the server converts the film.
+
 ## 0.3.3
 
 - Fixed on Zero, Zero 2 and Pi 3: videos with subtitles but no picture.

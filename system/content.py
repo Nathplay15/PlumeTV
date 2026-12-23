@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import device, live
-from .player import Jellyfin, Plex, PlexAccount
+from .player import Jellyfin, Plex, PlexAccount, speaks, track_id
 from .widgets import act, ask, go, item, row, screen
 
 VIDEO = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".ts", ".m2ts", ".webm",
@@ -240,6 +240,42 @@ def jelly_item(core, client, it):
                 **common)
 
 
+def track_rows(core, it):
+    """Language and subtitles, chosen before the film starts."""
+    t, streams = core.state.t, it.get("MediaStreams") or []
+    used = dict(zip(("Audio", "Subtitle"), core.tracks(it)))
+    names = {n["code"]: n["name"] for n in core.languages()}
+    of = it.get("SeriesId") or it["Id"]
+
+    def label(s):
+        name = next((n for code, n in names.items() if speaks(s, code)),
+                    None) or s.get("Title") or s.get("Language") \
+            or t("unknown_language")
+        return name + (f" · {t('forced')}" if s.get("IsForced") else "")
+    rows = []
+    for kind, title, icon in (("Audio", "audio_language", "sound"),
+                              ("Subtitle", "subtitles", "subtitles")):
+        found = [s for s in streams if s.get("Type") == kind]
+        if len(found) < (2 if kind == "Audio" else 1):
+            continue
+        now = used[kind]
+        items = [item(label(s), act("track", of=of, kind=kind,
+                                    track=track_id(s)), icon=icon,
+                      id=f"{kind}{s['Index']}", subtitle=" · ".join(
+                          x for x in (s.get("Title") if s.get("Title")
+                                      != label(s) else None,
+                                      (s.get("Codec") or "").upper()
+                                      if kind == "Audio" else "") if x),
+                      badge="✓" if now and now["Index"] == s["Index"]
+                      else None) for s in found[:20]]
+        if kind == "Subtitle":
+            items.insert(0, item(t("without"), act(
+                "track", of=of, kind=kind, track="none"), icon="stop",
+                id="nosub", badge=None if now else "✓"))
+        rows.append(row(t(title), items, "wide"))
+    return rows
+
+
 def link_code(core, app, start, poll):
     """A code to accept on a phone. Returns (code, login): the login is
     None until then. A new code replaces an old one after 10 minutes."""
@@ -327,7 +363,7 @@ def jellyfin(core, path, query):
                       [row("", [jelly_item(core, client, i) for i in kids],
                            "poster")], empty=t("no_media"))
     if path[:1] == ["item"]:
-        it = client._get(f"/Users/{client.user}/Items/{path[1]}")
+        it = client.item(path[1])
         pos = (it.get("UserData") or {}).get("PlaybackPositionTicks", 0) \
             // 10_000_000
         length = (it.get("RunTimeTicks") or 0) // 10_000_000
@@ -343,20 +379,33 @@ def jellyfin(core, path, query):
         if core.is_installed("offline-downloads"):
             buttons.append(item(t("download"), act(
                 "download", url=base["url"], title=name), icon="download"))
+        if it.get("SeriesId"):
+            follow = client.after(it["SeriesId"], it["Id"])
+            if follow:
+                buttons.append(item(t("next_episode"), go(
+                    f"app/jellyfin/item/{follow['Id']}"), icon="next",
+                    id="follow", subtitle=follow.get("Name")))
         facts = " · ".join(str(x) for x in (
             it.get("ProductionYear"), f"{length // 60} min" if length else "",
             it.get("OfficialRating")) if x)
-        return screen(name, [row("", buttons, "wide")], hero={
+        return screen(name, [row("", buttons, "wide"),
+                             *track_rows(core, it)], hero={
             "title": name, "subtitle": facts, "text": it.get("Overview", ""),
             "image": base["image"], "poster": True})
+    resume, follow, latest, views = together(
+        client.resume, client.next_up, client.latest, client.views)
+    begun = {i["Id"] for i in resume}
     rows = [row(t("continue_watching"), [jelly_item(core, client, i)
-                                         for i in client.resume()], "poster"),
+                                         for i in resume], "poster"),
+            row(t("next_episodes"), [jelly_item(core, client, i)
+                                     for i in follow
+                                     if i["Id"] not in begun], "poster"),
             row(t("recent"), [jelly_item(core, client, i)
-                              for i in client.latest()], "poster"),
+                              for i in latest], "poster"),
             row(t("library"), [item(v["Name"], go(
                 f"app/jellyfin/in/{v['Id']}/{quote(v['Name'])}"),
                 image=client.poster(v), icon="folder", id=v["Id"])
-                for v in client.views()], "channel"),
+                for v in views], "channel"),
             row(t("system"), [item(t("sign_out"), act(
                 "forget", key="jellyfin", confirm=None), icon="lock")],
                 "wide")]

@@ -28,7 +28,7 @@ DEFAULT_SETTINGS = {
     "cecWake": True, "cecSleep": True,
     # sound
     "volume": 70, "muted": False, "audioOutput": "auto",
-    "videoPlayer": "auto",
+    "videoPlayer": "auto", "nextEpisode": True,
     "passthrough": False, "audioDelayMs": 0, "eqPreset": "flat",
     # accessibility
     "subtitles": True, "subtitleSize": "medium", "subtitleColor": "white",

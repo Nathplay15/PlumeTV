@@ -20,8 +20,8 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import (device, live, ota, player, server, state,  # noqa: E402
-                    tube, vlc)
+from system import (content, device, live, ota, player,  # noqa: E402
+                    server, state, tube, vlc)
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
 
@@ -367,13 +367,82 @@ class MediaServerTest(unittest.TestCase):
         argv = core.launched[-1]["argv"]
         self.assertIn("static=true", argv[-1])  # this board can play it
         self.assertNotIn("api_key", argv[-1])   # refused by Jellyfin 12
+        # A film in our language: no subtitles unless they are chosen.
+        self.assertIn("--audio-track=1", argv)
+        self.assertNotIn(".srt", str(argv))
+        self.assertIn("--sub-track=99", argv)  # -1 would mean automatic
+        page = json.dumps(core.screen("app/jellyfin/item/f0"))
+        self.assertIn("nosub", page)
+        core.action("track", {"of": "f0", "kind": "Subtitle",
+                              "track": "fre||subrip||"})
+        core.action("play", {**watch, "key": "jellyfin:f0"})
+        argv = core.launched[-1]["argv"]
         self.assertIn("--input-slave=http://jelly.test:8096/Videos/x/fr.srt",
                       argv)
+        self.assertIn("--sub-track=0", argv)
         self.assertNotIn("en.srt", str(argv))
         core.action("play", {**watch, "key": "jellyfin:f1"})
         self.assertIn("master.m3u8", core.launched[-1]["argv"][-1])
         self.assertIn("VideoBitrate=5000000&MaxWidth=1280",
                       core.launched[-1]["argv"][-1])
+
+    def test_tracks(self):
+        def s(kind, language, **more):
+            return {"Type": kind, "Language": language, **more}
+        eng, fre = s("Audio", "eng", IsDefault=True), s("Audio", "fra")
+        sub, forced = s("Subtitle", "fre"), s("Subtitle", "fre",
+                                              IsForced=True)
+        pick = player.pick_tracks
+        self.assertEqual(pick([eng, fre, sub, forced], "fr"), (fre, forced))
+        self.assertEqual(pick([eng, sub, forced], "fr"), (eng, sub))
+        self.assertEqual(pick([eng, sub], "fr", subtitles=False),
+                         (eng, None))
+        self.assertEqual(pick([eng, fre, sub], "fr", {
+            "Audio": player.track_id(eng), "Subtitle": "none"}), (eng, None))
+        self.assertEqual(pick([], "fr"), (None, None))
+
+    def test_next_episode_by_itself(self):
+        core = demo_core("pi3")
+        ep = {"Id": "e2", "Name": "Two", "Type": "Episode",
+              "SeriesId": "s", "SeriesName": "Show"}
+        client = content.jelly_client(core)
+        entry = {"series": "s", "key": "jellyfin:e1"}
+        with mock.patch.object(content, "jelly_client",
+                               return_value=client), \
+                mock.patch.object(client, "after", return_value=ep), \
+                mock.patch.object(core, "action", return_value={}) as did, \
+                mock.patch("system.core.time.sleep"):
+            core.running = None
+            core.active_at -= 1
+            core.play_next(entry)
+            self.assertEqual(did.call_args[0][1]["key"], "jellyfin:e2")
+            self.assertEqual(core.in_a_row, 1)
+            with mock.patch("system.core.time.sleep", side_effect=lambda _:
+                            setattr(core, "active_at", time.time() + 1)):
+                core.play_next(entry)  # a key was pressed
+            self.assertEqual(did.call_count, 1)
+        info = {"entry": entry, "since": time.time()}
+        end = {"position": 1190, "duration": 1200}
+        core.active_at = time.time()
+        self.assertTrue(core.finished(info, end))
+        self.assertFalse(core.finished(info, {**end, "stopped": True}))
+        self.assertFalse(core.finished(info, {**end, "position": 700}))
+        core.in_a_row = 3
+        self.assertFalse(core.finished(info, end))
+
+    def test_checkup(self):
+        core = demo_core("pi3")
+        self.assertIn("check_sound", json.dumps(core.screen("checkup")))
+        self.assertFalse(core.action("check_picture", {}).get("error"))
+        self.assertTrue(core.launched[-1]["argv"][-1].endswith("check.mp4"))
+        first = core.video_engine()
+        core.action("check_black", {})
+        self.assertNotEqual(core.video_engine(), first)
+        self.assertEqual(core.action("check_black", {})["goto"],
+                         "checkup/help")
+        for page in ("checkup/sound/9", "checkup/picture", "checkup/help",
+                     "checkup/done"):
+            self.assertTrue(core.screen(page)["rows"])
 
     def test_jellyfin_tries_the_other_way(self):
         core = demo_core("pi3")

@@ -33,7 +33,8 @@ def equalizer(preset):
 
 
 def command(url, settings, title="", start=0, live=False, sound="",
-            agent="", subs=(), card=None, note=False):
+            agent="", subs=(), card=None, note=False,
+            sound_track=None, text_track=None):
     """card: ALSA name of the TV, None for the sound server."""
     cmd = ["vlc", "-I", "dummy", "--extraintf", "oldrc",
            "--rc-unix", SOCKET, "--rc-fake-tty", "--no-media-library",
@@ -60,8 +61,13 @@ def command(url, settings, title="", start=0, live=False, sound="",
     if settings["subtitles"]:
         extra += subs
     else:
-        cmd.append("--sub-track-id=-1")
+        cmd.append("--sub-track=99")
         cmd.append("--no-sub-autodetect-file")
+    if sound_track is not None:
+        cmd.append(f"--audio-track={sound_track}")
+    if text_track is not None and settings["subtitles"]:
+        cmd.append(f"--sub-track={text_track}" if text_track >= 0
+                   else "--sub-track=99")
     if extra:
         cmd.append("--input-slave=" + "#".join(
             x.replace("#", "%23") for x in extra))

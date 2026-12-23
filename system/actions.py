@@ -249,7 +249,9 @@ class Actions:
         again = {"url": url, "title": title, "app": app, "key": key,
                  "image": image, "live": live, "yt": yt, "audio": audio,
                  "playlist_start": playlist_start, "pages": pages}
-        if not player.valid_url(url, [*self.media_roots(), player.RUNTIME]):
+        if not player.valid_url(url, [
+                *self.media_roots(), player.RUNTIME,
+                self.state.root / "shell/check.mp4"]):
             raise ValueError("url not allowed")
         if yt and not re.fullmatch(
                 r"https://www\.youtube\.com/watch\?v=[\w-]{11}", url):
@@ -257,11 +259,13 @@ class Actions:
         for old in self.state.profile["continue"]:
             if key and old["key"] == key and not start and not live:
                 start = old["position"]
-        found, film = {}, key.partition("jellyfin:")[2]
+        found, film, series = {}, key.partition("jellyfin:")[2], ""
         if app == "jellyfin" and film:
-            found = content.jelly_client(self).play(
-                film, self.state.model, self.state.settings["language"],
-                convert=retry)
+            client = content.jelly_client(self)
+            it = client.item(film)
+            series = it.get("SeriesId") or ""
+            found = client.play(film, self.state.model, *self.tracks(it),
+                                convert=bool(retry))
         if yt:
             try:
                 found = self.tube.ask("resolve", url)
@@ -277,7 +281,9 @@ class Actions:
         real, options = found.get("url", url), {
             "title": title, "start": start, "live": live, "card": card,
             "sound": found.get("audio", ""), "agent": found.get("agent", ""),
-            "subs": found.get("subs", ())}
+            "subs": found.get("subs", ()),
+            "sound_track": found.get("sound_track"),
+            "text_track": found.get("text_track")}
         if audio or engine == "mpv" or not self.vlc_ready():
             engine = "mpv"
         else:
@@ -297,6 +303,7 @@ class Actions:
                 ytdl=self.youtube_tool() if pages else None, **options)
         entry = {"key": key, "title": title, "image": image or "",
                  "app": app, "live": live, "url": url, "audio": audio,
+                 "series": series,
                  "yt": yt, "retry": retry, "engine": engine, "again": again,
                  "session": found.get("session", "")}
         if app in ("youtube-lite", "radio", "music") and key and title:
@@ -306,6 +313,60 @@ class Actions:
                 "yt": yt}.items() if v})
         return self.launch(cmd, "audio" if audio else "player", app, title,
                            entry=entry)
+
+    def tracks(self, it):
+        """Sound and subtitles of a Jellyfin film or episode."""
+        s = self.state.settings
+        return player.pick_tracks(
+            it.get("MediaStreams") or [], s["language"],
+            self.state.data.get("tracks", {}).get(
+                it.get("SeriesId") or it["Id"]), s["subtitles"])
+
+    def do_track(self, of, kind, track):
+        """Chosen once for a film, or for a whole series."""
+        if kind not in ("Audio", "Subtitle"):
+            raise ValueError(kind)
+        kept = self.state.data.setdefault("tracks", {})
+        mine = {**kept.pop(str(of), {}), kind: str(track)}
+        kept[str(of)] = mine
+        while len(kept) > 200:
+            kept.pop(next(iter(kept)))
+        self.state.save()
+        return {"reload": True}
+
+    # -- guided check of sound and picture ---------------------------------
+    def check_outputs(self):
+        """What to try, the most likely first."""
+        return ["auto"] + [k["name"] for k in device.audio_sinks()]
+
+    def do_check_sound(self, output):
+        self.do_set("audioOutput", output)
+        self.do_sound_test()
+        return {"toast": "♪"}
+
+    def do_check_heard(self, output):
+        self.do_set("audioOutput", output)
+        return {"goto": "checkup/picture"}
+
+    def do_check_picture(self):
+        """A short film of our own, through the player of real films."""
+        out = self.do_play(str(self.state.root / "shell/check.mp4"),
+                           title=self.state.t("checkup"), app="checkup")
+        return out
+
+    def do_check_black(self):
+        """Nothing seen: the other player from now on."""
+        if not self.vlc_ready() or self.state.data.get("checkBlack"):
+            self.state.data.pop("checkBlack", None)
+            return {"goto": "checkup/help"}
+        now = self.video_engine()
+        self.do_set("videoPlayer", "mpv" if now == "vlc" else "vlc")
+        self.state.data["checkBlack"] = True
+        return {"reload": True, "toast": self.state.t("check_other")}
+
+    def do_check_seen(self):
+        self.state.data.pop("checkBlack", None)
+        return {"goto": "checkup/done"}
 
     # -- which player --------------------------------------------------------
     def sound_card(self):
@@ -788,6 +849,9 @@ class Actions:
         if self.hotspot and device.network_status():
             self.stop_hotspot()
         return {"home": True, "boot": True}
+
+    def do_onboard_check(self):
+        return {**self.do_onboard_done(), "home": False, "goto": "checkup"}
 
     def do_tour(self):
         return {"goto": "welcome/tour"}

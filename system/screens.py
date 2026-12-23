@@ -440,6 +440,7 @@ def settings(core, parts, query):
                 *([control(core, "videoPlayer", t("video_player"), "video",
                            lambda v: {"auto": "Auto", "vlc": "VLC"}.get(v, v))]
                   if core.vlc_ready() else []),
+                control(core, "nextEpisode", t("auto_next"), "next"),
                 control(core, "nightMode", t("night_mode"), "night", word),
                 control(core, "cecWake", t("cec_wake"), "power"),
                 control(core, "cecSleep", t("cec_sleep"), "sleep")]
@@ -451,7 +452,8 @@ def settings(core, parts, query):
                 control(core, "muted", t("mute"), "mute"),
                 choice(core, "audioOutput", t("audio_output"), sinks,
                        "sound"),
-                item(t("sound_test"), act("sound_test"), icon="play"),
+                item(t("checkup"), go("checkup"), icon="play",
+                     subtitle=t("hint_checkup")),
                 control(core, "eqPreset", t("equalizer"), "music", word),
                 control(core, "audioDelayMs", t("audio_delay"), "clock",
                         lambda v: f"{v} ms"),
@@ -484,7 +486,9 @@ def settings(core, parts, query):
                         "subtitles", word)]
     elif section == "system":
         used, total = device.disk_usage(core.state.dir)
-        rows = [item(t("country"), go("settings/country"), icon="country",
+        rows = [item(t("checkup"), go("checkup"), icon="check",
+                     subtitle=t("hint_checkup")),
+                item(t("country"), go("settings/country"), icon="country",
                      value=country_name(core, s["country"])),
                 item(t("timezone"), go("settings/timezone"), icon="clock",
                      value=s["timezone"] or "UTC"),
@@ -500,6 +504,8 @@ def settings(core, parts, query):
                 item(t("import_settings"), act("restore", confirm=t(
                     "import_settings") + " ?"), icon="restore", value="USB"),
                 item(t("replay_tour"), act("tour"), icon="star"),
+                item(t("app_repair_mode"), go("app/repair-mode"),
+                     icon="restore", subtitle=t("hint_repair")),
                 item(t("restart"), act("reboot", confirm=t("restart") + " ?"),
                      icon="restart"),
                 item(t("shutdown"), act("shutdown", confirm=t(
@@ -534,6 +540,48 @@ def settings(core, parts, query):
     title = {"devices": "controllers"}.get(section, section)
     return screen(t(title), [row("", rows, "list")],
                   refresh=3 if section == "updates" and core.jobs else None)
+
+
+def checkup(core, parts, query):
+    """Sound and picture, one question at a time."""
+    t = core.state.t
+    step = parts[1] if len(parts) > 1 else "sound"
+    if step == "sound":
+        outputs = core.check_outputs()
+        n = min(int(parts[2]) if len(parts) > 2 else 0, len(outputs) - 1)
+        names = {"auto": t("tv_output")} | {
+            k["name"]: k["label"] for k in device.audio_sinks()}
+        more = f"checkup/sound/{n + 1}" if n + 1 < len(outputs) \
+            else "checkup/help"
+        return screen("", [row("", [
+            item(t("check_play"), act("check_sound", output=outputs[n]),
+                 icon="play", id="play"),
+            item(t("check_heard"), act("check_heard", output=outputs[n]),
+                 icon="check", id="yes"),
+            item(t("check_silent"), go(more), icon="mute", id="no")],
+            "wide")], hero={
+                "title": t("check_sound_q"), "icon": "sound",
+                "subtitle": f"{n + 1}/{len(outputs)} · {names[outputs[n]]}",
+                "text": t("check_sound_help")})
+    if step == "picture":
+        return screen("", [row("", [
+            item(t("check_film"), act("check_picture"), icon="play",
+                 id="play"),
+            item(t("check_seen"), act("check_seen"), icon="check", id="yes"),
+            item(t("check_black"), act("check_black"), icon="display",
+                 id="no")], "wide")], hero={
+                "title": t("check_picture_q"), "icon": "video",
+                "text": t("check_picture_help")})
+    good = step == "done"
+    return screen("", [row("", [
+        item(t("home"), go("home"), icon="home"),
+        *([] if good else [
+            item(t("check_again"), go("checkup"), icon="restart"),
+            item(t("logs"), go("app/repair-mode/logs"), icon="file",
+                 subtitle=t("hint_logs"))])], "wide")], hero={
+            "title": t("check_done" if good else "check_failed"),
+            "icon": "check" if good else "warning",
+            "text": "" if good else t("check_failed_help")})
 
 
 def network(core):
@@ -827,8 +875,9 @@ def welcome(core, parts, query):
         *(t(key).split(":", 1) + [None])[:1], None, icon=icon, id=key,
         subtitle=t(key).split(":", 1)[-1].strip())
         for icon, key in cards], "square"), row("", [item(
-            t("start"), act("onboard_done"), icon="play", id="start")],
-            "wide")], focus="start", **meta)
+            t("start"), act("onboard_done"), icon="play", id="start"),
+            item(t("checkup"), act("onboard_check"), icon="sound",
+                 id="check")], "wide")], focus="start", **meta)
 
 
 def app(core, parts, query):
@@ -840,7 +889,7 @@ def app(core, parts, query):
 
 ROUTES = {"home": home, "live": live_tv, "guide": guide, "search": search,
           "store": store, "settings": settings, "profiles": profiles,
-          "remote": remote, "welcome": welcome, "app": app,
+          "remote": remote, "welcome": welcome, "checkup": checkup, "app": app,
           "wifi": wifi_hidden}
 
 
@@ -860,7 +909,8 @@ def time_over(core, why):
 
 def render(core, parts, query):
     why = core.state.time_over
-    if why and parts[0] not in ("profiles", "settings", "remote", "welcome"):
+    if why and parts[0] not in ("profiles", "settings", "remote", "welcome",
+                                    "checkup"):
         return time_over(core, why)
     result = ROUTES[parts[0]](core, parts, query)
     for r in result.get("rows", []):
