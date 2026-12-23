@@ -92,6 +92,13 @@ class NativeTest(unittest.TestCase):
         self.press("back", "back")
         self.assertEqual(self.ui.stack, [{"path": "home"}])
 
+    def test_screen_mode_suits_a_small_board(self):
+        from system.native_ui import small_mode
+        self.assertEqual(small_mode([(5120, 2160), (1920, 1080),
+                                     (1280, 768), (640, 480)]), (1280, 768))
+        self.assertEqual(small_mode([(3840, 2160), (1920, 1080)]),
+                         (1920, 1080))
+
     def test_range_toggle_and_choice(self):
         self.start()
         self.go("settings/sound")

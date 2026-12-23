@@ -193,6 +193,13 @@ class Spot:
         self.x, self.y, self.w, self.h, self.label = x, y, w, h, label
 
 
+def small_mode(modes):
+    """720p, or the closest that this screen offers: never its largest
+    one, which a small board could not fill fast enough."""
+    return min(modes, key=lambda m: (m[1] < 600, abs(m[0] - 1280)
+                                     + abs(m[1] - 720)))
+
+
 class UI:
     def __init__(self, agent=None, model=None, size=None):
         self.agent = agent
@@ -271,7 +278,7 @@ class UI:
             if size in modes:
                 return size
         # 720p keeps the small boards fluid; the TV upscales it.
-        return (1280, 720) if (1280, 720) in modes else modes[0]
+        return small_mode(modes)
 
     def measure(self):
         s = self.boot.get("settings") or {}
