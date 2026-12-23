@@ -14,6 +14,9 @@ Rebuilt so that everything shown on screen really works. Cards with
 - Web and Debian apps can be used with a remote: selection from button to
   button, on-screen keyboard, video keys, pointer on demand,
   and a keyboard and quick menu above any program.
+- First start: systemd no longer turns on services that the image left
+  off (SSH, a user wizard that took the screen), and cloud-init no longer
+  delays the first picture.
 - Debian corrections installed at night, when the box is not used.
 - Plex and Jellyfin: sign in with a short code on the phone; Jellyfin
   servers of the home are found by themselves.

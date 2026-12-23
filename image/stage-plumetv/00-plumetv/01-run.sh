@@ -29,6 +29,8 @@ install -m 644 "${SRC}/image/files/plumetv.tmpfiles" \
   "${ROOTFS_DIR}/etc/tmpfiles.d/plumetv.conf"
 install -D -m 644 "${SRC}/image/files/dnsmasq-setup.conf" \
   "${ROOTFS_DIR}/etc/NetworkManager/dnsmasq-shared.d/plumetv.conf"
+install -D -m 644 "${SRC}/image/files/00-plumetv.preset" \
+  "${ROOTFS_DIR}/usr/lib/systemd/system-preset/00-plumetv.preset"
 install -m 755 "${SRC}/image/files/plumetvctl" \
   "${ROOTFS_DIR}/usr/local/bin/plumetvctl"
 # The keyboard shown above Debian apps uses the interface font.
@@ -65,6 +67,13 @@ done
 systemctl enable plumetv-core plumetv-shell plumetv-health bluetooth \
   avahi-daemon
 systemctl disable getty@tty1.service || true
+# cloud-init is for servers: without a network it holds the first
+# picture back for minutes. The wizard does its job.
+install -d /etc/cloud
+touch /etc/cloud/cloud-init.disabled
+# The core installs Debian's corrections when nobody watches.
+systemctl mask userconfig.service
+systemctl mask apt-daily.timer apt-daily-upgrade.timer man-db.timer
 # The receivers belong to PlumeTV and are switched on in Settings.
 systemctl disable shairport-sync.service || true
 systemctl mask shairport-sync.service

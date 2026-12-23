@@ -24,6 +24,8 @@ Environment=XDG_SESSION_TYPE=wayland
 Environment=QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
 Environment=WLR_LIBINPUT_NO_DEVICES=1
 Environment=SDL_GAMECONTROLLERCONFIG_FILE=/usr/share/plumetv/gamecontrollerdb.txt
+# A session only gets the screen while its console is in front.
+ExecStartPre=-+/usr/bin/chvt 1
 ExecStart=/usr/bin/python3 /opt/plumetv/system/session.py
 Restart=always
 RestartSec=2

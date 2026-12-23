@@ -1,0 +1,4 @@
+# On its first start systemd enables every service it knows, unless told
+# otherwise: SSH, a second network manager, the user wizard of Raspberry
+# Pi OS on top of the TV... Keep exactly what the image enabled.
+disable *
