@@ -14,7 +14,7 @@ for file in VERSION shell/index.html shell/remote.html shell/keyboards.json \
     systemd/plumetv-health.service systemd/plumetv-cast.service \
     systemd/plumetv-airplay.service image/gamecontrollerdb.txt \
     image/files/99-plumetv-input.rules image/files/plumetv.tmpfiles \
-    image/files/plumetvctl image/files/dnsmasq-setup.conf image/files/00-plumetv.preset; do
+    image/files/plumetvctl image/files/dnsmasq-setup.conf image/files/00-plumetv.preset image/files/chromium-policy.json; do
   [ -f "${ROOT}/${file}" ] || missing="${missing} ${file}"
 done
 if [ -n "$missing" ]; then

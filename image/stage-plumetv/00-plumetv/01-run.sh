@@ -31,6 +31,9 @@ install -D -m 644 "${SRC}/image/files/dnsmasq-setup.conf" \
   "${ROOTFS_DIR}/etc/NetworkManager/dnsmasq-shared.d/plumetv.conf"
 install -D -m 644 "${SRC}/image/files/00-plumetv.preset" \
   "${ROOTFS_DIR}/usr/lib/systemd/system-preset/00-plumetv.preset"
+# No bubble of the browser above the TV: a remote cannot close them.
+install -D -m 644 "${SRC}/image/files/chromium-policy.json" \
+  "${ROOTFS_DIR}/etc/chromium/policies/managed/plumetv.json"
 install -m 755 "${SRC}/image/files/plumetvctl" \
   "${ROOTFS_DIR}/usr/local/bin/plumetvctl"
 # The keyboard shown above Debian apps uses the interface font.
