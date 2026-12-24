@@ -2,7 +2,7 @@
 
 One JSON file per app in `catalog/apps/`, checked by
 `tools/validate_catalog.py`; `tools/build_catalog_index.py` makes the
-index the box reads. 242 apps, of which 190 are websites and 10 run in Kodi. The store
+index the box reads. 244 apps, of which 190 are websites and 12 run in Kodi. The store
 only shows what the current Pi can run, and puts the services of your
 country first without hiding the others.
 
@@ -28,6 +28,8 @@ Useful in `install`:
 - `input`: `pointer` when the arrows must move a mouse, or `keys`;
 - `remote`: keys this program expects, `{"back": "alt+left"}`;
 - `addon`, `page`: the Kodi add-on, and the page of it to open;
+- `archives`: `url` and `sha256` of an add-on Kodi's repository lacks;
+- `sign_in`: its sign-in page, and the file it writes once done;
 - `account`: its settings for the user name and password, typed in
   PlumeTV;
 - `sd`: protected videos, limited to standard definition;

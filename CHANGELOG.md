@@ -3,11 +3,15 @@
 ## 0.3.5
 
 - Streaming services without a browser on the Pi 3: TF1+, M6+, RMC BFM
-  Play, France TV, Arte, Orange TV, Apple TV+, Apple Music, Twitch, and
-  Catch-up TV & More (also on Pi 4 and 5). They run inside Kodi, which
-  opens straight on the service and closes when you go back out of it.
-  Unofficial add-ons from Kodi's own repository; protected videos use the
-  Widevine module of Raspberry Pi and are in standard definition.
+  Play, France TV, Arte, Orange TV, Apple TV+, Apple Music, Twitch,
+  Crunchyroll, Prime Video, and Catch-up TV & More (also on Pi 4 and 5).
+  They run inside Kodi, which opens straight on the service and closes
+  when you go back out of it. These are unofficial add-ons; protected
+  videos use the Widevine module of Raspberry Pi, usually in standard
+  definition.
+- Crunchyroll and Prime Video sign in with a QR code to scan. Their
+  add-ons come from their authors' pages, at a version checked by its
+  digest.
 - The accounts of TF1+, M6+ and RMC BFM Play are typed in PlumeTV, or on
   the phone, never in the menus of Kodi.
 - Kodi itself: sound straight to the TV on the small boards, no key

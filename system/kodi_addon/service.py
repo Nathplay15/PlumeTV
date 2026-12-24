@@ -4,11 +4,14 @@ viewer goes back out of it. Everything comes from system/kodi.py through
 the environment; without PLUMETV_APP this is Kodi itself."""
 import json
 import os
+import shutil
 import time
+import xml.etree.ElementTree as ET
 
 import xbmc
 import xbmcaddon
 import xbmcgui
+import xbmcvfs
 
 APP = os.environ.get("PLUMETV_APP", "")
 LANGUAGE = os.environ.get("PLUMETV_KODI_LANGUAGE", "")
@@ -65,6 +68,49 @@ def install(addon, wait):
     return False
 
 
+def fetched(addon):
+    """Folder of an add-on that PlumeTV fetched from its author."""
+    path = xbmcvfs.translatePath("special://home/plumetv/" + addon)
+    return path if os.path.isdir(path) else ""
+
+
+def version(folder):
+    try:
+        with open(os.path.join(folder, ".plumetv")) as file:
+            return file.read()
+    except OSError:
+        return ""
+
+
+def current(addon):
+    ours, there = fetched(addon), xbmcvfs.translatePath(
+        "special://home/addons/" + addon)
+    return installed(addon) and (
+        not ours or version(ours) == version(there))
+
+
+def install_ours(addon):
+    """What it needs first: Kodi refuses to start it otherwise."""
+    folder = fetched(addon)
+    if current(addon):
+        return True
+    for need in ET.parse(os.path.join(folder, "addon.xml")).iter("import"):
+        name = need.get("addon", "")
+        if name.startswith("xbmc.") or need.get("optional") == "true":
+            continue
+        if not (install_ours(name) if fetched(name) else install(name, 180)):
+            return False
+    dest = xbmcvfs.translatePath("special://home/addons/" + addon)
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(folder, dest)
+    xbmc.executebuiltin("UpdateLocalAddons", True)
+    end = time.time() + 30
+    while time.time() < end and not monitor.waitForAbort(.5):
+        if installed(addon):
+            return True
+    return False
+
+
 def sound():
     """Straight to the TV, like the films of the box."""
     if not CARD:
@@ -99,6 +145,32 @@ def language():
     return True
 
 
+def sign_in(page, proof):
+    """Straight to the sign-in page of the service, instead of its long
+    settings, until its file of accounts exists."""
+    data = xbmcvfs.translatePath("special://profile/addon_data/" + APP)
+
+    def signed():
+        try:  # "[]" once signed out
+            return os.path.getsize(os.path.join(data, proof)) > 9
+        except OSError:
+            return False
+    if signed():
+        return True
+    addon = xbmcaddon.Addon(APP)  # any setting: it knows it has started
+    addon.setSetting("plumetv", "1")
+    xbmc.executebuiltin("RunPlugin(plugin://%s/%s)" % (APP, page))
+    start = seen = time.time()
+    while not monitor.waitForAbort(.4):
+        if xbmc.getCondVisibility("System.HasActiveModalDialog"):
+            seen, start = time.time(), 0
+        elif signed():
+            return True
+        elif time.time() - seen > (45 if start else 12):
+            return False
+    return False
+
+
 def window():
     return xbmcgui.getCurrentWindowId()
 
@@ -108,7 +180,7 @@ def main():
     if not APP:
         return
     tidy()
-    first = not installed(APP)
+    first = not current(APP)
     word = WORDS.get("installing" if first else "opening", "")
     page = cover(word)
     if first:
@@ -116,9 +188,14 @@ def main():
     if language():  # Kodi draws everything again, except ours
         page = cover(word)
     if first:
-        if not install(APP, 420):
+        done = install_ours(APP) if fetched(APP) else \
+            not os.environ.get("PLUMETV_OURS") and install(APP, 420)
+        if not done:
             xbmcgui.Dialog().ok("PlumeTV", WORDS.get("failed", APP))
             xbmc.executebuiltin("Quit")
+            return
+        if fetched(APP):  # its texts are only read when Kodi starts
+            xbmc.executebuiltin("RestartApp")
             return
     installed("inputstream.adaptive")
     account = json.loads(os.environ.get("PLUMETV_ACCOUNT", "{}"))
@@ -126,6 +203,10 @@ def main():
         xbmcaddon.Addon(APP).setSetting(name, value)
     ours = page and window()
     place = "music" if ".audio." in APP else "videos"
+    login, proof = os.environ.get("PLUMETV_SIGN_IN", " ").split(" ", 1)
+    if login and not sign_in(login, proof):
+        xbmc.executebuiltin("Quit")
+        return
     if os.environ.get("PLUMETV_SETTINGS"):
         xbmcaddon.Addon(APP).openSettings()
     xbmc.executebuiltin("ActivateWindow(%s,plugin://%s/%s,return)" % (

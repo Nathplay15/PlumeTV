@@ -92,6 +92,14 @@ def validate(path: Path) -> list[str]:
             errors.append(f"{path.name}: bad install.addon")
         if not re.fullmatch(r"[\w./?=&-]*", install.get("page", "")):
             errors.append(f"{path.name}: bad install.page")
+        if "sign_in" in install and not all(
+                re.fullmatch(r"[\w./?=&-]+", x) for x in install["sign_in"]):
+            errors.append(f"{path.name}: bad install.sign_in")
+        for got in install.get("archives", []):
+            if not (got.get("url", "").startswith("https://") and
+                    re.fullmatch(r"[0-9a-f]{64}", got.get("sha256", ""))):
+                errors.append(f"{path.name}: install.archives needs https "
+                              "addresses and their sha256")
         if "account" in install and \
                 set(install["account"]) != {"user", "password"}:
             errors.append(f"{path.name}: install.account needs the settings "

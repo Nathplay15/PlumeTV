@@ -3,9 +3,12 @@
 
 Kodi plays what the services protect: its InputStream Adaptive uses the
 Widevine module that Raspberry Pi packages, with the account of the
-viewer. The add-ons come from Kodi's own repository.
+viewer. The add-ons come from Kodi's own repository, or
+from the page of their author at a version checked by its digest.
 """
 import contextlib
+import hashlib
+import io
 import json
 import os
 import shutil
@@ -14,6 +17,9 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.request
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,7 +61,9 @@ def command(install, lang="en", card=None, words=None, light=True,
     return [sys.executable or "python3", str(HERE / "kodi.py"), json.dumps({
         "app": install.get("addon", ""), "page": install.get("page", ""),
         "language": LANGUAGES.get(lang, "en_gb"), "card": card or "",
-        "words": words or {}, "light": light, "settings": settings})]
+        "words": words or {}, "light": light, "settings": settings,
+        "sign_in": install.get("sign_in"),
+        "archives": install.get("archives")})]
 
 
 def hand_over(home, values):
@@ -84,6 +92,49 @@ def once(path, text):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+
+
+def fetch(archive):
+    with urllib.request.urlopen(archive["url"], timeout=60) as reply:
+        data = reply.read(64 << 20)
+    if hashlib.sha256(data).hexdigest() != archive["sha256"]:
+        raise ValueError("wrong digest: " + archive["url"])
+    return zipfile.ZipFile(io.BytesIO(data))
+
+
+def unpack(home, app, archives):
+    """An add-on that Kodi's repository does not have, with the modules
+    of its author that it needs: the first archive to have one wins. Our
+    own puts them in their place once the others are there."""
+    base = Path(home) / ".kodi/plumetv"
+    label = " ".join(a["sha256"] for a in archives)
+    mark = base / app / ".plumetv"
+    if mark.exists() and mark.read_text() == label:
+        return
+    found = {}
+    for box in map(fetch, archives):
+        for name in box.namelist():
+            if name.count("/") in (1, 2) and name.endswith("/addon.xml"):
+                root = ET.fromstring(box.read(name))
+                found.setdefault(root.get("id"), (box, name[:-9], [
+                    need.get("addon") for need in root.iter("import")]))
+    wanted, seen = list(found[app][2]), []
+    while wanted:
+        addon = wanted.pop()
+        if addon in found and addon not in seen:
+            seen.append(addon)
+            wanted += found[addon][2]
+    for addon in [*seen, app]:  # the app last: its mark ends the job
+        box, folder, _ = found[addon]
+        dest = base / addon
+        shutil.rmtree(dest, ignore_errors=True)
+        for name in box.namelist():
+            path = dest / name[len(folder):]
+            if name.startswith(folder) and not name.endswith("/") and \
+                    ".." not in path.parts:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(box.read(name))
+        (dest / ".plumetv").write_text(label)
 
 
 def prepare(home, cdm=CDM):
@@ -150,12 +201,20 @@ def running():
 def main(options):
     home = Path.home()
     prepare(home)
+    if options["archives"]:
+        try:
+            unpack(home, options["app"], options["archives"])
+        except (OSError, ValueError, KeyError, ET.ParseError,
+                zipfile.BadZipFile) as exc:
+            print(f"kodi: {options['app']}: {exc!r}", file=sys.stderr)
     try:
         enable(home, ["service.plumetv", "inputstream.adaptive"])
     except sqlite3.Error as exc:
         print(f"kodi: add-ons: {exc}", file=sys.stderr)
     env = {**os.environ, "PLUMETV_APP": options["app"],
            "PLUMETV_PAGE": options["page"],
+           "PLUMETV_SIGN_IN": " ".join(options["sign_in"] or ["", ""]),
+           "PLUMETV_OURS": "1" if options["archives"] else "",
            "PLUMETV_SETTINGS": "1" if options["settings"] else "",
            "PLUMETV_ACCOUNT": taken(home),
            "PLUMETV_KODI_LANGUAGE": options["language"],

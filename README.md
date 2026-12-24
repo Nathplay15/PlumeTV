@@ -18,10 +18,10 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Interface | native, no browser | web, full screen |
 | Live TV, Jellyfin, Plex, radio, YouTube, USB, photos | yes | yes |
 | Netflix, Disney+ and other sites | **no** | yes, often SD |
-| TF1+, M6+, France TV, Arte, Apple TV+… inside Kodi | Pi 3 only | not needed |
-| Apps in the store | 27 to 45 | 233 |
+| TF1+, M6+, Arte, Apple TV+, Crunchyroll, Prime Video… inside Kodi | Pi 3 only | not needed |
+| Apps in the store | 27 to 47 | 233 |
 
-Netflix, Disney+ and Prime Video cannot run on a Pi Zero or 3: see
+Netflix and Disney+ cannot run on a Pi Zero or 3: see
 [docs/compatibility.md](docs/compatibility.md).
 
 ## Try it on a computer

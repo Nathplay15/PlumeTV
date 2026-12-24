@@ -1,0 +1,55 @@
+{
+  "id": "prime-video",
+  "name": "Prime Video",
+  "description": "Prime Video with your Amazon account, in standard definition. Runs in Kodi with an unofficial add-on from its author's page.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.amazon-test",
+    "sd": true,
+    "archives": [
+      {
+        "url": "https://raw.githubusercontent.com/Sandmann79/xbmc/be2d4de0c6fbcb0d21a97db6b421112a8e27fc89/packages-py3/script.module.mechanicalsoup/script.module.mechanicalsoup-1.0.0+matrix.1.zip",
+        "sha256": "3d8870081a2e03ae0ded83d05051fcfad379f320fff0b64bbfc11bea3fdecd7e"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/Sandmann79/xbmc/be2d4de0c6fbcb0d21a97db6b421112a8e27fc89/packages-py3/script.module.pyautogui/script.module.pyautogui-0.9.51+matrix.1.zip",
+        "sha256": "1d0ae84f81993631c4116dbda9b61c1199b40689c7e47d6c31a5ba1d51aa873a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/Sandmann79/xbmc/be2d4de0c6fbcb0d21a97db6b421112a8e27fc89/packages-py3/script.module.amazoncaptcha/script.module.amazoncaptcha-0.5.11+matrix.1.zip",
+        "sha256": "bb0ad30c96d97268e0c7ec26731bc6ee35eca3dd66e7e13e191e4dbf3562d0ae"
+      },
+      {
+        "url": "https://codeload.github.com/Sandmann79/xbmc/zip/be2d4de0c6fbcb0d21a97db6b421112a8e27fc89",
+        "sha256": "b21451ee67865a60fcd1d8afcf4b6b3558fe419c2bdbf0ccef3691f0d732bfd1"
+      }
+    ],
+    "sign_in": [
+      "?mode=LogIn",
+      "accounts.lst"
+    ]
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "1.2.5",
+  "size_kb": 195000,
+  "category": "media",
+  "license": "GPL-3.0",
+  "source": "https://github.com/Sandmann79/xbmc",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de",
+    "it"
+  ]
+}

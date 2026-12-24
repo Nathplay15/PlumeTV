@@ -1,0 +1,39 @@
+{
+  "id": "crunchyroll",
+  "name": "Crunchyroll",
+  "description": "Crunchyroll with your premium account, signed in with a code or QR code. Runs in Kodi with an unofficial add-on from its author's page.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.crunchyroll",
+    "sd": true,
+    "archives": [
+      {
+        "url": "https://codeload.github.com/smirgol/plugin.video.crunchyroll/zip/refs/tags/3.9.3",
+        "sha256": "2711a6976a246d6807cad6d82bd51a0e77d784478920b135022739129be393f6"
+      }
+    ]
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "3.9.3",
+  "size_kb": 195000,
+  "category": "media",
+  "license": "AGPL-3.0",
+  "source": "https://github.com/smirgol/plugin.video.crunchyroll",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de",
+    "pt"
+  ]
+}

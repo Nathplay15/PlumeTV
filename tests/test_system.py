@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -238,6 +239,43 @@ class KodiTest(unittest.TestCase):
             a["id"] for a in self.core.store.available()])
         self.assertNotIn("tf1-plus", [
             a["id"] for a in self.core.store.available(kids=True)])
+
+    def test_add_on_from_its_author(self):
+        def pack(files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as box:
+                for name, text in files.items():
+                    box.writestr(name, text)
+            return data.getvalue()
+
+        def xml(name, *needs):
+            return f'<addon id="{name}"><requires>' + "".join(
+                f'<import addon="{n}"/>' for n in needs) + \
+                "</requires></addon>"
+        first = pack({"module.a/addon.xml": xml("module.a"),
+                      "module.a/new.py": "", "../out.py": ""})
+        second = pack({
+            "repo-1/app/addon.xml": xml("app", "module.a", "xbmc.python"),
+            "repo-1/app/lib/x.py": "1",
+            "repo-1/module.a/addon.xml": xml("module.a"),
+            "repo-1/other/addon.xml": xml("other")})
+        served = {"https://a": first, "https://b": second}
+        archives = [{"url": u, "sha256": hashlib.sha256(d).hexdigest()}
+                    for u, d in served.items()]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+                "urllib.request.urlopen",
+                side_effect=lambda url, **_: io.BytesIO(served[url])) as web:
+            for _ in range(2):
+                kodi.unpack(tmp, "app", archives)
+            self.assertEqual(web.call_count, 2)  # once each
+            base = Path(tmp) / ".kodi/plumetv"
+            self.assertEqual(sorted(p.name for p in base.iterdir()),
+                             ["app", "module.a"])
+            self.assertTrue((base / "app/lib/x.py").exists())
+            self.assertTrue((base / "module.a/new.py").exists())
+            archives[1]["sha256"] = "0" * 64
+            with self.assertRaises(ValueError):
+                kodi.unpack(tmp, "app", archives)
 
     def test_home_of_kodi_is_ready_before_it_starts(self):
         with tempfile.TemporaryDirectory() as tmp:
