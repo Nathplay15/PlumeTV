@@ -15,7 +15,7 @@ import urllib.parse
 import zipfile
 from pathlib import Path
 
-from . import content, device, live, player, screens, tube, vlc
+from . import content, device, kodi, live, player, screens, tube, vlc
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
@@ -102,11 +102,11 @@ class Actions:
         return {}
 
     # -- apps ----------------------------------------------------------------
-    def do_open(self, id):
+    def do_open(self, id, settings=False):
         app = self.store.catalog.get(id)
         if not app or not self.is_installed(id):
             return {"goto": f"store/app/{id}"}
-        if self.state.profile["kids"] and app["type"] == "web":
+        if self.state.profile["kids"] and app["type"] in ("web", "kodi"):
             return {"error": True, "toast": self.state.t("parental_locked")}
         if id in content.APPS:
             self.state.push_recent(id)
@@ -125,11 +125,20 @@ class Actions:
             self.state.save()
             return {"goto": f"store/app/{id}/remote"}
         self.state.push_recent(id)
-        what = self.store.launch(app, self.state.light, url,
-                                 self.home / "web",
-                                 self.web_extension()
-                                 if app["type"] == "web" else None,
-                                 self.state.settings["language"])
+        s, t = self.state.settings, self.state.t
+        card = self.sound_card() if id == "kodi" or \
+            app["install"]["method"] == "kodi" else None
+        if card:
+            device.ready_card(card, s["volume"], s["muted"])
+        if app["install"].get("account"):
+            kodi.hand_over(self.home, self.state.secrets.get(f"app:{id}"))
+        what = self.store.launch(
+            app, self.state.light, url, self.home / "web",
+            self.web_extension() if app["type"] == "web" else None,
+            s["language"], card, {
+                "installing": f"{app['name']} · {t('installing')}",
+                "opening": app["name"], "failed": t("kodi_failed")},
+            settings)
         return self.launch(what["argv"], what["kind"], id, app["name"],
                            what["input"], remote=what["remote"])
 
@@ -199,6 +208,7 @@ class Actions:
         for p in self.state.profiles:
             p["recents"] = [r for r in p["recents"] if r != id]
         self.state.data.get("urls", {}).pop(id, None)
+        self.state.set_secret(f"app:{id}", None)
         self.state.save()
         return {"reload": True, "toast": self.state.t("uninstalled")
                 if ok else message}
@@ -209,6 +219,14 @@ class Actions:
             raise ValueError("url")
         self.state.data.setdefault("urls", {})[id] = value
         self.state.save()
+        return {"reload": True}
+
+    def do_app_account(self, id, field, value):
+        """Name or password that a service of Kodi asks for."""
+        key = self.store.catalog[id]["install"]["account"][field]
+        self.state.set_secret(f"app:{id}", {
+            **self.state.secrets.get(f"app:{id}", {}), key: value.strip()
+            if field == "user" else value})
         return {"reload": True}
 
     def do_clear_data(self, id):
@@ -232,7 +250,7 @@ class Actions:
         order = {a: n for n, a in enumerate(self.state.profile["order"])}
         apps = [a for a in self.store.installed() if self.state.model
                 in a["models"] and not (self.state.profile["kids"]
-                                        and a["type"] == "web")]
+                                        and a["type"] in ("web", "kodi"))]
         return sorted(apps, key=lambda a: order.get(a["id"], 999))
 
     def do_app_search(self, app, value):

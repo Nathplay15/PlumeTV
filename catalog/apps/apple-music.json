@@ -1,0 +1,29 @@
+{
+  "id": "apple-music",
+  "name": "Apple Music",
+  "description": "Apple Music with your subscription. Experimental. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.audio.applemusic"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "music",
+  "license": "GPL-3.0-or-later",
+  "source": "https://kodi.tv/addons/omega/plugin.audio.applemusic/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr"
+  ]
+}

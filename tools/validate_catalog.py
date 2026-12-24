@@ -31,9 +31,10 @@ REMOTE = {"up", "down", "left", "right", "ok", "back", "menu", "play",
           "search", "pageup", "pagedown"}
 MODELS = {"zero", "zero2", "pi3", "pi4", "pi5"}
 LIGHT_MODELS = {"zero", "zero2", "pi3"}
-TYPES = {"native", "web", "debian"}
+TYPES = {"native", "web", "debian", "kodi"}
 PERMISSIONS = {"network", "files", "bluetooth", "cast", "recording", "microphone", "none"}
-METHOD_BY_TYPE = {"native": "plumetv-package", "web": "web-app", "debian": "apt"}
+METHOD_BY_TYPE = {"native": "plumetv-package", "web": "web-app", "debian": "apt",
+                  "kodi": "kodi"}
 CATEGORIES = {"media", "music", "games", "web", "utilities", "home",
               "photos", "reading", "communication", "education", "system"}
 REQUIRED = ["id", "name", "description", "type", "models", "install", "permissions",
@@ -85,6 +86,18 @@ def validate(path: Path) -> list[str]:
         errors.append(f"{path.name}: method '{method}' incoherent with type '{m['type']}'")
     if method == "web-app" and not str(m["install"].get("url", "")).startswith("https://"):
         errors.append(f"{path.name}: a web app requires an https URL")
+    if method == "kodi":
+        if not re.fullmatch(r"plugin\.(video|audio)\.[a-z0-9._-]+",
+                            install.get("addon", "")):
+            errors.append(f"{path.name}: bad install.addon")
+        if not re.fullmatch(r"[\w./?=&-]*", install.get("page", "")):
+            errors.append(f"{path.name}: bad install.page")
+        if "account" in install and \
+                set(install["account"]) != {"user", "password"}:
+            errors.append(f"{path.name}: install.account needs the settings "
+                          "for user and password")
+        if models & {"zero", "zero2"}:
+            errors.append(f"{path.name}: Kodi needs a Pi 3 or more")
     if method in ("plumetv-package", "apt") and not m["install"].get("package"):
         errors.append(f"{path.name}: missing install.package field")
     unknown = set(m["permissions"]) - PERMISSIONS

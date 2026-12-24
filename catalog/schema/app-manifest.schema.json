@@ -35,7 +35,8 @@
           "enum": [
             "plumetv-package",
             "web-app",
-            "apt"
+            "apt",
+            "kodi"
           ]
         },
         "package": {
@@ -104,7 +105,8 @@
       "enum": [
         "native",
         "web",
-        "debian"
+        "debian",
+        "kodi"
       ]
     },
     "version": {

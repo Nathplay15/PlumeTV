@@ -1,0 +1,34 @@
+{
+  "id": "tf1-plus",
+  "name": "TF1+",
+  "description": "TF1+ replays and films with your free account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore",
+    "page": "resources/lib/channels/fr/tf1plus/tf1plus_root/",
+    "account": {
+      "user": "tf1plus.login",
+      "password": "tf1plus.password"
+    },
+    "sd": true
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "GPL-2.0",
+  "source": "https://kodi.tv/addons/omega/plugin.video.catchuptvandmore/",
+  "countries": [
+    "FR"
+  ],
+  "languages": [
+    "fr"
+  ]
+}

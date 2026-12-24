@@ -826,6 +826,39 @@
    "logo": true
   },
   {
+   "id": "apple-tv-plus",
+   "name": "Apple TV+",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.appletv",
+    "sd": true
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-3.0-or-later",
+   "description": "Apple TV+ originals and your films, with your Apple account, in standard definition. Experimental. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ],
+   "drm": false,
+   "color": "#1e2230",
+   "logo": true
+  },
+  {
    "id": "ard-mediathek-web",
    "name": "ARD Mediathek",
    "type": "web",
@@ -853,6 +886,37 @@
    ],
    "drm": true,
    "color": "#1e2230",
+   "logo": true
+  },
+  {
+   "id": "arte-tv",
+   "name": "Arte",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.arteplussept"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0-only",
+   "description": "Arte: films, series and documentaries, without an account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR",
+    "DE"
+   ],
+   "languages": [
+    "fr",
+    "de"
+   ],
+   "drm": false,
+   "color": "#22150f",
    "logo": true
   },
   {
@@ -1138,6 +1202,42 @@
    "drm": true,
    "color": "#f4f5f8",
    "logo": true
+  },
+  {
+   "id": "catchup-tv",
+   "name": "Catch-up TV & More",
+   "type": "kodi",
+   "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0",
+   "description": "Live channels and replays of some fifteen countries in one app. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "nl",
+    "de",
+    "it",
+    "es"
+   ],
+   "drm": false,
+   "color": "#1e2230",
+   "logo": false
   },
   {
    "id": "cbc-gem-web",
@@ -1908,6 +2008,35 @@
     "fr"
    ],
    "drm": true,
+   "color": "#1e2230",
+   "logo": false
+  },
+  {
+   "id": "france-tv",
+   "name": "France TV",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.francetv"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0-or-later",
+   "description": "Live channels and replays of France Télévisions, without an account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "drm": false,
    "color": "#1e2230",
    "logo": false
   },
@@ -2697,6 +2826,41 @@
     "fr"
    ],
    "drm": true,
+   "color": "#15161d",
+   "logo": true
+  },
+  {
+   "id": "m6-plus",
+   "name": "M6+",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore",
+    "page": "resources/lib/channels/fr/6play/sixplay_root/",
+    "account": {
+     "user": "6play.login",
+     "password": "6play.password"
+    },
+    "sd": true
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0",
+   "description": "M6+ replays with your free account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "drm": false,
    "color": "#15161d",
    "logo": true
   },
@@ -4022,6 +4186,41 @@
    "logo": false
   },
   {
+   "id": "rmc-bfm-play",
+   "name": "RMC BFM Play",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore",
+    "page": "resources/lib/channels/fr/rmcbfmplay/rmcbfmplay_root/",
+    "account": {
+     "user": "rmcbfmplay.login",
+     "password": "rmcbfmplay.password"
+    },
+    "sd": true
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0",
+   "description": "Replays of the BFM and RMC channels with your account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "drm": false,
+   "color": "#1e2230",
+   "logo": false
+  },
+  {
    "id": "rtl-plus-web",
    "name": "RTL+",
    "type": "web",
@@ -4823,6 +5022,41 @@
    "logo": true
   },
   {
+   "id": "tf1-plus",
+   "name": "TF1+",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore",
+    "page": "resources/lib/channels/fr/tf1plus/tf1plus_root/",
+    "account": {
+     "user": "tf1plus.login",
+     "password": "tf1plus.password"
+    },
+    "sd": true
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-2.0",
+   "description": "TF1+ replays and films with your free account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "drm": false,
+   "color": "#f4f5f8",
+   "logo": true
+  },
+  {
    "id": "tg4-player-web",
    "name": "TG4 Player",
    "type": "web",
@@ -5043,6 +5277,36 @@
    "logo": true
   },
   {
+   "id": "orange-tv",
+   "name": "TV d'Orange",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.orange.fr",
+    "sd": true
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "MIT",
+   "description": "The channels of your Orange subscription, without the TV box. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "drm": false,
+   "color": "#1e2230",
+   "logo": false
+  },
+  {
    "id": "tv4-play-web",
    "name": "TV4 Play",
    "type": "web",
@@ -5220,6 +5484,38 @@
    ],
    "drm": true,
    "color": "#0f1d2b",
+   "logo": true
+  },
+  {
+   "id": "twitch",
+   "name": "Twitch",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "media",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.video.twitch"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-3.0-only",
+   "description": "Twitch live streams with your account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+   ],
+   "drm": false,
+   "color": "#1a112b",
    "logo": true
   },
   {
@@ -6042,6 +6338,36 @@
     "fr"
    ],
    "drm": true,
+   "color": "#fa3f57",
+   "logo": true
+  },
+  {
+   "id": "apple-music",
+   "name": "Apple Music",
+   "type": "kodi",
+   "models": [
+    "pi3"
+   ],
+   "category": "music",
+   "install": {
+    "method": "kodi",
+    "addon": "plugin.audio.applemusic"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "0.1.0",
+   "size_kb": 190000,
+   "license": "GPL-3.0-or-later",
+   "description": "Apple Music with your subscription. Experimental. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "drm": false,
    "color": "#fa3f57",
    "logo": true
   },

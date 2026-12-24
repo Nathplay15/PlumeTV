@@ -1,0 +1,35 @@
+{
+  "id": "catchup-tv",
+  "name": "Catch-up TV & More",
+  "description": "Live channels and replays of some fifteen countries in one app. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.catchuptvandmore"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "GPL-2.0",
+  "source": "https://kodi.tv/addons/omega/plugin.video.catchuptvandmore/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "nl",
+    "de",
+    "it",
+    "es"
+  ]
+}

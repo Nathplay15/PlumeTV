@@ -1,0 +1,28 @@
+{
+  "id": "france-tv",
+  "name": "France TV",
+  "description": "Live channels and replays of France Télévisions, without an account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.francetv"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "GPL-2.0-or-later",
+  "source": "https://kodi.tv/addons/omega/plugin.video.francetv/",
+  "countries": [
+    "FR"
+  ],
+  "languages": [
+    "fr"
+  ]
+}

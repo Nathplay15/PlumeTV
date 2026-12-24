@@ -1,5 +1,6 @@
 """Core tests: every screen of every model, updates, store, players,
 sessions, phone remote and inputs. No network, no hardware."""
+import contextlib
 import importlib.util
 import hashlib
 import http.client
@@ -7,6 +8,7 @@ import io
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tarfile
@@ -20,8 +22,8 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import (content, device, live, ota, panel, player,  # noqa: E402
-                    server, state, tube, vlc)
+from system import (content, device, kodi, live, ota, panel,  # noqa: E402
+                    player, server, state, tube, vlc)
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
 
@@ -183,6 +185,81 @@ class RemoteHelpTest(unittest.TestCase):
         for app in core.store.catalog.values():
             if app["type"] != "native":
                 self.assertTrue(screens.remote_help(core, app))
+
+
+class KodiTest(unittest.TestCase):
+    """Services that run in Kodi, on the boards without a browser."""
+    def setUp(self):
+        self.core = demo_core("pi3")
+        self.core.home = Path(self.core.run_dir) / "home"
+        self.core.home.mkdir(exist_ok=True)
+        self.core.store.registry["tf1-plus"] = {"version": "1"}
+        self.core.state.data["guides"] = ["keys"]
+
+    def order(self):
+        argv = self.core.launched[-1]["argv"]
+        self.assertTrue(argv[1].endswith("kodi.py"))
+        return json.loads(argv[2])
+
+    def test_opens_the_service_itself(self):
+        self.core.action("open", {"id": "tf1-plus"})
+        order = self.order()
+        self.assertEqual(order["app"], "plugin.video.catchuptvandmore")
+        self.assertIn("tf1plus_root", order["page"])
+        self.assertTrue(order["light"])
+        self.assertFalse(order["settings"])
+        self.assertIn("TF1+", order["words"]["opening"])
+
+    def test_account_goes_through_a_private_file(self):
+        for field, value in (("user", " me@home.fr "), ("password", "pa ss")):
+            self.core.action("app_account", {
+                "id": "tf1-plus", "field": field, "value": value})
+        page = json.dumps(self.core.screen("store/app/tf1-plus"))
+        self.assertIn("me@home.fr", page)
+        self.assertNotIn("pa ss", page)
+        self.core.action("open", {"id": "tf1-plus"})
+        self.assertNotIn("pa ss", json.dumps(self.core.launched[-1]))
+        path = self.core.home / kodi.ACCOUNT
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(json.loads(kodi.taken(self.core.home)), {
+            "tf1plus.login": "me@home.fr", "tf1plus.password": "pa ss"})
+        self.assertFalse(path.exists())
+        self.core.action("uninstall", {"id": "tf1-plus"})
+        self.assertNotIn("app:tf1-plus", self.core.state.secrets)
+
+    def test_install_brings_the_repository_and_widevine(self):
+        with mock.patch.object(self.core.store, "apt",
+                               return_value=(True, "")) as apt:
+            self.assertTrue(self.core.store.install("france-tv")[0])
+        self.assertEqual(apt.call_args[0][0], kodi.PACKAGES)
+
+    def test_not_for_children(self):
+        self.assertIn("tf1-plus", [
+            a["id"] for a in self.core.store.available()])
+        self.assertNotIn("tf1-plus", [
+            a["id"] for a in self.core.store.available(kids=True)])
+
+    def test_home_of_kodi_is_ready_before_it_starts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, cdm = Path(tmp), Path(tmp) / "libwidevinecdm.so"
+            cdm.write_bytes(b"module")
+            for _ in range(2):  # the second start changes nothing
+                kodi.prepare(home, cdm)
+                kodi.enable(home, ["service.plumetv"])
+            here = home / ".kodi"
+            self.assertTrue((here / "addons/service.plumetv/addon.xml")
+                            .exists())
+            self.assertEqual((here / "cdm/libwidevinecdm.so").read_bytes(),
+                             b"module")
+            path = here / "userdata/Database/Addons33.db"
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                db.execute("UPDATE installed SET enabled=0")
+                db.commit()
+            kodi.enable(home, ["service.plumetv"])
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute(
+                    "SELECT addonID, enabled FROM installed").fetchall(),
+                    [("service.plumetv", 1)])
 
 
 class StateTest(unittest.TestCase):

@@ -384,5 +384,10 @@
  "subtitle_delay": "Ritardo sottotitoli",
  "from_start": "Ricomincia dall'inizio",
  "film_keys": "OK: pausa  ·  ◀ ▶: sposta  ·  ▼: opzioni",
- "live_keys": "▲ ▼: canale  ·  OK: opzioni"
+ "live_keys": "▲ ▼: canale  ·  OK: opzioni",
+ "kodi_failed": "Impossibile installare questa app. Controlla la rete e riaprila.",
+ "kodi_note": "Funziona senza browser, dentro Kodi, con un componente non ufficiale. Il primo avvio richiede qualche minuto.",
+ "kodi_note_account": "Dopo l'installazione, inserisci qui il tuo account prima di aprirla.",
+ "account_mail": "E-mail dell'account",
+ "app_settings": "Impostazioni dell'app"
 }

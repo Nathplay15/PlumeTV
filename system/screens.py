@@ -117,7 +117,7 @@ def popular(core):
             if not core.is_installed(a["id"])
             and (country in a["countries"] or "*" in a["countries"])]
     return sorted(apps, key=lambda a: (country not in a["countries"],
-                                       a["type"] != "web",
+                                       a["type"] not in ("web", "kodi"),
                                        not a.get("logo"),
                                        a.get("rank", 99), a["name"].lower()))
 
@@ -273,6 +273,8 @@ def remote_style(app):
     install = app["install"]
     if app["type"] == "web":
         return "tv" if install.get("tv") else "web"
+    if app["type"] == "kodi":
+        return "keys"
     return "game" if app["category"] == "games" else \
         install.get("input", "pointer")
 
@@ -288,7 +290,8 @@ def remote_help(core, app):
              "keys": ["help_keys", "help_menu", "help_back", "help_phone"],
              "game": ["help_game", "help_menu", "help_back"]}[style]
     # Some programs keep Menu for themselves.
-    if "menu" in (app["install"].get("remote") or {}):
+    if app["type"] == "kodi" or \
+            "menu" in (app["install"].get("remote") or {}):
         lines.remove("help_menu")
     return "\n".join("•  " + t(k) for k in lines)
 
@@ -318,6 +321,20 @@ def store_app(core, app_id, page=""):
             buttons.append(item(t("server"), act("app_url", ask(
                 t("server"), saved or install.get("example", "")), id=app_id),
                 icon="link", subtitle=saved))
+        account = install.get("account")
+        if account:
+            known = core.state.secrets.get(f"app:{app_id}", {})
+            name = known.get(account["user"], "")
+            buttons += [item(t("account_mail"), act("app_account", ask(
+                t("account_mail"), name), id=app_id, field="user"),
+                icon="profile", subtitle=name),
+                item(t("password"), act("app_account", ask(
+                    t("password"), secret=True), id=app_id, field="password"),
+                    icon="key", subtitle="●" * len(known.get(
+                        account["password"], "")))]
+        elif app["type"] == "kodi":
+            buttons.append(item(t("app_settings"), act(
+                "open", id=app_id, settings=True), icon="settings"))
         if app["type"] == "web":
             buttons.append(item(t("clear_data"), act(
                 "clear_data", confirm=t("clear_data") + " ?", id=app_id),
@@ -351,6 +368,13 @@ def describe(core, app):
     if app["type"] == "web":
         return t("web_note") + (" " + t("web_note_drm") if app["drm"]
                                 else "")
+    if app["type"] == "kodi":
+        notes = ["kodi_note"]
+        if app["install"].get("account"):
+            notes.append("kodi_note_account")
+        if app["install"].get("sd"):
+            notes.append("web_note_drm")
+        return " ".join(t(n) for n in notes)
     extra = core.descriptions().get(core.state.settings["language"], {})
     return extra.get(app["id"], app["description"])
 

@@ -384,5 +384,10 @@
  "subtitle_delay": "Subtitle delay",
  "from_start": "Start again from the beginning",
  "film_keys": "OK: pause  ·  ◀ ▶: move  ·  ▼: options",
- "live_keys": "▲ ▼: channel  ·  OK: options"
+ "live_keys": "▲ ▼: channel  ·  OK: options",
+ "kodi_failed": "This app could not be installed. Check the network, then open it again.",
+ "kodi_note": "Runs without a browser, inside Kodi, with an unofficial add-on. The first start takes a few minutes.",
+ "kodi_note_account": "Once installed, enter your account here before opening it.",
+ "account_mail": "Account e-mail",
+ "app_settings": "Settings of the app"
 }

@@ -384,5 +384,10 @@
  "subtitle_delay": "Retraso de subtítulos",
  "from_start": "Volver a empezar",
  "film_keys": "OK: pausa  ·  ◀ ▶: mover  ·  ▼: opciones",
- "live_keys": "▲ ▼: canal  ·  OK: opciones"
+ "live_keys": "▲ ▼: canal  ·  OK: opciones",
+ "kodi_failed": "No se pudo instalar esta aplicación. Comprueba la red y ábrela de nuevo.",
+ "kodi_note": "Funciona sin navegador, dentro de Kodi, con un complemento no oficial. El primer inicio tarda unos minutos.",
+ "kodi_note_account": "Una vez instalada, introduce aquí tu cuenta antes de abrirla.",
+ "account_mail": "Correo de la cuenta",
+ "app_settings": "Ajustes de la aplicación"
 }

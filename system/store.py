@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import device
+from . import device, kodi
 from .session import labwc
 from .state import read_json, write_json
 
@@ -52,7 +52,7 @@ class Store:
     def available(self, kids=False):
         return [a for a in self.catalog.values()
                 if self.model in a["models"]
-                and not (kids and a["type"] == "web")]
+                and not (kids and a["type"] in ("web", "kodi"))]
 
     def installed(self):
         return [self.catalog[i] for i in self.registry if i in self.catalog]
@@ -109,6 +109,8 @@ class Store:
         packages = list(app["install"].get("packages", []))
         if app["install"]["method"] == "apt":
             packages.insert(0, app["install"]["package"])
+        if app["install"]["method"] == "kodi" or app_id == "kodi":
+            packages = kodi.PACKAGES
         if app["type"] == "web" and app.get("drm") and \
                 not Path("/usr/lib/chromium/WidevineCdm").exists() and \
                 not Path("/opt/WidevineCdm").exists():
@@ -142,9 +144,14 @@ class Store:
         return True, ""
 
     def launch(self, app, light, custom_url="", web_dir="/home/plumetv/web",
-               extension=None, lang="en"):
+               extension=None, lang="en", card=None, words=None,
+               settings=False):
         """Session command for a web or Debian app."""
         install = app["install"]
+        if install["method"] == "kodi" or app["id"] == "kodi":
+            return {"argv": kodi.command(
+                install, lang, card, words, light, settings), "kind": "gui", "input": "keys",
+                "remote": kodi.REMOTE}
         if app["type"] == "web":
             url = custom_url or install["url"]
             tv = install.get("tv", False)  # made for remotes already

@@ -1,0 +1,31 @@
+{
+  "id": "twitch",
+  "name": "Twitch",
+  "description": "Twitch live streams with your account. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.twitch"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "GPL-3.0-only",
+  "source": "https://kodi.tv/addons/omega/plugin.video.twitch/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
+}

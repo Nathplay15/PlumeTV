@@ -384,5 +384,10 @@
  "subtitle_delay": "Atraso das legendas",
  "from_start": "Recomeçar do início",
  "film_keys": "OK: pausa  ·  ◀ ▶: avançar  ·  ▼: opções",
- "live_keys": "▲ ▼: canal  ·  OK: opções"
+ "live_keys": "▲ ▼: canal  ·  OK: opções",
+ "kodi_failed": "Não foi possível instalar esta aplicação. Verifique a rede e abra-a de novo.",
+ "kodi_note": "Funciona sem navegador, dentro do Kodi, com um extra não oficial. O primeiro arranque demora alguns minutos.",
+ "kodi_note_account": "Depois de instalada, introduza aqui a sua conta antes de a abrir.",
+ "account_mail": "E-mail da conta",
+ "app_settings": "Definições da aplicação"
 }

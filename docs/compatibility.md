@@ -4,11 +4,12 @@
 |---|---|---|---|---|---|
 | Image | lite | lite | lite | full | full |
 | Interface | native | native | native | web | web |
-| Apps in the store | 27 | 32 | 35 | 232 | 233 |
+| Apps in the store | 27 | 32 | 45 | 233 | 233 |
 | Live TV, radio, music, photos, USB | yes | yes | yes | yes | yes |
 | Jellyfin, Plex | server converts to H.264 720p if needed | same | same | direct | direct |
 | YouTube without a browser | search and play | yes | yes | yes | yes |
 | Netflix, Disney+, Prime Video… | **no** | **no** | **no** | SD | SD |
+| TF1+, M6+, France TV, Arte, Apple TV+… in Kodi | **no** | **no** | yes, often SD | site | site |
 | Hardware video | H.264 1080p | H.264 1080p | H.264 1080p | H.264, HEVC | HEVC |
 
 - **Netflix and similar cannot run on a Pi Zero, Zero 2 or 3.** They

@@ -8,6 +8,7 @@ for file in VERSION shell/index.html shell/remote.html shell/keyboards.json \
     shell/countries.json shell/fonts/Outfit-latin.ttf shell/wallpaper/aurora.jpg \
     catalog/index.json catalog/descriptions.json catalog/logos/colours.json \
     system/core.py system/session.py system/native_ui.py system/ota.py system/overlay.py system/labwc/rc.xml \
+    system/kodi_addon/addon.xml system/kodi_addon/service.py \
     system/webnav/manifest.json system/webnav/nav.js \
     tools/build_catalog_index.py \
     systemd/plumetv-core.service systemd/plumetv-shell.service \

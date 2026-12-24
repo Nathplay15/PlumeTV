@@ -2,7 +2,7 @@
 
 One JSON file per app in `catalog/apps/`, checked by
 `tools/validate_catalog.py`; `tools/build_catalog_index.py` makes the
-index the box reads. 232 apps, of which 190 are websites. The store
+index the box reads. 242 apps, of which 190 are websites and 10 run in Kodi. The store
 only shows what the current Pi can run, and puts the services of your
 country first without hiding the others.
 
@@ -11,6 +11,7 @@ country first without hiding the others.
 | `native` | adds a built-in app to the home |
 | `web` (Pi 4/5) | adds the site, with its own browser profile |
 | `debian` | `apt-get install` of the Debian package |
+| `kodi` | Kodi, then at the first start the add-on, from Kodi's repository |
 
 Removing an app removes its package or its browser profile.
 
@@ -26,6 +27,10 @@ Useful in `install`:
 - `launch`: `gui` or `terminal`;
 - `input`: `pointer` when the arrows must move a mouse, or `keys`;
 - `remote`: keys this program expects, `{"back": "alt+left"}`;
+- `addon`, `page`: the Kodi add-on, and the page of it to open;
+- `account`: its settings for the user name and password, typed in
+  PlumeTV;
+- `sd`: protected videos, limited to standard definition;
 - `ask_url`: the address is the user's own server.
 
 `permissions` inform the user. Web apps are confined by the browser and

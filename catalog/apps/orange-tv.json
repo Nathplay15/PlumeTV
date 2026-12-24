@@ -1,0 +1,29 @@
+{
+  "id": "orange-tv",
+  "name": "TV d'Orange",
+  "description": "The channels of your Orange subscription, without the TV box. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.orange.fr",
+    "sd": true
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "MIT",
+  "source": "https://kodi.tv/addons/omega/plugin.video.orange.fr/",
+  "countries": [
+    "FR"
+  ],
+  "languages": [
+    "fr"
+  ]
+}

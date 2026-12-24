@@ -1,0 +1,32 @@
+{
+  "id": "apple-tv-plus",
+  "name": "Apple TV+",
+  "description": "Apple TV+ originals and your films, with your Apple account, in standard definition. Experimental. Runs in Kodi with an unofficial add-on from Kodi's own repository.",
+  "icon": "📺",
+  "type": "kodi",
+  "models": [
+    "pi3"
+  ],
+  "install": {
+    "method": "kodi",
+    "addon": "plugin.video.appletv",
+    "sd": true
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "0.1.0",
+  "size_kb": 190000,
+  "category": "media",
+  "license": "GPL-3.0-or-later",
+  "source": "https://kodi.tv/addons/omega/plugin.video.appletv/",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en",
+    "fr",
+    "es",
+    "de"
+  ]
+}

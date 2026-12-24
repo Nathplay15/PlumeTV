@@ -17,10 +17,11 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Image | `plumetv-lite` | `plumetv-full` |
 | Interface | native, no browser | web, full screen |
 | Live TV, Jellyfin, Plex, radio, YouTube, USB, photos | yes | yes |
-| Netflix, Disney+, France TV and other sites | **no** | yes, often SD |
-| Apps in the store | 27 to 35 | 232 |
+| Netflix, Disney+ and other sites | **no** | yes, often SD |
+| TF1+, M6+, France TV, Arte, Apple TV+… inside Kodi | Pi 3 only | not needed |
+| Apps in the store | 27 to 45 | 233 |
 
-Netflix and similar services cannot run on a Pi Zero or 3: see
+Netflix, Disney+ and Prime Video cannot run on a Pi Zero or 3: see
 [docs/compatibility.md](docs/compatibility.md).
 
 ## Try it on a computer

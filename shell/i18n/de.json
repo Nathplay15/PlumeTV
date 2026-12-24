@@ -384,5 +384,10 @@
  "subtitle_delay": "Untertitel-Verzögerung",
  "from_start": "Von vorn beginnen",
  "film_keys": "OK: Pause  ·  ◀ ▶: spulen  ·  ▼: Optionen",
- "live_keys": "▲ ▼: Sender  ·  OK: Optionen"
+ "live_keys": "▲ ▼: Sender  ·  OK: Optionen",
+ "kodi_failed": "Diese App konnte nicht installiert werden. Prüfe das Netzwerk und öffne sie erneut.",
+ "kodi_note": "Läuft ohne Browser in Kodi, mit einem inoffiziellen Add-on. Der erste Start dauert einige Minuten.",
+ "kodi_note_account": "Gib nach der Installation hier dein Konto ein, bevor du sie öffnest.",
+ "account_mail": "E-Mail des Kontos",
+ "app_settings": "Einstellungen der App"
 }

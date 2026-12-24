@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="service.plumetv" name="PlumeTV" version="1.0.0" provider-name="PlumeTV">
+  <requires><import addon="xbmc.python" version="3.0.0"/></requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Opens one service, as if it were an app of the box</summary>
+    <license>MIT</license>
+    <platform>linux</platform>
+  </extension>
+</addon>
