@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import device, live
+from . import device, live, shells
 from .player import Jellyfin, Plex, PlexAccount, speaks, track_id
 from .widgets import act, ask, go, item, row, screen
 
@@ -933,6 +933,25 @@ def play_game(core, game, cell):
             cells[ttt_reply(cells)] = "O"
 
 
+def shell_app(app_id):
+    """Native home screen of a DRM service; playback stays in the
+    service's own web player (Widevine L3, SD). Experimental."""
+    def browse(core, path, query):
+        t = core.state.t
+        app = core.store.catalog.get(app_id, {})
+        items = [item(t(key), act("open", id=app_id, shortcut=n),
+                      icon=icon, id=f"{app_id}-{n}")
+                 for n, (key, icon, _url) in enumerate(shells.SHELLS[app_id])]
+        return screen(app.get("name", app_id),
+                      [row("", items, "wide")],
+                      hero={"title": app.get("name", app_id),
+                            "text": t("shell_note") + " " + t("web_note_drm"),
+                            "image": f"/logo/{app_id}.png",
+                            "color": app.get("color")},
+                      focus=items[0]["id"] if items else None)
+    return browse
+
+
 APPS = {
     "iptv": iptv, "jellyfin": jellyfin, "plex": plex,
     "youtube-lite": youtube, "radio": radio, "music": music,
@@ -943,6 +962,7 @@ APPS = {
     "kitchen-timer": timer, "home-cameras": cameras, "nas-discovery": nas,
     "offline-downloads": downloads, "repair-mode": repair,
     "ai-assistants": assistant, "family-games": games,
+    **{app_id: shell_app(app_id) for app_id in shells.SHELLS},
 }
 
 

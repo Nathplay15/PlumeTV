@@ -1,7 +1,7 @@
 {
   "id": "disney-plus-web",
   "name": "Disney+",
-  "description": "Disney+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "description": "Disney+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
   "icon": "🏰",
   "type": "web",
   "models": [
@@ -15,7 +15,7 @@
   "permissions": [
     "network"
   ],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "size_kb": 50,
   "category": "media",
   "license": "Proprietary",

@@ -389,5 +389,6 @@
  "kodi_note": "Fonctionne sans navigateur, dans Kodi, avec un module non officiel. Le premier démarrage prend quelques minutes.",
  "kodi_note_account": "Une fois installée, saisissez votre compte ici avant de l'ouvrir.",
  "account_mail": "E-mail du compte",
- "app_settings": "Réglages de l'appli"
+ "app_settings": "Réglages de l'appli",
+ "shell_note": "Écran d'accueil PlumeTV expérimental. La lecture s'ouvre dans le service lui-même ; connectez-vous là-bas, PlumeTV ne voit jamais votre compte."
 }

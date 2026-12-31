@@ -389,5 +389,6 @@
  "kodi_note": "Funciona sem navegador, dentro do Kodi, com um extra não oficial. O primeiro arranque demora alguns minutos.",
  "kodi_note_account": "Depois de instalada, introduza aqui a sua conta antes de a abrir.",
  "account_mail": "E-mail da conta",
- "app_settings": "Definições da aplicação"
+ "app_settings": "Definições da aplicação",
+ "shell_note": "Ecrã inicial experimental do PlumeTV. A reprodução abre no próprio serviço; inicie sessão lá, o PlumeTV nunca vê a sua conta."
 }

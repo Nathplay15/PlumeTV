@@ -1,7 +1,7 @@
 {
   "id": "crunchyroll-web",
   "name": "Crunchyroll",
-  "description": "Crunchyroll full screen via the kiosk browser (worldwide). Pi 4/5 only: impossible on Pi Zero (DRM + browser). DRM video is standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+  "description": "Crunchyroll full screen via the kiosk browser (worldwide). Pi 4/5 only: impossible on Pi Zero (DRM + browser). DRM video is standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
   "icon": "🍥",
   "type": "web",
   "models": [
@@ -15,7 +15,7 @@
   "permissions": [
     "network"
   ],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",
