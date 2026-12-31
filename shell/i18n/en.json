@@ -389,5 +389,6 @@
  "kodi_note": "Runs without a browser, inside Kodi, with an unofficial add-on. The first start takes a few minutes.",
  "kodi_note_account": "Once installed, enter your account here before opening it.",
  "account_mail": "Account e-mail",
- "app_settings": "Settings of the app"
+ "app_settings": "Settings of the app",
+ "shell_note": "Experimental PlumeTV home screen. Playback opens in the service itself; sign in there, PlumeTV never sees your account."
 }

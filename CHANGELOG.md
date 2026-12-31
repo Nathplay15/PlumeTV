@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Experimental native shells for Netflix, Prime Video, Disney+ and
+  Crunchyroll on Pi 4/5: a PlumeTV home screen with home, search,
+  favourites, profiles/history shortcuts, then playback in the
+  service's own web player (Widevine L3, standard definition).
+  Sign-in stays in the service; PlumeTV stores no account. Not yet
+  proven on a real Pi 4/5.
+
 ## 0.3.5
 
 - Streaming services without a browser on the Pi 3: TF1+, M6+, RMC BFM

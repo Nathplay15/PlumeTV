@@ -15,7 +15,8 @@ import urllib.parse
 import zipfile
 from pathlib import Path
 
-from . import content, device, kodi, live, player, screens, tube, vlc
+from . import (content, device, kodi, live, player, screens,
+               shells, tube, vlc)
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
@@ -102,18 +103,31 @@ class Actions:
         return {}
 
     # -- apps ----------------------------------------------------------------
-    def do_open(self, id, settings=False):
+    def do_open(self, id, settings=False, shortcut=None):
         app = self.store.catalog.get(id)
         if not app or not self.is_installed(id):
             return {"goto": f"store/app/{id}"}
         if self.state.profile["kids"] and app["type"] in ("web", "kodi"):
             return {"error": True, "toast": self.state.t("parental_locked")}
-        if id in content.APPS:
+        if id in shells.SHELLS and shortcut is None:
+            style = screens.remote_style(app)
+            known = self.state.data.setdefault("guides", [])
+            if style not in known:  # remote help before the shell, once
+                known.append(style)
+                self.state.save()
+                return {"goto": f"store/app/{id}/remote"}
+            self.state.push_recent(id)
+            return {"goto": f"app/{id}"}
+        if id in content.APPS and shortcut is None:
             self.state.push_recent(id)
             return {"goto": f"app/{id}"}
         if app["type"] == "native":
             return self.open_bundled(app)
         url = ""
+        if shortcut is not None:
+            url = shells.shortcut_url(id, shortcut) or ""
+            if not url:
+                return {"goto": f"app/{id}"}
         if app["install"].get("ask_url"):
             url = self.state.data.get("urls", {}).get(id, "")
             if not url:

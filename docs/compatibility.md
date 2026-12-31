@@ -18,11 +18,17 @@
   show them there.
 - On Pi 4/5 those services usually stay in standard definition
   (Widevine L3), and each service decides whether it accepts the box.
+- Netflix, Prime Video, Disney+ and Crunchyroll open on an
+  experimental native PlumeTV home screen (home, search, favourites,
+  profiles or history shortcuts) on Pi 4/5. Playback itself opens in
+  the service's own web player; sign-in happens there and PlumeTV
+  never sees the account. Not yet proven on a real Pi 4/5.
 - A web app is the service's own website, made usable with a remote
   ([input.md](input.md)). Sites change: some page may still need the
   pointer.
 - YouTube changes often. The box downloads the current official yt-dlp;
   playback can still break for a few days at a time.
 
-**None of this has been measured on a real board yet.** The table says
+**Most of this has not been measured on a real board yet** (a Pi 3
+was used for early corrections). The table says
 what the code does; reports are welcome (see CONTRIBUTING.md).
