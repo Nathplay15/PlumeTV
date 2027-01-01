@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import device
 
+KEY = "update-pubkey.pem"
 FILES = Path(__file__).resolve().parent / "files"
 
 
@@ -36,6 +37,10 @@ def places(folder=FILES):
         if line and not line.startswith("#"):
             mode, name, place = line.split()
             out.append((int(mode, 8), folder / name, place))
+    # The key of the updates, once its owner has made one: boxes installed
+    # before it get it here, and then refuse what it did not sign.
+    if (folder / KEY).is_file():
+        out.append((0o644, folder / KEY, f"/etc/plumetv/{KEY}"))
     return out
 
 

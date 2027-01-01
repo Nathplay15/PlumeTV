@@ -32,8 +32,8 @@ install -D -m 644 /dev/null \
 install -D -m 644 -t "${ROOTFS_DIR}/usr/share/fonts/truetype/plumetv" \
   "${SRC}"/shell/fonts/Outfit-*.ttf
 install -d "${ROOTFS_DIR}/var/lib/plumetv/ota"
-if [ -f "${SRC}/image/update-pubkey.pem" ]; then
-  install -D -m 644 "${SRC}/image/update-pubkey.pem" \
+if [ -f "${SRC}/system/files/update-pubkey.pem" ]; then
+  install -D -m 644 "${SRC}/system/files/update-pubkey.pem" \
     "${ROOTFS_DIR}/etc/plumetv/update-pubkey.pem"
 fi
 

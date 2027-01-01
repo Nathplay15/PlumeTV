@@ -31,18 +31,27 @@ in the background, never during a film (`system/provision.py`).
 
 From a console: `sudo plumetvctl status|check|update|rollback|logs`.
 
-## Signing (recommended before the first public release)
+## Signing
 
-Without a key, updates are protected by HTTPS and the checksum only.
+Without a key, updates are protected by HTTPS and the checksum: whoever
+enters the GitHub account could send anything to every box. With a key,
+a box refuses what its owner did not sign.
 
-```bash
-openssl genpkey -algorithm ed25519 -out plumetv-private.pem
-openssl pkey -in plumetv-private.pem -pubout -out image/update-pubkey.pem
-```
+1. Open [signing-key.html](signing-key.html) in a browser, from a copy on
+   your computer. It makes the two halves and sends nothing.
+2. The private half goes into the repository secret
+   `PLUMETV_SIGNING_KEY`, and into a password manager. Never commit it.
+3. The public half becomes `system/files/update-pubkey.pem`.
 
-Commit the public file. Put the content of the private one in the
-repository secret `PLUMETV_SIGNING_KEY`, keep a copy offline, and never
-commit it. Images built after that refuse unsigned updates.
+The first release that holds the public half installs it on the boxes
+already in use. From the next one on, they only accept signed updates.
+The release build stops when the secret is missing or is not the other
+half of the public file.
+
+To change the key: put both public halves in the file, the new one and
+the old one, for one release still signed with the old one. Then change
+the secret and remove the old half. If the private half is lost and the
+secret too, every card has to be written again.
 
 Version 0.2.0 cannot update to 0.3.0: its services were different and
 its interface did not start. Flash the card again.

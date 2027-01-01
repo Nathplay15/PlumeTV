@@ -450,5 +450,7 @@
  "ha_closed": "Chiuso",
  "ha_locked": "Chiuso a chiave",
  "ha_unlocked": "Aperto",
- "shell_note": "Schermata iniziale sperimentale di PlumeTV. La riproduzione si apre nel servizio stesso; accedi lì, PlumeTV non vede mai il tuo account."
+ "shell_note": "Schermata iniziale sperimentale di PlumeTV. La riproduzione si apre nel servizio stesso; accedi lì, PlumeTV non vede mai il tuo account.",
+ "update_refused": "Questo aggiornamento non è firmato da PlumeTV: rifiutato",
+ "updates_signed": "Solo aggiornamenti firmati"
 }

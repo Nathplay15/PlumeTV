@@ -56,9 +56,6 @@ done
 cp "${ROOT}/VERSION" "${PIGEN}/VERSION"
 mkdir -p "${PIGEN}/image"
 cp -a "${ROOT}/image/check-payload.sh" "${PIGEN}/image/"
-if [ -f "${ROOT}/image/update-pubkey.pem" ]; then
-  cp "${ROOT}/image/update-pubkey.pem" "${PIGEN}/image/"
-fi
 # One list for the image and for the updates; pi-gen reads its own.
 grep -vE '^(light|full): ' "${ROOT}/system/files/packages" \
   > "${PIGEN}/stage-plumetv/00-plumetv/00-packages"

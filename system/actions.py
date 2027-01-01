@@ -304,12 +304,13 @@ class Actions:
         for old in self.state.profile["continue"]:
             if key and old["key"] == key and not start and not live:
                 start = old["position"]
-        found, film, series = {}, key.partition("jellyfin:")[2], ""
-        if app == "jellyfin" and film:
-            client = content.jelly_client(self)
+        found, film, series = {}, "", ""
+        if app in ("jellyfin", "plex") and key.startswith(f"{app}:"):
+            film = key.partition(":")[2]
+            client = content.server_client(self, app)
             it = client.item(film)
             series = it.get("SeriesId") or ""
-            found = client.play(film, self.state.model, *self.tracks(it),
+            found = client.play(it, self.state.model, *self.tracks(it),
                                 convert=bool(retry))
         if yt:
             try:
@@ -360,7 +361,7 @@ class Actions:
                            entry=entry)
 
     def tracks(self, it):
-        """Sound and subtitles of a Jellyfin film or episode."""
+        """Sound and subtitles of a film or episode of a server."""
         s = self.state.settings
         return player.pick_tracks(
             it.get("MediaStreams") or [], s["language"],
@@ -986,8 +987,10 @@ class Actions:
             found = self.ota.check(self.state.settings["updateChannel"])
             result = self.ota.apply(found) if found else {"ok": False}
             if not result["ok"]:
-                self.toast(result.get("error") or self.state.t("up_to_date"),
-                           "warning")
+                error = result.get("error") or self.state.t("up_to_date")
+                if "signature" in error:
+                    error = self.state.t("update_refused")
+                self.toast(error, "warning")
                 return
             device.run(["systemctl", "reboot"])
         self.spawn("ota", work)

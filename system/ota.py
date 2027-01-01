@@ -129,6 +129,30 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def public_keys(path):
+    """A file may hold two keys, while one replaces the other."""
+    try:
+        text = Path(path).read_text(encoding="ascii")
+    except (OSError, ValueError):
+        return []
+    return re.findall(r"-----BEGIN PUBLIC KEY-----.+?"
+                      r"-----END PUBLIC KEY-----", text, re.S)
+
+
+def signed_by(sums_file, sig_path, pubkey_path, runner=subprocess.run):
+    """Did one of our keys sign this list of checksums?"""
+    with tempfile.TemporaryDirectory() as tmp:
+        one = Path(tmp) / "key.pem"
+        for key in public_keys(pubkey_path):
+            one.write_text(key + "\n", encoding="ascii")
+            if runner(["openssl", "pkeyutl", "-verify", "-pubin",
+                       "-inkey", str(one), "-rawin", "-in", str(sums_file),
+                       "-sigfile", str(sig_path)],
+                      capture_output=True).returncode == 0:
+                return True
+    return False
+
+
 def verify_bundle(bundle_path, sums_text, sig_path=None, pubkey_path=None,
                   runner=subprocess.run):
     """Checksum always; signature mandatory when a pubkey is installed."""
@@ -143,12 +167,7 @@ def verify_bundle(bundle_path, sums_text, sig_path=None, pubkey_path=None,
             return {"ok": False,
                     "error": "signature required but SHA256SUMS.sig missing"}
         sums_file = Path(bundle_path).with_name("SHA256SUMS")
-        result = runner(
-            ["openssl", "pkeyutl", "-verify", "-pubin",
-             "-inkey", str(pubkey_path), "-rawin",
-             "-in", str(sums_file), "-sigfile", str(sig_path)],
-            capture_output=True)
-        if result.returncode != 0:
+        if not signed_by(sums_file, sig_path, pubkey_path, runner):
             return {"ok": False, "error": "signature verification failed"}
         return {"ok": True, "signed": True}
     return {"ok": True, "signed": False}

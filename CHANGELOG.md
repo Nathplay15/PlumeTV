@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Plex now does what Jellyfin does: language and subtitles chosen on the
+  page of the film and kept for the whole series, next episode by itself,
+  "Next episodes" and "Recent" rows, and the place in a film sent to the
+  server every minute.
+- Fixed: Plex refused to convert films that a Pi Zero or Pi 3 cannot play
+  (HEVC, 4K). Checked against a real Plex server.
+- Signed updates: once the owner of the project has made a key, a box
+  refuses any update that was not signed with it.
+
 ## 0.3.6
 
 - Updates now bring everything: new system packages and system settings

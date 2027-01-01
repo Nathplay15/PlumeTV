@@ -628,12 +628,90 @@ class MediaServerTest(unittest.TestCase):
         # At home first, with the key of that server.
         self.assertEqual(core.state.secrets["plex"], {
             "base": "http://plex.test:32400", "token": "srv"})
+        home = core.screen("app/plex")
+        self.assertEqual(len(home["rows"][0]["items"]), 1)  # begun
         films = core.screen("app/plex/in/%2Fx/Films")["rows"][0]["items"]
-        self.assertIn("file.mkv", json.dumps(films[0]))
-        self.assertIn("transcode/universal", json.dumps(films[1]))
+        self.assertEqual(films[1]["progress"], 40)
+        self.assertIn("nosub", json.dumps(core.screen(
+            films[1]["open"]["screen"])))
+
+    def plex(self, model):
+        import fakenet
+        core = demo_core(model)
+        core.state.set_secret("plex", {"base": "http://plex.test:32400",
+                                       "token": "srv"})
+        fakenet.PLEX.clear()
+        return core, fakenet.PLEX
+
+    def test_plex_plays(self):
+        core, asked = self.plex("pi3")
+
+        def play(n):
+            out = core.action("play", {"url": "http://old/", "app": "plex",
+                                       "key": f"plex:{n}", "title": "t"})
+            self.assertFalse(out.get("error"), out)
+            return core.launched[-1]["argv"]
+        argv = play(0)  # this board can read it: the file itself
+        self.assertIn("/library/parts/0/file.mkv", argv[-1])
+        self.assertIn("--audio-track=1", argv)
+        self.assertIn("--sub-track=99", argv)
+        core.action("track", {"of": "0", "kind": "Subtitle",
+                              "track": "deu||srt||"})
+        argv = play(0)
+        # VLC only knows subtitles by the end of the address.
+        self.assertTrue(any("/library/streams/5.srt?" in a for a in argv))
+        self.assertIn("--sub-track=1", argv)
+        # Converted: languages chosen on the server, then its agreement.
+        core.action("track", {"of": "1", "kind": "Subtitle",
+                              "track": "fra||srt||"})
+        asked.clear()
+        first = play(1)[-1]
+        self.assertIn("/transcode/universal/start.m3u8", first)
+        self.assertIn("1280x720", first)
+        wanted = dict(asked)["/library/parts/51"]
+        self.assertEqual((wanted["audioStreamID"],
+                          wanted["subtitleStreamID"]), ("3", "4"))
+        self.assertLess([a for a, _ in asked].index("/library/parts/51"),
+                        [a for a, _ in asked].index(
+                            "/video/:/transcode/universal/decision"))
+        token, place = core.running["token"], {"position": 30,
+                                               "duration": 6000}
+        core.session_event({"token": token, "alive": True, **place})
+        core.session_event({"token": token, "code": 0, "stopped": True,
+                            **place})
+        self.assertTrue(wait_for(lambda: any(
+            a.endswith("universal/stop") for a, _ in asked)))
+        states = [q["state"] for a, q in asked if a == "/:/timeline"]
+        self.assertEqual(sorted(states), ["playing", "stopped"])
+        # The server never takes a stopped session again.
+        self.assertNotEqual(play(1)[-1], first)
         core.state.model = "pi5"
-        films = core.screen("app/plex/in/%2Fx/Films")["rows"][0]["items"]
-        self.assertIn("/library/parts/1/file.mkv", json.dumps(films[1]))
+        self.assertIn("/library/parts/1/file.mkv", play(1)[-1])
+
+    def test_plex_next_episode(self):
+        core, _ = self.plex("pi3")
+        client = content.plex_client(core)
+        self.assertEqual(client.after("9", "21")["Id"], "22")
+        self.assertIsNone(client.after("9", "23"))  # the last one
+        self.assertIsNone(client.after("9", "20"))  # an extra
+        core.action("play", {"url": "http://old/", "app": "plex",
+                             "key": "plex:21", "title": "t"})
+        entry = core.running["entry"]
+        self.assertEqual(entry["series"], "9")
+        core.play_next(entry, now=True)
+        self.assertEqual(core.running["entry"]["key"], "plex:22")
+        self.assertIn("S1E2", core.running["entry"]["title"])
+
+    def test_plex_refusal_is_said(self):
+        core, _ = self.plex("pi3")
+        with mock.patch.object(player.Plex, "PROFILE", ""), \
+                mock.patch("fakenet.plex", lambda u, d: {"MediaContainer": {
+                    "transcodeDecisionCode": 4005}} if "decision" in u.path
+                    else {"MediaContainer": {"Metadata": [
+                        __import__("fakenet").plex_film(1, "x", 1)]}}):
+            self.assertTrue(core.action("play", {
+                "url": "http://old/", "app": "plex", "key": "plex:1"})[
+                    "error"])
 
     def test_jellyfin_found_then_code(self):
         core = demo_core("pi5")
@@ -1113,7 +1191,43 @@ class OtaTest(unittest.TestCase):
         self.files["https://x/sig"] = (self.base / "sig").read_bytes()
         self.releases[0]["assets"].append({
             "name": "SHA256SUMS.sig", "browser_download_url": "https://x/sig"})
+        mine = (self.base / "key.pem").read_text()
+        ssl("genpkey", "-algorithm", "ed25519", "-out", "b.pem")
+        ssl("pkey", "-in", "b.pem", "-pubout", "-out", "key.pem")
+        other = (self.base / "key.pem").read_text()
+        self.assertEqual(self.update()["error"],
+                         "signature verification failed")
+        # While the key is being changed, both halves are in the file.
+        (self.base / "key.pem").write_text(other + mine)
         self.assertTrue(self.update().get("signed"))
+
+    @unittest.skipUnless(shutil.which("openssl"), "openssl not installed")
+    def test_no_release_that_boxes_refuse(self):
+        root = self.base / "repo"
+        for comp in ota.COMPONENTS:
+            (root / comp).mkdir(parents=True)
+        for name in ("system/ota.py", "system/__init__.py",
+                     "tools/make_ota_bundle.py", "VERSION"):
+            if (HERE.parent / name).exists():
+                shutil.copy(HERE.parent / name, root / name)
+        for name in ("a", "b"):
+            subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519",
+                            "-out", str(self.base / name)], check=True)
+        (root / "system/files").mkdir()
+        subprocess.run(["openssl", "pkey", "-in", str(self.base / "a"),
+                        "-pubout", "-out",
+                        str(root / "system/files/update-pubkey.pem")],
+                       check=True)
+
+        def build(key):
+            return subprocess.run(
+                [sys.executable, str(root / "tools/make_ota_bundle.py")],
+                env={**os.environ, "PLUMETV_SIGNING_KEY":
+                     str(self.base / key) if key else ""},
+                capture_output=True).returncode
+        self.assertEqual([build("a"), build("b")], [0, 1])
+        (root / "dist/SHA256SUMS.sig").unlink()
+        self.assertEqual(build(""), 1)
 
     def test_dead_interface_brings_the_old_version_back(self):
         self.assertTrue(self.update()["ok"])

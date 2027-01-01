@@ -106,15 +106,57 @@ def plex(u, data):
                      {"uri": "https://near.test:32400", "local": True,
                       "relay": False, "address": "plex.test",
                       "port": 32400}]}]
-    if "sections" in u.path and u.path.endswith("sections"):
+    q = dict(urllib.parse.parse_qsl(u.query))
+    PLEX.append((u.path, q))
+    if u.path == "/library/sections":
         return {"MediaContainer": {"Directory": [
-            {"key": "1", "title": "Films"}]}}
-    return {"MediaContainer": {"Metadata": [
-        {"ratingKey": str(n), "key": f"/library/metadata/{n}",
-         "type": "movie", "title": name, "year": year, "Media": [
-             {"videoCodec": "hevc" if n else "h264", "height": 1080,
-              "Part": [{"key": f"/library/parts/{n}/file.mkv"}]}]}
-        for n, (name, year) in enumerate(FILMS)]}}
+            {"key": "1", "title": "Films", "type": "movie"}]}}
+    if u.path.endswith("/decision"):  # as a real server answers
+        known = q.get("X-Plex-Client-Profile-Name") == "Generic"
+        return {"MediaContainer": {
+            "transcodeDecisionCode": 1001 if known else 4005,
+            "transcodeDecisionText": "No conversion profile found"}}
+    if u.path.endswith("/allLeaves"):
+        return {"MediaContainer": {"Metadata": [
+            plex_episode(n) for n in range(20, 24)]}}
+    n = u.path.rsplit("/", 1)[-1]
+    if n.isdigit() and int(n) >= 20:
+        return {"MediaContainer": {"Metadata": [plex_episode(int(n))]}}
+    films = [plex_film(n, *film) for n, film in enumerate(FILMS)]
+    return {"MediaContainer": {"Metadata": [films[int(n)]] if n.isdigit()
+                               else films}}
+
+
+PLEX = []  # what the server was asked
+
+
+def plex_film(n, name, year):
+    return {"ratingKey": str(n), "key": f"/library/metadata/{n}",
+            "type": "movie", "title": name, "year": year, "duration": 6000000,
+            "viewOffset": 2400000 if n == 1 else 0,
+            "thumb": f"/library/metadata/{n}/thumb/1", "art": "/art",
+            "Media": [{
+                "videoCodec": "hevc" if n else "h264", "height": 1080,
+                "Part": [{"id": 50 + n, "key": f"/library/parts/{n}/file.mkv",
+                          "Stream": [
+                              {"id": 1, "streamType": 1, "codec": "h264"},
+                              {"id": 2, "streamType": 2, "codec": "ac3",
+                               "languageCode": "eng", "default": True},
+                              {"id": 3, "streamType": 2, "codec": "ac3",
+                               "languageCode": "fra"},
+                              {"id": 4, "streamType": 3, "codec": "srt",
+                               "languageCode": "fra"},
+                              {"id": 5, "streamType": 3, "codec": "srt",
+                               "languageCode": "deu",
+                               "key": "/library/streams/5"}]}]}]}
+
+
+def plex_episode(n):
+    """20 is an extra, then three episodes of season 1."""
+    return {**plex_film(0, f"Épisode {n - 20}", 2020), "ratingKey": str(n),
+            "key": f"/library/metadata/{n}", "type": "episode",
+            "index": max(1, n - 20), "parentIndex": int(n > 20),
+            "grandparentTitle": "Série", "grandparentRatingKey": "9"}
 
 
 ARTE = ["Les secrets du Pacifique", "Une nuit à l'opéra", "Karambolage",

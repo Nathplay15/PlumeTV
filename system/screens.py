@@ -4,7 +4,7 @@ import time
 import urllib.parse
 from datetime import datetime
 
-from . import content, device, spotify
+from . import content, device, ota, spotify
 from .state import CHOICES, RANGES
 from .widgets import act, ask, fold, go, item, row, screen
 
@@ -553,7 +553,9 @@ def settings(core, parts, query):
     elif section == "updates":
         found = core.ota.load_state().get("available")
         rows = [item(t("current_version", version=core.ota.current_version()),
-                     None, icon="about", id="version")]
+                     None, icon="about", id="version",
+                     subtitle=t("updates_signed") if ota.public_keys(
+                         core.ota.pubkey) else None)]
         if found:
             rows.append(item(t("update_available", version=found["version"]),
                              act("ota_apply", confirm=t("install") + " ?"),

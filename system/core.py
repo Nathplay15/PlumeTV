@@ -456,15 +456,16 @@ class Core(Actions, Extras):
 
     def play_next(self, entry, now=False):
         """now: asked for with the remote, during the film."""
-        client = content.jelly_client(self)
+        app, _, film = entry["key"].partition(":")
+        client = content.server_client(self, app)
         try:
-            it = client.after(entry["series"], entry["key"][9:])
+            it = client.after(entry["series"], film)
         except (OSError, ValueError, KeyError) as exc:
             print(f"next: {exc}", file=sys.stderr)
             return
         if not it:
             return
-        title = content.jelly_item(self, client, it)["title"]
+        title = content.media_item(self, client, it)["title"]
         if now:
             self.stop_running()
         else:
@@ -476,8 +477,8 @@ class Core(Actions, Extras):
             self.in_a_row += 1
         active = self.active_at
         out = self.action("play", {
-            "url": client.file(it["Id"]), "title": title, "app": "jellyfin",
-            "key": f"jellyfin:{it['Id']}", "image": client.poster(it)})
+            "url": client.address(it), "title": title, "app": app,
+            "key": f"{app}:{it['Id']}", "image": client.poster(it)})
         self.active_at = active  # nobody pressed anything
         if out.get("error"):
             self.toast(out["toast"], "warning")
@@ -488,17 +489,17 @@ class Core(Actions, Extras):
             self.state.remember_position({k: v for k, v in entry.items()
                                           if k != "again"}, here,
                                          event.get("duration") or 0)
-        film = entry.get("key", "").partition("jellyfin:")[2]
-        if film:
-            self.spawn(f"stopped-{info['token']}", self.tell_jellyfin,
-                       film, entry, here, over)
+        app, _, film = entry.get("key", "").partition(":")
+        if film and app in ("jellyfin", "plex") and not entry.get("audio"):
+            self.spawn(f"stopped-{info['token']}", self.tell_server, app,
+                       film, entry, here, over, event.get("duration") or 0)
 
-    def tell_jellyfin(self, film, entry, position, over=True):
+    def tell_server(self, app, film, entry, position, over=True, length=0):
         try:
-            content.jelly_client(self).stopped(
-                film, entry.get("session", ""), position, over)
+            content.server_client(self, app).stopped(
+                film, entry.get("session", ""), position, over, length)
         except (OSError, ValueError, AttributeError) as exc:
-            print(f"jellyfin: {exc}", file=sys.stderr)
+            print(f"{app}: {exc}", file=sys.stderr)
 
     def play_again(self, entry, why=True):
         """Converted by the server, and with the other player."""

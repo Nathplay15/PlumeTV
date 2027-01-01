@@ -84,30 +84,25 @@ def arte_stream(core, key):
                 if s["url"].startswith("https://") and ".m3u8" in s["url"])
 
 
-def jellyfin(core):
+def library(core, app):
     """(next episodes, new films that were not seen)."""
-    client = content.jelly_client(core)
+    client = content.server_client(core, app)
     if not client:
         return [], []
     begun = {c["key"] for c in core.state.profile["continue"]}
 
     def entry(it):
-        made = content.jelly_item(core, client, it)
+        made = content.media_item(core, client, it)
         made["note"] = it.get("Overview") or ""
         made["wide"] = client.backdrop(it)
         return made
-    follow = [entry(i) for i in client.next_up()
-              if f"jellyfin:{i['Id']}" not in begun]
+    follow = [entry(i) for i in (
+        client.next_up() if app == "jellyfin" else client.deck())
+        if f"{app}:{i['Id']}" not in begun]
     fresh = [entry(i) for i in client.latest()
              if not (i.get("UserData") or {}).get("Played")
-             and f"jellyfin:{i['Id']}" not in begun]
+             and f"{app}:{i['Id']}" not in begun]
     return follow, fresh
-
-
-def plex(core):
-    client = content.plex_client(core)
-    return [content.plex_item(core, client, m)
-            for m in client.latest()[:20]] if client else []
 
 
 def youtube(core):
@@ -151,8 +146,10 @@ class Ideas:
         self.tried = time.time()
         core, who = self.core, self.mine
         out = {"at": time.time()}
-        for name, make in (("jellyfin", jellyfin), ("plex", plex),
-                           ("arte", arte), ("youtube", youtube)):
+        for name, make in (
+                ("jellyfin", lambda c: library(c, "jellyfin")),
+                ("plex_films", lambda c: library(c, "plex")),
+                ("arte", arte), ("youtube", youtube)):
             try:
                 out[name] = make(core)
             except (OSError, ValueError, KeyError, TypeError,
@@ -175,9 +172,10 @@ class Ideas:
         kept = self.kept.get(self.mine, {})
         follow, fresh = kept.get("jellyfin") or ([], [])
         like, videos = kept.get("youtube") or ("", [])
-        films, free = kept.get("plex") or [], kept.get("arte") or []
+        later, films = kept.get("plex_films") or ([], [])
+        free = kept.get("arte") or []
         big, shown, n = [], set(), 0
-        sources = [s for s in (follow, fresh, films, free, videos) if s]
+        sources = [s for s in (follow, later, fresh, films, free, videos) if s]
         while sources and len(big) < 7 and n < 3:
             for source in sources:
                 if n < len(source) and len(big) < 7 and \
@@ -191,7 +189,7 @@ class Ideas:
             left = [i for i in items if i["id"] not in shown]
             shown.update(i["id"] for i in left)
             return left
-        rows = [row(t("next_episodes"), rest(follow), "poster"),
+        rows = [row(t("next_episodes"), rest([*follow, *later]), "poster"),
                 row(f"{t('recent')} · Jellyfin", rest(fresh), "poster"),
                 row(f"{t('recent')} · Plex", rest(films), "poster"),
                 row(t("free_arte"), rest(free), "video"),
@@ -213,12 +211,12 @@ def finder(core, text):
     jelly = content.jelly_client(core)
     if jelly:
         jobs.append(("jellyfin", lambda: row("Jellyfin", [
-            content.jelly_item(core, jelly, i) for i in jelly.search(text)],
+            content.media_item(core, jelly, i) for i in jelly.search(text)],
             "poster")))
     home = content.plex_client(core)
     if home:
         jobs.append(("plex", lambda: row("Plex", [
-            content.plex_item(core, home, m) for m in home.search(text)],
+            content.media_item(core, home, m) for m in home.search(text)],
             "poster")))
     if kids:
         return jobs

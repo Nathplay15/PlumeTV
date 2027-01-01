@@ -64,6 +64,19 @@ class ProvisionTest(unittest.TestCase):
         self.assertEqual(provision.install_files(root),
                          ["/usr/local/bin/plumetvctl"])
 
+    def test_key_of_the_updates(self):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "places").write_text("")
+        (folder / "packages").write_text("mpv\n")
+        self.assertEqual(provision.places(folder), [])
+        before = provision.wanted(True, folder)
+        (folder / provision.KEY).write_text("key")
+        self.assertNotEqual(provision.wanted(True, folder), before)
+        root = tempfile.mkdtemp()
+        provision.install_files(root, folder)
+        self.assertEqual((Path(root) / "etc/plumetv/update-pubkey.pem")
+                         .read_text(), "key")
+
     def test_only_missing_packages(self):
         def dpkg(cmd, **kw):
             return subprocess.CompletedProcess(

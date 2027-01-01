@@ -450,5 +450,7 @@
  "ha_closed": "Fermé",
  "ha_locked": "Verrouillé",
  "ha_unlocked": "Déverrouillé",
- "shell_note": "Écran d'accueil PlumeTV expérimental. La lecture s'ouvre dans le service lui-même ; connectez-vous là-bas, PlumeTV ne voit jamais votre compte."
+ "shell_note": "Écran d'accueil PlumeTV expérimental. La lecture s'ouvre dans le service lui-même ; connectez-vous là-bas, PlumeTV ne voit jamais votre compte.",
+ "update_refused": "Cette mise à jour n'est pas signée par PlumeTV : refusée",
+ "updates_signed": "Mises à jour signées uniquement"
 }

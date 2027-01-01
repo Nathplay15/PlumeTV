@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Nothing may leave this page: no request of any kind is allowed. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>PlumeTV · signing key</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;background:#0d1020;color:#e8eaf6}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:10px;background:#8ea2ff;color:#0d1020;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+pre{background:#191d33;padding:14px;border-radius:10px;overflow:auto;font-size:14px}
+section{margin-top:32px}.secret{border-left:4px solid #ff8a80;padding-left:16px}.public{border-left:4px solid #7ddf9a;padding-left:16px}
+[hidden]{display:none}
+</style></head><body>
+<h1 data-fr="Clé de signature de PlumeTV">PlumeTV signing key</h1>
+<p data-fr="La clé est créée dans ce navigateur. Rien n'est envoyé : la page marche aussi sans internet.">The key is made in this browser. Nothing is sent: the page also works offline.</p>
+<button id="make" data-fr="Créer mes clés">Make my keys</button>
+<p id="error" role="alert"></p>
+<div id="done" hidden>
+<section class="secret"><h2 data-fr="1. Clé privée : ne la donnez à personne">1. Private key: give it to nobody</h2>
+<p data-fr="Gardez-en une copie dans votre gestionnaire de mots de passe. Puis, sur GitHub : Settings → Secrets and variables → Actions → New repository secret, nom PLUMETV_SIGNING_KEY, et collez-la.">Keep a copy in your password manager. Then on GitHub: Settings → Secrets and variables → Actions → New repository secret, name PLUMETV_SIGNING_KEY, and paste it.</p>
+<pre id="private"></pre><button data-copy="private" data-fr="Copier la clé privée">Copy the private key</button></section>
+<section class="public"><h2 data-fr="2. Clé publique : elle va dans le projet">2. Public key: it goes into the project</h2>
+<p data-fr="Elle peut être montrée à tout le monde. Fichier : system/files/update-pubkey.pem">Anybody may see it. File: system/files/update-pubkey.pem</p>
+<pre id="public"></pre><button data-copy="public" data-fr="Copier la clé publique">Copy the public key</button></section>
+</div>
+<script>
+const french = navigator.language.startsWith("fr"), by = (id) => document.getElementById(id);
+if (french) {
+  document.documentElement.lang = "fr";
+  document.querySelectorAll("[data-fr]").forEach((e) => { e.textContent = e.dataset.fr; });
+}
+const pem = (name, data) => {
+  const text = btoa(String.fromCharCode(...new Uint8Array(data))).replace(/(.{64})(?=.)/g, "$1\n");
+  return `-----BEGIN ${name} KEY-----\n${text}\n-----END ${name} KEY-----\n`;
+};
+by("make").onclick = async () => {
+  try {
+    const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    const test = new TextEncoder().encode("PlumeTV");
+    const mark = await crypto.subtle.sign("Ed25519", pair.privateKey, test);
+    if (!await crypto.subtle.verify("Ed25519", pair.publicKey, mark, test)) throw new Error("check");
+    by("private").textContent = pem("PRIVATE", await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+    by("public").textContent = pem("PUBLIC", await crypto.subtle.exportKey("spki", pair.publicKey));
+    by("done").hidden = false; by("make").hidden = true;  // one pair, not two by mistake
+  } catch (e) {
+    by("error").textContent = french ? "Ce navigateur est trop ancien : essayez Firefox ou Chrome à jour."
+      : "This browser is too old: try an up-to-date Firefox or Chrome.";
+  }
+};
+document.querySelectorAll("[data-copy]").forEach((b) => {
+  b.onclick = async () => {
+    const label = b.textContent;
+    try { await navigator.clipboard.writeText(by(b.dataset.copy).textContent); b.textContent = "✓"; }
+    catch (e) { getSelection().selectAllChildren(by(b.dataset.copy)); return; }
+    setTimeout(() => { b.textContent = label; }, 1500);
+  };
+});
+</script></body></html>

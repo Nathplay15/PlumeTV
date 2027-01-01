@@ -450,5 +450,7 @@
  "ha_closed": "Cerrado",
  "ha_locked": "Bloqueado",
  "ha_unlocked": "Desbloqueado",
- "shell_note": "Pantalla de inicio experimental de PlumeTV. La reproducción se abre en el propio servicio; inicia sesión allí, PlumeTV nunca ve tu cuenta."
+ "shell_note": "Pantalla de inicio experimental de PlumeTV. La reproducción se abre en el propio servicio; inicia sesión allí, PlumeTV nunca ve tu cuenta.",
+ "update_refused": "Esta actualización no está firmada por PlumeTV: rechazada",
+ "updates_signed": "Solo actualizaciones firmadas"
 }

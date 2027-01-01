@@ -1,5 +1,6 @@
 """Playback commands and media-server clients (Jellyfin, Plex)."""
 import json
+import os
 import re
 import socket
 import time
@@ -187,6 +188,8 @@ class Http:
 
 
 class Jellyfin:
+    app = "jellyfin"
+
     def __init__(self, base, token="", user="", opener=None):
         base = base.strip().rstrip("/")
         self.base = base if "://" in base else f"http://{base}"
@@ -323,6 +326,9 @@ class Jellyfin:
                 "static": "true", "MediaSourceId": source or item_id,
                 "DeviceId": "plumetv", "ApiKey": self.token})
 
+    def address(self, item):
+        return self.file(item["Id"])
+
     @staticmethod
     def profile(model):
         """What this board can play by itself."""
@@ -366,9 +372,10 @@ class Jellyfin:
         return self._get("/Shows/NextUp", UserId=self.user,
                          Limit=20).get("Items", [])
 
-    def play(self, item_id, model, sound=None, text=None, convert=False):
+    def play(self, it, model, sound=None, text=None, convert=False):
         """Ask the server: the file itself when this board can play it,
         converted only when it cannot. sound, text: from pick_tracks."""
+        item_id = it["Id"]
         data = self.http.json(
             f"{self.base}/Items/{item_id}/PlaybackInfo?UserId={self.user}",
             self._auth(), {
@@ -421,7 +428,7 @@ class Jellyfin:
         return {"url": url, "subs": subs, **numbers, "names": names,
                 "session": data.get("PlaySessionId") or ""}
 
-    def stopped(self, item_id, session, seconds, over=True):
+    def stopped(self, item_id, session, seconds, over=True, length=0):
         """Resume on any screen; the server also ends its conversion.
         over: False while it still plays."""
         req = urllib.request.Request(
@@ -436,67 +443,231 @@ class Jellyfin:
 
 
 class Plex:
-    def __init__(self, base, token, opener=None):
+    """Speaks of films in the words of Jellyfin (Name, MediaStreams...),
+    so that the screens and the choice of languages are the same."""
+    app = "plex"
+    # Our side of the bargain: without it the server refuses to convert.
+    PROFILE = ("add-transcode-target(type=videoProfile&context=streaming&"
+               "protocol=hls&container=mpegts&videoCodec=h264&"
+               "audioCodec=aac,ac3)")
+
+    def __init__(self, base, token, opener=None, device="plumetv"):
         base = base.strip().rstrip("/")
         self.base = base if "://" in base else f"http://{base}"
         if urllib.parse.urlsplit(self.base).port is None and \
                 self.base.startswith("http://"):
             self.base += ":32400"
-        self.token, self.http = token, Http(opener)
+        self.token, self.http, self.device = token, Http(opener), device
 
-    def url(self, path):
-        return (f"{self.base}{path}{'&' if '?' in path else '?'}"
-                f"X-Plex-Token={self.token}")
+    def url(self, path, /, **params):
+        query = urllib.parse.urlencode({**params, "X-Plex-Token": self.token})
+        return f"{self.base}{path}{'&' if '?' in path else '?'}{query}"
 
-    def get(self, path):
-        return self.http.json(self.url(path)).get("MediaContainer") or {}
+    def get(self, path, /, **params):
+        return self.http.json(self.url(path, **params)).get(
+            "MediaContainer") or {}
+
+    def _items(self, path, /, **params):
+        return [self.translate(m) for m in
+                self.get(path, **params).get("Metadata", [])]
+
+    @staticmethod
+    def translate(m):
+        kinds = {2: "Audio", 3: "Subtitle"}
+        parts = [p for media in m.get("Media") or [] for p in
+                 media.get("Part") or []][:1]
+        kind = m.get("type")
+        return {
+            "Id": str(m.get("ratingKey")), "Name": m.get("title", ""),
+            "Type": {"movie": "Movie", "episode": "Episode", "show": "Series",
+                     "season": "Season"}.get(kind, kind),
+            "IsFolder": kind in ("show", "season", "artist", "album",
+                                 "collection"),
+            "SeriesId": str(m.get("grandparentRatingKey") or "")
+            if kind == "episode" else "",
+            "Parent": m.get("parentTitle", ""),
+            "SeriesName": m.get("grandparentTitle", ""),
+            "IndexNumber": m.get("index", 0),
+            "ParentIndexNumber": m.get("parentIndex", 0),
+            "ProductionYear": m.get("year"),
+            "OfficialRating": m.get("contentRating"),
+            "Overview": m.get("summary", ""),
+            "RunTimeTicks": (m.get("duration") or 0) * 10_000,
+            "UserData": {
+                "PlaybackPositionTicks": (m.get("viewOffset") or 0) * 10_000,
+                "Played": bool(m.get("viewCount"))},
+            "Key": m.get("key", ""), "Media": m.get("Media") or [],
+            "Thumb": m.get("grandparentThumb") or m.get("thumb") or "",
+            "Art": m.get("art") or "",
+            "MediaStreams": [{
+                "Type": kinds[s["streamType"]], "Index": s["id"],
+                "Language": s.get("languageCode"), "Title": s.get("title"),
+                "Codec": s.get("codec"), "Channels": s.get("channels"),
+                "IsForced": bool(s.get("forced")),
+                "IsDefault": bool(s.get("default")),
+                "IsExternal": bool(s.get("key")), "Key": s.get("key", ""),
+                "IsTextSubtitleStream": s.get("codec") in (
+                    "srt", "ass", "ssa", "mov_text", "vtt", "webvtt")}
+                for p in parts for s in p.get("Stream") or []
+                if s.get("streamType") in kinds]}
 
     def sections(self):
-        return self.get("/library/sections").get("Directory", [])
+        return [s for s in self.get("/library/sections").get("Directory", [])
+                if s.get("type") != "photo"]
 
     def deck(self):
-        return self.get("/library/onDeck").get("Metadata", [])
+        """Films begun and next episodes, in the order of the server."""
+        return self._items("/library/onDeck")
 
     def latest(self):
-        return self.get("/library/recentlyAdded").get("Metadata", [])
+        found = self._items("/library/recentlyAdded")
+        for i in found:
+            if i["Type"] == "Season" and i["Parent"]:
+                i["Name"] = f"{i['Parent']} · {i['Name']}"
+        return found
 
     def search(self, text):
-        return [m for m in self.get("/search?" + urllib.parse.urlencode(
-            {"query": text})).get("Metadata", []) if m.get("type") in (
-                "movie", "show", "episode", "artist", "album")][:20]
+        return [i for i in self._items("/search", query=text) if i["Type"] in (
+            "Movie", "Series", "Episode", "artist", "album")][:20]
 
     def children(self, path):
-        return self.get(path).get("Metadata", [])
+        return self._items(path)
+
+    def item(self, item_id):
+        found = self._items(f"/library/metadata/{int(item_id)}")
+        if not found:
+            raise OSError("this film is no longer on the server")
+        return found[0]
+
+    def after(self, series, item_id):
+        """The next episode, None after the last one."""
+        every = self._items(f"/library/metadata/{int(series)}/allLeaves")
+        place = next((n for n, i in enumerate(every)
+                      if i["Id"] == str(item_id)), None)
+        if place is None or place + 1 >= len(every):
+            return None
+        here, follow = every[place], every[place + 1]
+        # Season 0 holds the extras: none of them leads to season 1.
+        return None if not here["ParentIndexNumber"] and \
+            follow["ParentIndexNumber"] else follow
+
+    def picture(self, path, width, height):
+        return self.url("/photo/:/transcode", width=width, height=height,
+                        minSize=1, upscale=1, url=path) if path else ""
 
     def poster(self, item):
-        thumb = item.get("grandparentThumb") or item.get("thumb")
-        if not thumb:
-            return ""
-        return self.url("/photo/:/transcode?width=280&height=420&url="
-                        + urllib.parse.quote(thumb, safe=""))
+        return self.picture(item.get("Thumb"), 280, 420)
 
-    def stream(self, item, model, device):
-        """The file itself, or H.264 1080p made by the server when a
-        light model cannot decode it."""
+    def backdrop(self, item):
+        return self.picture(item.get("Art"), 900, 506)
+
+    def address(self, item):
+        """The file itself, "" when the server has none."""
         try:
-            media = item["Media"][0]
-            direct = self.url(media["Part"][0]["key"])
+            return self.url(item["Media"][0]["Part"][0]["key"])
         except (KeyError, IndexError):
             return ""
-        if model in ("pi4", "pi5") or item.get("type") == "track" or (
-                media.get("videoCodec") == "h264"
-                and (media.get("height") or 0) <= 1088):
-            return direct
-        return self.url(
-            "/video/:/transcode/universal/start.m3u8?"
-            + urllib.parse.urlencode({
-                "path": item["key"], "protocol": "hls", "mediaIndex": 0,
-                "partIndex": 0, "directPlay": 0, "directStream": 1,
-                "fastSeek": 1, "videoResolution": "1920x1080",
-                "maxVideoBitrate": 8000, "videoQuality": 90,
-                "session": f"{device}-{item.get('ratingKey')}",
-                "X-Plex-Client-Identifier": device,
-                "X-Plex-Product": "PlumeTV", "X-Plex-Platform": "Linux"}))
+
+    @staticmethod
+    def readable(media, model):
+        """Can this board play it by itself? As for Jellyfin."""
+        light = model in ("zero", "zero2", "pi3")
+        codec = media.get("videoCodec") or ""
+        if light and ((media.get("height") or 0) > 1088 or
+                      (media.get("width") or 0) > 1920):
+            return False
+        deep = any(s.get("streamType") == 1 and (s.get("bitDepth") or 8) > 8
+                   for p in media.get("Part") or []
+                   for s in p.get("Stream") or [])
+        if codec == "h264":
+            return not deep
+        return codec in ("mpeg4", "mpeg2video", "vp8") or not light and \
+            codec in ("hevc", "vp9", "av1", "vc1")
+
+    def play(self, it, model, sound=None, text=None, convert=False):
+        """The file itself when this board can play it, converted by the
+        server when it cannot. sound, text: from pick_tracks."""
+        media = next(iter(it["Media"]), None)
+        if not media or not media.get("Part"):
+            raise OSError("no file")
+        streams, part = it["MediaStreams"], media["Part"][0]
+        if it["Type"] == "track":
+            return {"url": self.address(it)}
+        if convert or not self.readable(media, model):
+            return self.converted(it, part, model, sound, text, convert)
+        inside = [s for s in streams if not s["IsExternal"]]
+        names = {k: [track_id(s) for s in inside if s["Type"] == k]
+                 for k in ("Audio", "Subtitle")}
+
+        def number(track):
+            return next((n for n, s in enumerate(
+                s for s in inside if s["Type"] == track["Type"])
+                if s["Index"] == track["Index"]), None)
+        subs, text_track = [], -1
+        if text and text["IsExternal"]:
+            # VLC goes by the end of the name.
+            subs = [self.url(f"{text['Key']}.{text['Codec']}")]
+            text_track = len(names["Subtitle"])  # added at the end
+            names["Subtitle"].append(track_id(text))
+        elif text:
+            text_track = number(text)
+        return {"url": self.address(it), "subs": subs, "names": names,
+                "sound_track": number(sound) if sound else None,
+                "text_track": text_track, "session": ""}
+
+    def converted(self, it, part, model, sound, text, convert):
+        """The server only listens to the tracks chosen on the file. It
+        draws the subtitles in the picture. A session that was stopped
+        is refused later: each film has a new one."""
+        try:
+            self._tell(self.url(f"/library/parts/{part['id']}", **{
+                **({"audioStreamID": sound["Index"]} if sound else {}),
+                "subtitleStreamID": text["Index"] if text else 0}), "PUT")
+        except OSError as exc:  # a guest may not choose
+            print(f"plex: tracks: {exc}", flush=True)
+        light = model in ("zero", "zero2", "pi3")
+        session = f"{self.device}-{os.urandom(6).hex()}"
+        wish = {
+            "path": it["Key"], "protocol": "hls", "mediaIndex": 0,
+            "partIndex": 0, "directPlay": 0,
+            "directStream": 0 if convert else 1, "fastSeek": 1,
+            "subtitles": "burn", "videoQuality": 90,
+            # 720p: a server without a video chip can follow.
+            "videoResolution": "1280x720" if light else "1920x1080",
+            "maxVideoBitrate": 5000 if light else 20000,
+            "session": session, "X-Plex-Client-Identifier": self.device,
+            "X-Plex-Product": "PlumeTV", "X-Plex-Platform": "Linux",
+            "X-Plex-Client-Profile-Name": "Generic",
+            "X-Plex-Client-Profile-Extra": self.PROFILE}
+        where = "/video/:/transcode/universal/"
+        # It refuses a film that it has not thought about before.
+        said = self.get(where + "decision", **wish)
+        if (said.get("transcodeDecisionCode") or 1000) >= 2000:
+            raise OSError(said.get("transcodeDecisionText") or "refused")
+        return {"session": session, "subs": [], "names": {},
+                "sound_track": None, "text_track": -1,
+                "url": self.url(where + "start.m3u8", **wish)}
+
+    def _tell(self, url, method="POST"):
+        self.http.opener(urllib.request.Request(url, method=method, headers={
+            "Accept": "application/json",
+            "X-Plex-Client-Identifier": self.device,
+            "X-Plex-Product": "PlumeTV",
+            "X-Plex-Device-Name": "PlumeTV"}), timeout=10).close()
+
+    def stopped(self, item_id, session, seconds, over=True, length=0):
+        """Resume on any screen; the server also ends its conversion.
+        over: False while it still plays."""
+        self._tell(self.url("/:/timeline", **{
+            "ratingKey": item_id, "key": f"/library/metadata/{item_id}",
+            "identifier": "com.plexapp.plugins.library",
+            "state": "stopped" if over else "playing",
+            "time": int(seconds * 1000), "duration": int(length * 1000),
+            **({"X-Plex-Session-Identifier": session} if session else {})}))
+        if session:  # a pause must not end the conversion, the end must
+            self._tell(self.url("/video/:/transcode/universal/"
+                                + ("stop" if over else "ping"),
+                                session=session), "GET")
 
 
 class PlexAccount:

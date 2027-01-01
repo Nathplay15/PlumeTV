@@ -450,5 +450,7 @@
  "ha_closed": "Geschlossen",
  "ha_locked": "Verriegelt",
  "ha_unlocked": "Entriegelt",
- "shell_note": "Experimenteller PlumeTV-Startbildschirm. Die Wiedergabe öffnet sich im Dienst selbst; melde dich dort an, PlumeTV sieht dein Konto nie."
+ "shell_note": "Experimenteller PlumeTV-Startbildschirm. Die Wiedergabe öffnet sich im Dienst selbst; melde dich dort an, PlumeTV sieht dein Konto nie.",
+ "update_refused": "Dieses Update ist nicht von PlumeTV signiert: abgelehnt",
+ "updates_signed": "Nur signierte Updates"
 }

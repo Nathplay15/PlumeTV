@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from system.ota import COMPONENTS  # noqa: E402
+from system.ota import COMPONENTS, signed_by  # noqa: E402
 
 
 def main():
@@ -39,6 +39,13 @@ def main():
              "-in", str(sums), "-out", str(dist / "SHA256SUMS.sig")],
             check=True)
         print("signed SHA256SUMS.sig")
+    public = ROOT / "system/files/update-pubkey.pem"
+    if public.exists() and not (key and signed_by(
+            sums, dist / "SHA256SUMS.sig", public)):
+        # Every box would refuse it: better no release than this one.
+        print("PLUMETV_SIGNING_KEY is missing, or is not the private half "
+              "of system/files/update-pubkey.pem", file=sys.stderr)
+        return 1
     print(f"{bundle} ({bundle.stat().st_size // 1024} KiB)")
     print(sums.read_text(encoding="utf-8").strip())
     return 0

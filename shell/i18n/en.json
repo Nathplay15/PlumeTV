@@ -450,5 +450,7 @@
  "ha_closed": "Closed",
  "ha_locked": "Locked",
  "ha_unlocked": "Unlocked",
- "shell_note": "Experimental PlumeTV home screen. Playback opens in the service itself; sign in there, PlumeTV never sees your account."
+ "shell_note": "Experimental PlumeTV home screen. Playback opens in the service itself; sign in there, PlumeTV never sees your account.",
+ "update_refused": "This update is not signed by PlumeTV: refused",
+ "updates_signed": "Signed updates only"
 }

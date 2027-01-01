@@ -191,9 +191,14 @@ def jelly_client(core):
                     core.opener) if saved else None
 
 
-def jelly_item(core, client, it):
+def server_client(core, app):
+    return {"jellyfin": jelly_client, "plex": plex_client}[app](core)
+
+
+def media_item(core, client, it):
+    """A film, series or folder of a media server."""
     ticks = (it.get("UserData") or {}).get("PlaybackPositionTicks", 0)
-    run = it.get("RunTimeTicks") or 0
+    run, app = it.get("RunTimeTicks") or 0, client.app
     name = it.get("Name", "")
     if it.get("Type") == "Episode":
         name = (f"{it.get('SeriesName', '')} · "
@@ -202,11 +207,47 @@ def jelly_item(core, client, it):
     common = dict(id=it["Id"], image=client.poster(it), icon="video",
                   subtitle=str(it.get("ProductionYear") or ""))
     if it.get("IsFolder") or it.get("Type") in ("Series", "Season", "BoxSet"):
-        return item(name, go(f"app/jellyfin/in/{it['Id']}/{quote(name)}"),
-                    **common)
-    return item(name, go(f"app/jellyfin/item/{it['Id']}"),
+        return item(name, go(f"app/{app}/in/{quote(it.get('Key') or it['Id'])}"
+                             f"/{quote(name)}"), **common)
+    if it.get("Type") == "track":
+        return item(name, act("play", url=client.address(it), title=name,
+                              app=app, key=f"{app}:{it['Id']}", audio=True,
+                              image=common["image"]), **common)
+    return item(name, go(f"app/{app}/item/{it['Id']}"),
                 progress=round(100 * ticks / run) if run and ticks else None,
                 **common)
+
+
+def film_page(core, client, it):
+    """What to do with a film: resume, next episode, languages."""
+    t, app = core.state.t, client.app
+    pos = (it.get("UserData") or {}).get("PlaybackPositionTicks", 0) \
+        // 10_000_000
+    length = (it.get("RunTimeTicks") or 0) // 10_000_000
+    name = media_item(core, client, it)["title"]
+    base = dict(url=client.address(it), title=name, app=app,
+                key=f"{app}:{it['Id']}", image=client.poster(it))
+    buttons = [item(t("play"), act("play", **base), icon="play")]
+    if pos > 30:
+        buttons.insert(0, item(f"{t('resume')} · {pos // 60} min",
+                               act("play", start=pos, **base),
+                               icon="history"))
+    if core.is_installed("offline-downloads") and base["url"]:
+        buttons.append(item(t("download"), act(
+            "download", url=base["url"], title=name), icon="download"))
+    if it.get("SeriesId"):
+        follow = client.after(it["SeriesId"], it["Id"])
+        if follow:
+            buttons.append(item(t("next_episode"), go(
+                f"app/{app}/item/{follow['Id']}"), icon="next",
+                id="follow", subtitle=follow.get("Name")))
+    facts = " · ".join(str(x) for x in (
+        it.get("ProductionYear"), f"{length // 60} min" if length else "",
+        it.get("OfficialRating")) if x)
+    return screen(name, [row("", buttons, "wide"),
+                         *track_rows(core, it)], hero={
+        "title": name, "subtitle": facts, "text": it.get("Overview") or "",
+        "image": base["image"], "poster": True})
 
 
 def track_rows(core, it):
@@ -329,47 +370,19 @@ def jellyfin(core, path, query):
     if path[:1] == ["in"]:
         kids = client.items(path[1])
         return screen(path[2] if len(path) > 2 else title,
-                      [row("", [jelly_item(core, client, i) for i in kids],
+                      [row("", [media_item(core, client, i) for i in kids],
                            "poster")], empty=t("no_media"))
     if path[:1] == ["item"]:
-        it = client.item(path[1])
-        pos = (it.get("UserData") or {}).get("PlaybackPositionTicks", 0) \
-            // 10_000_000
-        length = (it.get("RunTimeTicks") or 0) // 10_000_000
-        name = jelly_item(core, client, it)["title"]
-        base = dict(url=client.file(it["Id"]), title=name,
-                    app="jellyfin", key=f"jellyfin:{it['Id']}",
-                    image=client.poster(it))
-        buttons = [item(t("play"), act("play", **base), icon="play")]
-        if pos > 30:
-            buttons.insert(0, item(f"{t('resume')} · {pos // 60} min",
-                                   act("play", start=pos, **base),
-                                   icon="history"))
-        if core.is_installed("offline-downloads"):
-            buttons.append(item(t("download"), act(
-                "download", url=base["url"], title=name), icon="download"))
-        if it.get("SeriesId"):
-            follow = client.after(it["SeriesId"], it["Id"])
-            if follow:
-                buttons.append(item(t("next_episode"), go(
-                    f"app/jellyfin/item/{follow['Id']}"), icon="next",
-                    id="follow", subtitle=follow.get("Name")))
-        facts = " · ".join(str(x) for x in (
-            it.get("ProductionYear"), f"{length // 60} min" if length else "",
-            it.get("OfficialRating")) if x)
-        return screen(name, [row("", buttons, "wide"),
-                             *track_rows(core, it)], hero={
-            "title": name, "subtitle": facts, "text": it.get("Overview", ""),
-            "image": base["image"], "poster": True})
+        return film_page(core, client, client.item(path[1]))
     resume, follow, latest, views = together(
         client.resume, client.next_up, client.latest, client.views)
     begun = {i["Id"] for i in resume}
-    rows = [row(t("continue_watching"), [jelly_item(core, client, i)
+    rows = [row(t("continue_watching"), [media_item(core, client, i)
                                          for i in resume], "poster"),
-            row(t("next_episodes"), [jelly_item(core, client, i)
+            row(t("next_episodes"), [media_item(core, client, i)
                                      for i in follow
                                      if i["Id"] not in begun], "poster"),
-            row(t("recent"), [jelly_item(core, client, i)
+            row(t("recent"), [media_item(core, client, i)
                               for i in latest], "poster"),
             row(t("library"), [item(v["Name"], go(
                 f"app/jellyfin/in/{v['Id']}/{quote(v['Name'])}"),
@@ -384,26 +397,8 @@ def jellyfin(core, path, query):
 # ---- Plex ----------------------------------------------------------------
 def plex_client(core):
     saved = core.state.secrets.get("plex")
-    return Plex(saved["base"], saved["token"], core.opener) if saved \
-        else None
-
-
-def plex_item(core, client, m):
-    name = m.get("title", "")
-    if m.get("type") == "episode":
-        name = f"{m.get('grandparentTitle', '')} · {name}"
-    common = dict(id=str(m.get("ratingKey")), image=client.poster(m),
-                  icon="video", subtitle=str(m.get("year") or ""))
-    if m.get("type") in ("show", "season", "artist", "album"):
-        return item(name, go(f"app/plex/in/{quote(m['key'])}/"
-                             f"{quote(name)}"), **common)
-    pos, length = m.get("viewOffset", 0), m.get("duration", 0)
-    play = act("play", url=client.stream(
-        m, core.state.model, core.state.device_id), title=name, app="plex",
-               key=f"plex:{m.get('ratingKey')}", image=common["image"],
-               start=pos // 1000)
-    return item(name, play, progress=round(100 * pos / length)
-                if pos and length else None, **common)
+    return Plex(saved["base"], saved["token"], core.opener,
+                core.state.device_id) if saved else None
 
 
 def plex(core, path, query):
@@ -428,19 +423,26 @@ def plex(core, path, query):
             item(t("sign_in"), act("plex_login"), icon="check")], "list")])
     client = plex_client(core)
 
-    def entry(m):
-        return plex_item(core, client, m)
+    def cards(items):
+        return [media_item(core, client, i) for i in items]
     if path[:1] == ["in"]:
         return screen(path[2] if len(path) > 2 else title,
-                      [row("", [entry(m) for m in client.children(path[1])],
-                           "poster")], empty=t("no_media"))
+                      [row("", cards(client.children(path[1])), "poster")],
+                      empty=t("no_media"))
+    if path[:1] == ["item"]:
+        return film_page(core, client, client.item(path[1]))
+    deck, latest, sections = together(
+        client.deck, client.latest, client.sections)
+    begun = [i for i in deck if i["UserData"]["PlaybackPositionTicks"]]
     return screen(title, [
-        row(t("continue_watching"), [entry(m) for m in client.deck()],
+        row(t("continue_watching"), cards(begun), "poster"),
+        row(t("next_episodes"), cards(i for i in deck if i not in begun),
             "poster"),
+        row(t("recent"), cards(latest), "poster"),
         row(t("library"), [item(s["title"], go(
             f"app/plex/in/{quote('/library/sections/%s/all' % s['key'])}/"
             f"{quote(s['title'])}"), icon="folder", id=s["key"])
-            for s in client.sections()], "wide"),
+            for s in sections], "wide"),
         row(t("system"), [item(t("sign_out"), act("forget", key="plex"),
                                icon="lock")], "wide")])
 
