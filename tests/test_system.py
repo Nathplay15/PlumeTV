@@ -341,12 +341,12 @@ class StateTest(unittest.TestCase):
         st = state.State(self.tmp.name, model="pi5")
         st.settings["volume"] = 35
         st.save()
-        self.assertEqual(state.State(self.tmp.name, model="pi5")
-                         .settings["volume"], 35)
-        for path in Path(self.tmp.name).glob("*.json"):
-            path.write_text("{broken")
-        self.assertEqual(state.State(self.tmp.name, model="pi5")
-                         .settings["volume"],
+        again = state.State(self.tmp.name, model="pi5")
+        self.assertEqual(again.settings["volume"], 35)  # second copy
+        for name in ("state.json", "state.json.good"):
+            (Path(self.tmp.name) / name).write_text("{broken")
+        again = state.State(self.tmp.name, model="pi5")
+        self.assertEqual(again.settings["volume"],
                          state.DEFAULT_SETTINGS["volume"])
 
     def test_pin_is_hashed(self):
@@ -1113,6 +1113,26 @@ class StoreTest(unittest.TestCase):
             self.assertFalse(st.apt(["--allow-unauthenticated"])[0])
 
 
+class SecondCopyTest(unittest.TestCase):
+    def test_a_damaged_card_keeps_the_accounts(self):
+        folder = Path(tempfile.mkdtemp())
+        first = state.State(folder, model="pi3")
+        first.onboarded = True
+        first.save()
+        first.set_secret("plex", {"token": "t"})
+        state.State(folder, model="pi3")  # the next start
+        for name in ("state.json", "secrets.json"):
+            (folder / name).write_bytes(b"\0" * 40)
+        again = state.State(folder, model="pi3")
+        self.assertTrue(again.onboarded)
+        self.assertEqual(again.secrets["plex"]["token"], "t")
+        self.assertEqual((folder / "secrets.json.good").stat().st_mode
+                         & 0o777, 0o600)
+        again.set_secret("plex", None)
+        self.assertNotIn('"t"', "".join(
+            p.read_text() for p in folder.glob("secrets*")))
+
+
 class OtaTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1168,6 +1188,77 @@ class OtaTest(unittest.TestCase):
         self.assertEqual(ota.main(self.mgr, .1, lambda: True), "keep")
         self.assertTrue(self.mgr.rollback()["ok"])
         self.assertEqual(self.mgr.current_version(), "0.2.0")
+
+    def pull_the_plug(self, work, watchdog):
+        """Stops work at each of its changes to the card, one run each,
+        then starts the box again. Yields what is then installed."""
+        real = {n: getattr(os, n) for n in ("replace", "sync")}
+        tree = shutil.copytree
+
+        class Cut(BaseException):
+            pass
+        for stop in range(1, 60):
+            self.setUp()
+            left = [stop]
+
+            def count(do):
+                def step(*a, **kw):
+                    left[0] -= 1
+                    if not left[0]:
+                        raise Cut
+                    return do(*a, **kw)
+                return step
+            over = True
+            with mock.patch.object(os, "replace", count(real["replace"])), \
+                    mock.patch.object(os, "sync", count(lambda: None)), \
+                    mock.patch.object(shutil, "copytree", count(tree)):
+                try:
+                    work()
+                except Cut:
+                    over = False
+            for _ in range(4):
+                alive = len({(self.root / c / "file.txt").read_text()
+                             .split()[-1] if (self.root / c / "file.txt").exists()
+                             else None for c in ota.COMPONENTS}) == 1 \
+                    and (self.root / "system/file.txt").exists()
+                if watchdog(alive) in ("none", "keep"):
+                    break
+            yield {(self.root / c / "file.txt").read_text().split()[-1]
+                   for c in ota.COMPONENTS}, self.mgr.current_version()
+            if over:
+                return
+        self.fail("never finished")
+
+    def test_plug_pulled_during_an_update(self):
+        def now(alive):
+            return ota.main(self.mgr, .01, lambda: alive, lambda: True,
+                            lambda: None)
+
+        def older(alive):
+            """The watchdog of the cards written before 0.4."""
+            if not self.mgr.load_state().get("pending_health"):
+                return "none"
+            return self.mgr.boot_health(alive)["action"]
+        for watchdog in (now, older):
+            seen = set()
+            for texts, version in self.pull_the_plug(
+                    lambda: self.update(), watchdog):
+                self.assertEqual(len(texts), 1, texts)  # never a mixture
+                # The number comes last: new code under the old number is
+                # only updated once more, the contrary would stay.
+                if version == "0.3.0" or watchdog is now:
+                    self.assertEqual(texts, {"old"} if version == "0.2.0"
+                                     else {"0.3.0"})
+                seen.add(version)
+            self.assertEqual(seen, {"0.2.0", "0.3.0"})
+
+    def test_plug_pulled_while_going_back(self):
+        def both():
+            self.assertTrue(self.update()["ok"])
+            self.mgr.rollback()
+        for texts, _ in self.pull_the_plug(both, lambda alive: ota.main(
+                self.mgr, .01, lambda: alive, lambda: True, lambda: None)):
+            self.assertEqual(len(texts), 1, texts)
 
     def test_bad_checksum(self):
         self.files["https://x/bundle"] += b"x"

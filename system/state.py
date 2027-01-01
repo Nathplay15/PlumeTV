@@ -134,6 +134,22 @@ def read_json(path, fallback):
         return fallback
 
 
+def read_kept(path, mode=0o644):
+    """Settings and accounts, with a second copy: a worn SD card or a
+    plug pulled at the wrong time must not empty the box."""
+    path = Path(path)
+    spare = path.with_name(path.name + ".good")
+    data = read_json(path, None)
+    if isinstance(data, dict):
+        if data and data != read_json(spare, None):
+            write_json(spare, data, mode)
+        return data
+    data = read_json(spare, {})
+    if data:
+        print(f"{path.name}: unreadable, second copy used", flush=True)
+    return data if isinstance(data, dict) else {}
+
+
 def hash_pin(pin, salt=None):
     salt = salt or _secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac("sha256", pin.encode(), salt.encode(),
@@ -161,7 +177,7 @@ class State:
         self.lock = threading.RLock()
         self.model = model or detect_model()
         self.light = self.model in LIGHT
-        saved = read_json(self.dir / "state.json", {})
+        saved = read_kept(self.dir / "state.json")
         self.settings = copy.deepcopy(DEFAULT_SETTINGS)
         for key, value in (saved.get("settings") or {}).items():
             try:
@@ -173,7 +189,7 @@ class State:
         self.active = saved.get("active", self.profiles[0]["id"])
         self.data = saved.get("data") or {}
         self.onboarded = bool(saved.get("onboarded"))
-        self.secrets = read_json(self.dir / "secrets.json", {})
+        self.secrets = read_kept(self.dir / "secrets.json", 0o600)
         self.unlocked_until = 0
         self._strings = {}
         self.end_guest_if_needed(force=True)
@@ -203,6 +219,9 @@ class State:
             write_json(self.dir / "secrets.json", self.secrets, 0o600)
 
     # -- profiles ---------------------------------------------------
+        if not value:  # signed out: not in the second copy either
+            (self.dir / "secrets.json.good").unlink(missing_ok=True)
+
     @property
     def profile(self):
         return next((p for p in self.profiles if p["id"] == self.active),

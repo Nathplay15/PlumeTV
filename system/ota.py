@@ -10,6 +10,9 @@ Safety model:
     public key is installed at /etc/plumetv/update-pubkey.pem;
   * the current version is saved before anything is replaced, and any
     failure restores it;
+  * the plug can be pulled at any moment: the update is announced on the
+    card before the first folder moves, so the next start brings the
+    saved version back instead of trusting a half-made one;
   * after an update the *interface itself* must report to the core
     (GET /api/health -> {"ui": true}) within three minutes. Otherwise
     the box reboots, and after MAX_BOOT_ATTEMPTS bad boots the saved
@@ -234,7 +237,10 @@ class OtaManager:
     def save_state(self, state):
         self.state_dir.mkdir(parents=True, exist_ok=True)
         tmp = self.state_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        with open(tmp, "w", encoding="utf-8") as out:
+            json.dump(state, out, indent=2)
+            out.flush()
+            os.fsync(out.fileno())
         tmp.replace(self.state_file)
 
     def current_version(self):
@@ -276,6 +282,8 @@ class OtaManager:
                             self.current_version()) <= 0:
             return {"ok": False, "error": "not newer than current version"}
         self.state_dir.mkdir(parents=True, exist_ok=True)
+        for left in self.state_dir.glob("ota-*"):  # after a power cut
+            shutil.rmtree(left, ignore_errors=True)
         work = Path(tempfile.mkdtemp(prefix="ota-", dir=self.state_dir))
         try:
             bundle = work / bundle_asset_name(release["version"])
@@ -301,6 +309,9 @@ class OtaManager:
             if staged_version != release["version"]:
                 return {"ok": False, "error": "bundle VERSION mismatch"}
             self._backup()
+            state = self.load_state()
+            before = state.get("version")
+            self._announce(release["version"])
             try:
                 self._swap_in(staged)
             except Exception as exc:  # restore on any swap failure
@@ -309,10 +320,9 @@ class OtaManager:
             self.install_units()
             os.sync()
             state = self.load_state()
-            state.update({"pending_health": release["version"],
-                          "boot_attempts": 0, "available": None,
-                          "previous_version": state.get("version")})
-            state["version"] = release["version"]
+            state.update({"available": None, "previous_version": before,
+                          "version": release["version"]})
+            state.pop("moving", None)
             self.save_state(state)
             return {"ok": True, "version": release["version"],
                     "signed": verdict["signed"],
@@ -321,7 +331,8 @@ class OtaManager:
             shutil.rmtree(work, ignore_errors=True)
 
     def _backup(self):
-        backup = self.state_dir / "backup"
+        whole = self.state_dir / "backup"
+        backup = self.state_dir / "backup.new"
         shutil.rmtree(backup, ignore_errors=True)
         backup.mkdir(parents=True)
         for comp in COMPONENTS:
@@ -330,35 +341,54 @@ class OtaManager:
                 shutil.copytree(src, backup / comp)
         if (self.root / "VERSION").exists():
             shutil.copy2(self.root / "VERSION", backup / "VERSION")
-        return backup
+        os.sync()
+        shutil.rmtree(whole, ignore_errors=True)
+        os.replace(backup, whole)  # never a half one under this name
+        return whole
+
+    def _announce(self, version):
+        """From here to the end, a start means that the plug was pulled.
+        The watchdog of older cards only knows pending_health."""
+        os.sync()
+        state = self.load_state()
+        state.update({"pending_health": version, "boot_attempts": 0,
+                      "moving": True})
+        self.save_state(state)
+        os.sync()
 
     def _swap_in(self, staged):
-        for comp in COMPONENTS:
-            incoming = self.root / f".{comp}.new"
-            shutil.rmtree(incoming, ignore_errors=True)
-            shutil.copytree(staged / comp, incoming)
-            old = self.root / f".{comp}.old"
-            shutil.rmtree(old, ignore_errors=True)
+        """All the slow copies first, then only renames."""
+        names = [c for c in COMPONENTS if (staged / c).is_dir()]
+        for comp in names:
+            for end in ("new", "old"):
+                shutil.rmtree(self.root / f".{comp}.{end}",
+                              ignore_errors=True)
+            shutil.copytree(staged / comp, self.root / f".{comp}.new")
+        has_version = (staged / "VERSION").exists()
+        if has_version:
+            shutil.copy2(staged / "VERSION", self.root / ".VERSION.new")
+        os.sync()
+        for comp in names:
             if (self.root / comp).exists():
-                os.replace(self.root / comp, old)
-            os.replace(incoming, self.root / comp)
-            shutil.rmtree(old, ignore_errors=True)
-        shutil.copy2(staged / "VERSION", self.root / "VERSION")
+                os.replace(self.root / comp, self.root / f".{comp}.old")
+            os.replace(self.root / f".{comp}.new", self.root / comp)
+        if has_version:
+            os.replace(self.root / ".VERSION.new", self.root / "VERSION")
+        os.sync()
+        for comp in names:
+            shutil.rmtree(self.root / f".{comp}.old", ignore_errors=True)
 
     def rollback(self):
         backup = self.state_dir / "backup"
         if not backup.is_dir():
             return {"ok": False, "error": "no backup to roll back to"}
-        for comp in COMPONENTS:
-            if (backup / comp).exists():
-                shutil.rmtree(self.root / comp, ignore_errors=True)
-                shutil.copytree(backup / comp, self.root / comp)
-        if (backup / "VERSION").exists():
-            shutil.copy2(backup / "VERSION", self.root / "VERSION")
+        self._announce(self.current_version())
+        self._swap_in(backup)
         self.install_units()
         os.sync()
         state = self.load_state()
         state.pop("pending_health", None)
+        state.pop("moving", None)
         state["boot_attempts"] = 0
         state["version"] = self.current_version()
         self.save_state(state)
@@ -375,6 +405,7 @@ class OtaManager:
             return {"action": "none"}
         if healthy:
             state.pop("pending_health", None)
+            state.pop("moving", None)
             state["boot_attempts"] = 0
             self.save_state(state)
             return {"action": "keep", "version": self.current_version()}
@@ -414,8 +445,14 @@ def main(manager=None, patience=180, alive=interface_alive,
          connected=display_connected, reboot=None):
     """Update watchdog, run at boot by plumetv-health.service."""
     manager = manager or OtaManager()
-    if not manager.load_state().get("pending_health"):
+    state = manager.load_state()
+    if not state.get("pending_health"):
         return "none"
+    if state.get("moving") and manager.rollback()["ok"]:
+        # The plug was pulled in the middle: no need to wait and see.
+        print("update watchdog: interrupted, back to the old one", flush=True)
+        (reboot or (lambda: subprocess.run(["systemctl", "reboot"])))()
+        return "rollback"
     end = time.monotonic() + patience
     while not (healthy := alive()) and time.monotonic() < end:
         time.sleep(min(3, patience / 10))

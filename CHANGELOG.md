@@ -10,6 +10,12 @@
   (HEVC, 4K). Checked against a real Plex server.
 - Signed updates: this version brings the key of PlumeTV to every box,
   which then refuses any update that was not signed with it.
+- The plug can be pulled at any moment of an update: the box comes back
+  with the old version or the new one, never a mixture. Tested by
+  stopping the update at each of its steps.
+- Settings, accounts and the list of apps have a second copy, used when
+  the card damaged the first one.
+- Apps install again after a power cut in the middle of an installation.
 
 ## 0.3.6
 

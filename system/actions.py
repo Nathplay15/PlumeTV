@@ -1029,7 +1029,8 @@ class Actions:
         self.spotify.switch_off()
         for name in ("state.json", "secrets.json", "installed.json",
                      "guide.db", "ideas.json"):
-            (self.state.dir / name).unlink(missing_ok=True)
+            for end in (".good", ""):  # the second copy first
+                (self.state.dir / (name + end)).unlink(missing_ok=True)
         (self.home / moonlight.CONF).unlink(missing_ok=True)
         shutil.rmtree(self.home / "web", ignore_errors=True)
         device.run(["systemctl", "reboot"])

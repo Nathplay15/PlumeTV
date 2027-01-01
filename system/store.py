@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import device, kodi
 from .session import labwc
-from .state import read_json, write_json
+from .state import read_json, read_kept, write_json
 
 USER_AGENT_TV = ("Mozilla/5.0 (Linux; Tizen 6.5; SmartTV) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36")
@@ -44,7 +44,7 @@ class Store:
         self.model, self.runner = model, runner
         apps = read_json(self.root / "catalog/index.json", {}).get("apps", [])
         self.catalog = {a["id"]: a for a in apps}
-        self.registry = read_json(self.data / "installed.json", {})
+        self.registry = read_kept(self.data / "installed.json")
 
     def _save(self):
         write_json(self.data / "installed.json", self.registry)
@@ -63,6 +63,9 @@ class Store:
             if not re.fullmatch(r"[a-z0-9][a-z0-9.+-]+", name):
                 return False, f"bad package name {name}"
         try:
+            # Nothing installs after a power cut until this is done.
+            self.runner(["dpkg", "--configure", "-a"], capture_output=True,
+                        env=apt_env(), timeout=1800)
             self.runner(["apt-get", "update"], capture_output=True,
                         env=apt_env(), timeout=600)
             done = self.runner(
