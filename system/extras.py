@@ -7,8 +7,8 @@ import threading
 import time
 from pathlib import Path
 
-from . import (content, device, homeassistant, ideas, moonlight, player,
-               provision, report, retro, spotify, voice)
+from . import (content, device, dlna, homeassistant, ideas, moonlight,
+               player, provision, report, retro, spotify, voice)
 
 
 class Extras:
@@ -17,6 +17,7 @@ class Extras:
         self.spotify = spotify.Spotify(self)
         self.moonlight = moonlight.Moonlight(self)
         self.ideas = ideas.Ideas(self)
+        self.dlna = dlna.Receiver(self)
         self.report = report.Report(self)
         self.hunt = None             # a search that is still going on
         self.filming, self.film_end = False, 0

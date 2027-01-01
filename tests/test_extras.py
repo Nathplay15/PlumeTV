@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 import fakenet  # noqa: E402
 from demo_server import demo_core  # noqa: E402
-from system import (homeassistant, ideas, moonlight, player,  # noqa: E402
+from system import (dlna, homeassistant, ideas, moonlight, player,  # noqa: E402
                     provision, report, retro, server, spotify, voice)
 
 
@@ -425,6 +425,209 @@ class HomeAssistantTest(unittest.TestCase):
         count = len(core.launched)
         post(key=key, message="x", camera="rtsp://evil.test/")
         self.assertEqual(len(core.launched), count)
+
+
+class DlnaTest(unittest.TestCase):
+    def setUp(self):
+        self.core = demo_core()
+        self.core.emit = lambda *a, **kw: None
+        self.box = self.core.dlna = dlna.Receiver(self.core, 0)
+        for name in ("listen", "announce"):
+            patch = mock.patch.object(self.box, name, lambda *a: None)
+            patch.start()
+            self.addCleanup(patch.stop)
+        home = mock.patch.object(dlna, "is_home", lambda a: self.home)
+        home.start()
+        self.addCleanup(home.stop)
+        self.home = True
+        self.sent, self.now = [], {"position": 5, "duration": 3700,
+                                   "paused": False}
+        self.token = 0
+
+        def session(message, *a):
+            self.sent.append(message)
+            self.token += message["cmd"] == "launch"
+            return {"ok": True, "token": self.token}
+        self.core.session = session
+        test = self
+
+        class Player:
+            def look(self):
+                return dict(test.now) if test.now else None
+
+            def pause(self):
+                test.now["paused"] = not test.now["paused"]
+
+            def seek(self, seconds):
+                test.now["position"] = seconds
+        self.box.player = lambda info: Player()
+        self.box.start()
+        self.addCleanup(self.box.stop)
+
+    def ask(self, method, path, body="", **headers):
+        link = http.client.HTTPConnection("127.0.0.1", self.box.port,
+                                          timeout=5)
+        link.request(method, path, body.encode(), {k.replace("_", "-"): v for k, v
+                                          in headers.items()})
+        answer = link.getresponse()
+        text = answer.read().decode()
+        link.close()
+        return answer.status, text, answer.headers
+
+    def order(self, service, name, **given):
+        inner = "".join(f"<{k}>{dlna.html.escape(str(v))}</{k}>" for k, v in
+                        {"InstanceID": 0, **given}.items())
+        status, text, _ = self.ask("POST", f"/control/{service}", (
+            '<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.'
+            f'xmlsoap.org/soap/envelope/"><s:Body><u:{name} xmlns:u="'
+            f'{dlna.TYPES[service]}">{inner}</u:{name}></s:Body>'
+            "</s:Envelope>"), SOAPACTION=f'"{dlna.TYPES[service]}#{name}"')
+        nodes = {n.tag.rpartition("}")[2]: n.text or ""
+                 for n in dlna.ET.fromstring(text).iter()}
+        return int(nodes["errorCode"]) if status == 500 else nodes
+
+    def send(self, link, title="", kind="object.item.videoItem"):
+        meta = ('<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-'
+                'Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:'
+                'upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item>'
+                f"<dc:title>{dlna.html.escape(title)}</dc:title>"
+                f"<upnp:class>{kind}"
+                "</upnp:class></item></DIDL-Lite>") if title else ""
+        return self.order("AVTransport", "SetAVTransportURI",
+                          CurrentURI=link, CurrentURIMetaData=meta)
+
+    def state(self):
+        return self.order("AVTransport", "GetTransportInfo")[
+            "CurrentTransportState"]
+
+    def test_film_of_a_phone(self):
+        self.assertEqual(self.state(), "NO_MEDIA_PRESENT")
+        self.send("http://192.168.1.20:8080/a b&c.mkv", "Été & hiver")
+        self.assertEqual(self.sent, [])         # not before "play"
+        self.order("AVTransport", "Play", Speed=1)
+        launch = self.sent[-1]
+        self.assertEqual(launch["kind"], "player")
+        self.assertEqual(launch["argv"][-1],
+                         "http://192.168.1.20:8080/a b&c.mkv")
+        self.assertEqual(self.core.running["title"], "Été & hiver")
+        self.assertEqual(self.state(), "PLAYING")
+        where = self.order("AVTransport", "GetPositionInfo")
+        self.assertEqual((where["RelTime"], where["TrackDuration"]),
+                         ("0:00:05", "1:01:40"))
+        self.order("AVTransport", "Pause")
+        self.assertTrue(self.now["paused"])
+        self.order("AVTransport", "Pause")      # twice is still paused
+        self.assertTrue(self.now["paused"])
+        self.order("AVTransport", "Play", Speed=1)
+        self.assertFalse(self.now["paused"])
+        self.assertEqual([m["cmd"] for m in self.sent].count("launch"), 1)
+        self.order("AVTransport", "Seek", Unit="REL_TIME",
+                   Target="0:10:02.500")
+        self.assertEqual(self.now["position"], 602)
+        self.assertEqual(self.order("AVTransport", "Seek", Unit="REL_TIME",
+                                    Target="soon"), 711)
+        self.order("AVTransport", "Stop")
+        self.assertIsNone(self.core.running)
+        self.assertEqual(self.state(), "STOPPED")
+
+    def test_music_and_the_next_song(self):
+        self.send("http://192.168.1.20/1", "Un",
+                  "object.item.audioItem.musicTrack")
+        self.order("AVTransport", "Play", Speed=1)
+        self.assertEqual(self.core.now_playing["title"], "Un")
+        self.send("http://192.168.1.20/2.mp3")
+        self.assertEqual(self.core.now_playing["title"], "2.mp3")
+
+    def test_what_is_refused(self):
+        for link in ("file:///etc/shadow", "http://127.0.0.1:8080/api",
+                     "http://localhost/x", "http://[::1]/x", "/etc/passwd"):
+            self.assertEqual(self.send(link), 716, link)
+        self.assertEqual(self.send("http://192.168.1.2/a.jpg"), 714)
+        self.assertEqual(self.order("AVTransport", "Play", Speed=1), 701)
+        self.assertEqual(self.order("AVTransport", "Record"), 401)
+        soap = f'"{dlna.TYPES["AVTransport"]}#Stop"'
+        self.assertEqual(self.ask("POST", "/control/AVTransport", "<a/>")[0],
+                         400)                   # a web page cannot say more
+        self.assertIn("402", self.ask(
+            "POST", "/control/AVTransport", '<!DOCTYPE a [<!ENTITY b "c">]>'
+            "<a>&b;</a>", SOAPACTION=soap)[1])
+        self.home = False
+        self.assertEqual(self.ask("GET", "/device.xml")[0], 403)
+        self.assertEqual(self.sent, [])
+
+    def test_a_child_has_no_time_left(self):
+        self.send("http://192.168.1.20/a.mkv")
+        with mock.patch.object(type(self.core.state), "time_over", "limit"):
+            self.assertEqual(self.order("AVTransport", "Play", Speed=1), 704)
+        self.assertEqual(self.sent, [])
+
+    def test_volume(self):
+        with mock.patch("system.device.set_volume") as sound:
+            self.order("RenderingControl", "SetVolume", Channel="Master",
+                       DesiredVolume=23)
+            sound.assert_called_with(23, False)
+            self.order("RenderingControl", "SetMute", Channel="Master",
+                       DesiredMute="1")
+            sound.assert_called_with(23, True)
+        self.assertEqual(self.order("RenderingControl", "GetVolume",
+                                    Channel="Master")["CurrentVolume"], "23")
+        self.assertEqual(self.order("RenderingControl", "SetVolume",
+                                    Channel="Master", DesiredVolume="x"), 402)
+
+    def test_papers(self):
+        status, text, _ = self.ask("GET", "/device.xml")
+        self.assertEqual(status, 200)
+        self.assertIn(self.box.udn, text)
+        for name, actions in dlna.ACTIONS.items():
+            self.assertIn(f"/{name}.xml", text)
+            tree = dlna.ET.fromstring(self.ask("GET", f"/{name}.xml")[1])
+            space = "{urn:schemas-upnp-org:service-1-0}"
+            known = {n.findtext(space + "name") for n in tree.iter(
+                space + "stateVariable")}
+            self.assertEqual({n.text for n in tree.iter(
+                space + "relatedStateVariable")} - known, set())
+            for action in actions:
+                self.assertTrue(hasattr(self.box, "on_" + action), action)
+
+    def test_search_on_the_network(self):
+        hello = ('M-SEARCH * HTTP/1.1\r\nMAN: "ssdp:discover"\r\n'
+                 "ST: %s\r\n\r\n")
+        self.assertEqual(len(self.box.answers(hello % "ssdp:all", "h")), 6)
+        one, = self.box.answers(hello % dlna.DEVICE, "192.168.1.9")
+        self.assertIn(b"LOCATION: http://192.168.1.9:", one)
+        self.assertEqual(self.box.answers(hello % "urn:x:printer", "h"), [])
+
+    def test_the_phone_is_told(self):
+        heard, ear = [], socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(ear.close)
+
+        def listen():
+            while True:
+                try:
+                    link, _ = ear.accept()
+                except OSError:
+                    return
+                with link:
+                    heard.append(link.recv(1 << 16).decode())
+                    link.sendall(b"HTTP/1.1 200 OK\r\n\r\n")
+        threading.Thread(target=listen, daemon=True).start()
+        here = f"<http://127.0.0.1:{ear.getsockname()[1]}/e>"
+        other = self.ask("SUBSCRIBE", "/event/AVTransport", NT="upnp:event",
+                         CALLBACK="<http://192.168.1.77/e>")
+        self.assertEqual(other[0], 412)         # messages to somebody else
+        status, _, headers = self.ask("SUBSCRIBE", "/event/AVTransport",
+                                      NT="upnp:event", CALLBACK=here)
+        self.assertEqual(status, 200)
+        self.assertTrue(wait_for(lambda: "NO_MEDIA_PRESENT" in
+                                 "".join(heard)))
+        time.sleep(1.1)
+        self.send("http://192.168.1.20/a.mkv")
+        self.order("AVTransport", "Play", Speed=1)
+        self.assertTrue(wait_for(lambda: "&quot;PLAYING" in "".join(heard)
+                                 or "PLAYING" in "".join(heard[1:])))
+        self.assertEqual(self.ask("UNSUBSCRIBE", "/event/AVTransport",
+                                  SID=headers["SID"])[0], 200)
+        self.assertEqual(self.box.guests, {})
 
 
 class VoiceTest(unittest.TestCase):

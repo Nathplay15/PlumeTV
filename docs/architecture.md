@@ -41,8 +41,9 @@ actions. A new screen therefore works on every Pi at once.
 - `plumetv-shell` is a login session of the `plumetv` user on tty1.
   Browser, player and apps never run as root.
 - `plumetv-health` checks the interface after an update ([ota](ota.md)).
-- `plumetv-cast`, `plumetv-airplay`, `plumetv-spotify`: off until
-  switched on.
+- `plumetv-airplay`, `plumetv-spotify`: off until switched on. DLNA is
+  a part of the core (`system/dlna.py`, port 49595, home network only):
+  what a phone sends plays in the same player as everything else.
 
 ## Memory
 

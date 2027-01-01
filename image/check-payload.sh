@@ -12,7 +12,7 @@ for file in VERSION shell/index.html shell/remote.html shell/keyboards.json \
     system/webnav/manifest.json system/webnav/nav.js \
     tools/build_catalog_index.py \
     systemd/plumetv-core.service systemd/plumetv-shell.service \
-    systemd/plumetv-health.service systemd/plumetv-cast.service \
+    systemd/plumetv-health.service system/dlna.py \
     systemd/plumetv-airplay.service \
     system/files/places system/files/packages system/provision.py \
     $(awk '!/^#/ {print "system/files/" $2}' "${ROOT}/system/files/places"); do

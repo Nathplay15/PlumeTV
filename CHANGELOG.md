@@ -13,6 +13,10 @@
 - The plug can be pulled at any moment of an update: the box comes back
   with the old version or the new one, never a mixture. Tested by
   stopping the update at each of its steps.
+- Films sent by a phone or a PC of the home (DLNA: VLC, BubbleUPnP,
+  Windows...) now appear on the TV, with the remote, the time bar and the
+  subtitles of every other film. The program used before had no access to
+  the screen, and could not decode the sound of most films.
 - Settings, accounts and the list of apps have a second copy, used when
   the card damaged the first one.
 - Apps install again after a power cut in the middle of an installation.

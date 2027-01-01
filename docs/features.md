@@ -26,8 +26,9 @@ the end of this page.
 - **Look**: five themes, eight wallpapers, online wallpapers, clock,
   weather, zoom, high contrast, less motion.
 - **System**: updates with automatic return to the previous version,
-  backup and restore, VPN, screensaver, sleep timer, DLNA and AirPlay
-  audio receivers (off by default).
+  backup and restore, VPN, screensaver, sleep timer, 
+  films and music sent by a phone (DLNA) and AirPlay audio (both off by
+  default).
 - **Small apps**: weather, timers, cameras, karaoke, family games,
   retro games, assistant (with your own key).
 

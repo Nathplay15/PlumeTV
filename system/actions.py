@@ -87,10 +87,9 @@ class Actions:
                 self.inputs:
             self.inputs.reload()
 
-    @staticmethod
-    def apply_cast(on):
-        for unit in ("plumetv-cast.service", "plumetv-airplay.service"):
-            device.service(unit, on)
+    def apply_cast(self, on):
+        device.service("plumetv-airplay.service", on)
+        (self.dlna.start if on else self.dlna.stop)()
 
     def do_volume(self, delta=0, mute=False):
         s = self.state.settings

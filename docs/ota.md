@@ -29,6 +29,11 @@ in the background, never during a film (`system/provision.py`).
    `/usr/lib/plumetv`, which updates never touch. Without a TV
    connected nothing is concluded.
 
+The plug can be pulled at any moment. The update is noted on the card
+before the first folder moves; a start that finds this note brings the
+saved version back at once. `test_plug_pulled_during_an_update` stops the
+update at each of its steps and starts the box again.
+
 From a console: `sudo plumetvctl status|check|update|rollback|logs`.
 
 ## Signing

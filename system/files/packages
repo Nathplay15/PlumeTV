@@ -34,14 +34,13 @@ v4l-utils
 bluez
 rfkill
 dnsmasq-base
-# Network folders, VPN, DLNA/AirPlay receivers (off by default).
+# Network folders, VPN, AirPlay receiver (off by default).
 smbclient
 cifs-utils
 avahi-utils
 avahi-daemon
 wireguard-tools
 network-manager-openvpn
-gmediarender
 shairport-sync
 # Drives, recording, YouTube helper, updates.
 exfatprogs

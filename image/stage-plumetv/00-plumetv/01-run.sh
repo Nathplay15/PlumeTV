@@ -85,8 +85,6 @@ systemctl mask apt-daily.timer apt-daily-upgrade.timer man-db.timer
 # The receivers belong to PlumeTV and are switched on in Settings.
 systemctl disable shairport-sync.service || true
 systemctl mask shairport-sync.service
-systemctl disable gmediarender.service || true
-systemctl mask gmediarender.service
-systemctl disable plumetv-cast plumetv-airplay || true
+systemctl disable plumetv-airplay || true
 python3 -m compileall -q /opt/plumetv/system
 CHROOT

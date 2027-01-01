@@ -616,11 +616,13 @@ class Core(Actions, Extras):
 
     def tidy_services(self):
         """Once: what a TV never uses slows down each start."""
-        if self.state.data.get("tidied") != 1:
-            self.state.data["tidied"] = 1
+        if self.state.data.get("tidied") != 2:
+            self.state.data["tidied"] = 2
             self.state.save()
             device.login_barrier_off()
-            for unit in device.idle_units(self.state.light):
+            # Before 0.4, another program received from the phones.
+            for unit in ("plumetv-cast.service",
+                         *device.idle_units(self.state.light)):
                 device.run(["systemctl", "disable", unit], 30)
 
     def tick(self):
@@ -777,6 +779,8 @@ class Core(Actions, Extras):
         compile_gently(self.state.root / "system")
         self.spawn("settings", self.apply_settings)
         self.spawn("channels", self.first_channels)
+        if self.state.settings["castReceiver"]:
+            self.spawn("cast", self.dlna.start)
         last_channels = last_update = last_hour = time.time()
         tool = False
         while True:
