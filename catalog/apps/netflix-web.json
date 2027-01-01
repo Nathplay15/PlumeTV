@@ -1,7 +1,7 @@
 {
   "id": "netflix-web",
   "name": "Netflix",
-  "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app.",
+  "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
   "icon": "🍿",
   "type": "web",
   "models": [
@@ -16,7 +16,7 @@
   "permissions": [
     "network"
   ],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "size_kb": 50,
   "category": "web",
   "license": "Proprietary",

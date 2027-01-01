@@ -449,5 +449,6 @@
  "ha_open": "Aberto",
  "ha_closed": "Fechado",
  "ha_locked": "Trancado",
- "ha_unlocked": "Destrancado"
+ "ha_unlocked": "Destrancado",
+ "shell_note": "Ecrã inicial experimental do PlumeTV. A reprodução abre no próprio serviço; inicie sessão lá, o PlumeTV nunca vê a sua conta."
 }

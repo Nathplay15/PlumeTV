@@ -493,6 +493,15 @@ class IdeasTest(unittest.TestCase):
             core.ideas.refresh()
         self.assertTrue(core.ideas.kept[core.ideas.mine]["arte"])
 
+    def test_search_inside_netflix(self):
+        core = demo_core("pi5")
+        core.action("open", {"id": "netflix-web"})  # the remote, once
+        self.assertEqual(core.action("open", {"id": "netflix-web"})["goto"],
+                         "app/netflix-web")
+        core.action("open", {"id": "netflix-web", "search": "l'été & moi"})
+        self.assertIn("l%27%C3%A9t%C3%A9%20%26%20moi",
+                      " ".join(core.launched[-1]["argv"]))
+
     def test_search_everywhere(self):
         core = demo_core("pi3")
         first = core.screen("search?q=océans")

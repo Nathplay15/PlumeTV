@@ -23,7 +23,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from demo_server import demo_core  # noqa: E402
-from system import (content, device, kodi, live, ota, panel,  # noqa: E402
+from system import (content, device, kodi, live, ota, panel, shells,  # noqa: E402
                     player, server, state, tube, vlc)
 from system import store as store_mod  # noqa: E402
 from system.session import Agent  # noqa: E402
@@ -152,6 +152,31 @@ class ScreensTest(unittest.TestCase):
         self.assertTrue(page["subtitle"])
         self.assertEqual(page["rows"][0]["items"][-1]["id"], "network")
 
+    def test_drm_shells(self):
+        """Netflix/Prime/Disney+/Crunchyroll: native shell on Pi 4/5,
+        playback in the service web player, never on small boards."""
+        core = demo_core("pi5")
+        for app_id, entries in shells.SHELLS.items():
+            app = core.store.catalog[app_id]
+            self.assertEqual(app["models"], ["pi4", "pi5"], app_id)
+            self.assertIn(app_id, content.APPS)
+            page = core.screen(f"app/{app_id}")
+            items = page["rows"][0]["items"]
+            self.assertEqual(len(items), len(entries), app_id)
+            for n, item in enumerate(items):
+                args = item["open"]["args"]
+                self.assertEqual(args, {"id": app_id, "shortcut": n})
+                self.assertTrue(shells.shortcut_url(app_id, n)
+                                .startswith("https://"))
+            self.assertIn("Widevine", page["hero"]["text"])
+        self.assertIsNone(shells.shortcut_url("netflix-web", 99))
+        self.assertIsNone(shells.shortcut_url("netflix-web", "x"))
+        for model in ("zero", "zero2", "pi3"):
+            small = demo_core(model)
+            for app_id in shells.SHELLS:
+                self.assertNotIn(app_id,
+                                 [a["id"] for a in small.store.available()])
+
     def test_silent_server_is_not_a_cut_cable(self):
         from system import device
         core = demo_core("pi3")
@@ -173,7 +198,9 @@ class RemoteHelpTest(unittest.TestCase):
         first = core.action("open", {"id": app["id"]})
         self.assertEqual(first["goto"], "store/app/netflix-web/remote")
         self.assertIn("text", core.screen(first["goto"])["hero"])
-        core.action("open", {"id": app["id"]})
+        shell = core.action("open", {"id": app["id"]})
+        self.assertEqual(shell["goto"], "app/netflix-web")
+        core.action("open", {"id": app["id"], "shortcut": 0})
         argv = core.launched[-1]["argv"]
         folder = next(a for a in argv if a.startswith("--load-extension="))
         folder = Path(folder.split("=", 1)[1])

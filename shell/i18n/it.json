@@ -449,5 +449,6 @@
  "ha_open": "Aperto",
  "ha_closed": "Chiuso",
  "ha_locked": "Chiuso a chiave",
- "ha_unlocked": "Aperto"
+ "ha_unlocked": "Aperto",
+ "shell_note": "Schermata iniziale sperimentale di PlumeTV. La riproduzione si apre nel servizio stesso; accedi lì, PlumeTV non vede mai il tuo account."
 }

@@ -449,5 +449,6 @@
  "ha_open": "Open",
  "ha_closed": "Closed",
  "ha_locked": "Locked",
- "ha_unlocked": "Unlocked"
+ "ha_unlocked": "Unlocked",
+ "shell_note": "Experimental PlumeTV home screen. Playback opens in the service itself; sign in there, PlumeTV never sees your account."
 }

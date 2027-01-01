@@ -449,5 +449,6 @@
  "ha_open": "Ouvert",
  "ha_closed": "Fermé",
  "ha_locked": "Verrouillé",
- "ha_unlocked": "Déverrouillé"
+ "ha_unlocked": "Déverrouillé",
+ "shell_note": "Écran d'accueil PlumeTV expérimental. La lecture s'ouvre dans le service lui-même ; connectez-vous là-bas, PlumeTV ne voit jamais votre compte."
 }

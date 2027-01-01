@@ -449,5 +449,6 @@
  "ha_open": "Offen",
  "ha_closed": "Geschlossen",
  "ha_locked": "Verriegelt",
- "ha_unlocked": "Entriegelt"
+ "ha_unlocked": "Entriegelt",
+ "shell_note": "Experimenteller PlumeTV-Startbildschirm. Die Wiedergabe öffnet sich im Dienst selbst; melde dich dort an, PlumeTV sieht dein Konto nie."
 }

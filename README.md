@@ -6,9 +6,11 @@ Plug a Pi into a TV, and nothing else: it starts on a full-screen
 interface made for a remote, with live TV, your films, radio, photos and
 an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 
-> ⚠️ **Young.** The code is tested on computers, the images are built by
-> CI, and its author tries them on a Pi 3. The other models still have to
-> be proven. Use a spare card, and send a [report](docs/help.md).
+> ⚠️ **Barely tried on real hardware.** A real Pi 3 gave the first
+> corrections (keyboard, Wi-Fi); Pi Zero, Pi 4 and Pi 5, boot, video,
+> HDMI-CEC and sound still have to be proven model by model. The code
+> is tested on computers and the images are built by CI. Use a spare
+> card, and send a [report](docs/help.md) when something fails.
 
 ## Two interfaces, the same screens
 
@@ -18,7 +20,7 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Interface | native, no browser | web, full screen |
 | Live TV, Jellyfin, Plex, radio, YouTube, USB, photos | yes | yes |
 | Spotify Connect, games of a PC (Moonlight) | not on the first Zero | yes |
-| Netflix, Disney+ and other sites | **no** | yes, often SD |
+| Netflix, Prime Video, Disney+, Crunchyroll | **no** (Prime/Crunchyroll in Kodi on Pi 3) | experimental native shell, SD |
 | TF1+, M6+, Arte, Apple TV+, Crunchyroll, Prime Video… inside Kodi | Pi 3 only | not needed |
 | Apps in the store | 27 to 47 | 233 |
 

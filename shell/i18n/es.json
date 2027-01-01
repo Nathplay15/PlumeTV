@@ -449,5 +449,6 @@
  "ha_open": "Abierto",
  "ha_closed": "Cerrado",
  "ha_locked": "Bloqueado",
- "ha_unlocked": "Desbloqueado"
+ "ha_unlocked": "Desbloqueado",
+ "shell_note": "Pantalla de inicio experimental de PlumeTV. La reproducción se abre en el propio servicio; inicia sesión allí, PlumeTV nunca ve tu cuenta."
 }

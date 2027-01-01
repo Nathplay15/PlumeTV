@@ -1769,10 +1769,10 @@
    "permissions": [
     "network"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Disney+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "description": "Disney+ official web app, full screen in the kiosk browser (worldwide). Pi 4/5 only, never Pi Zero/3. DRM video is standard definition only (Widevine L3, no Google certification); for HD/4K use your TV's own app. The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
    "countries": [
     "*"
    ],
@@ -7948,10 +7948,10 @@
    "permissions": [
     "network"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Crunchyroll full screen via the kiosk browser (worldwide). Pi 4/5 only: impossible on Pi Zero (DRM + browser). DRM video is standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country.",
+   "description": "Crunchyroll full screen via the kiosk browser (worldwide). Pi 4/5 only: impossible on Pi Zero (DRM + browser). DRM video is standard definition only (Widevine L3). The service itself may geo-restrict playback by IP or account country; PlumeTV never blocks downloads by country. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
    "countries": [
     "*"
    ],
@@ -7984,10 +7984,10 @@
    "permissions": [
     "network"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app.",
+   "description": "Netflix in the browser. Honest limit: standard definition only (Widevine L3, no Google certification), Pi 4/5 only. For HD/4K use your TV's own app. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
    "countries": [
     "*"
    ],
@@ -8019,10 +8019,10 @@
    "permissions": [
     "network"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "size_kb": 50,
    "license": "Proprietary",
-   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only.",
+   "description": "Amazon Prime Video in the browser, standard definition only on Linux (Widevine L3). Pi 4/5 only. Experimental native PlumeTV shell (home, search and shortcuts); playback in the service web player.",
    "countries": [
     "*"
    ],

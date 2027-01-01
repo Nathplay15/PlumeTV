@@ -25,6 +25,12 @@
 - "Report of the box": a code to scan, and the phone shows what is needed
   to ask for help, without passwords or addresses. It includes the speed
   measured on the box.
+- Experimental native shells for Netflix, Prime Video, Disney+ and
+  Crunchyroll on Pi 4/5: a PlumeTV home screen with home, search,
+  favourites, profiles/history shortcuts, then playback in the
+  service's own web player (Widevine L3, standard definition).
+  Sign-in stays in the service; PlumeTV stores no account. Not yet
+  proven on a real Pi 4/5.
 
 ## 0.3.5
 
