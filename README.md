@@ -22,7 +22,7 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Spotify Connect, games of a PC (Moonlight) | not on the first Zero | yes |
 | Netflix, Prime Video, Disney+, Crunchyroll | **no** (Prime/Crunchyroll in Kodi on Pi 3) | experimental native shell, SD |
 | TF1+, M6+, Arte, Apple TV+, Crunchyroll, Prime Video… inside Kodi | Pi 3 only | not needed |
-| Apps in the store | 27 to 47 | 233 |
+| Apps in the store | 28 to 50 | 236 |
 
 Netflix and Disney+ cannot run on a Pi Zero or 3: see
 [docs/compatibility.md](docs/compatibility.md).
