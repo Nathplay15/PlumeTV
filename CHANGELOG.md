@@ -8,8 +8,8 @@
   server every minute.
 - Fixed: Plex refused to convert films that a Pi Zero or Pi 3 cannot play
   (HEVC, 4K). Checked against a real Plex server.
-- Signed updates: once the owner of the project has made a key, a box
-  refuses any update that was not signed with it.
+- Signed updates: this version brings the key of PlumeTV to every box,
+  which then refuses any update that was not signed with it.
 
 ## 0.3.6
 

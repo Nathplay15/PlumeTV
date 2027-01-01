@@ -23,9 +23,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
       - name: Build update bundle
-        if: startsWith(github.ref, 'refs/tags/v') && matrix.profile == 'lite'
+        # Also in a test build: a wrong key must show before the release.
+        if: matrix.profile == 'lite'
         env:
-          # Optional, see docs/ota.md.
+          # See docs/ota.md.
           SIGNING_KEY: ${{ secrets.PLUMETV_SIGNING_KEY }}
         run: |
           if [ -n "$SIGNING_KEY" ]; then
