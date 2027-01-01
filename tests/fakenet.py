@@ -46,6 +46,7 @@ SOUNDS = [{"Type": "Audio", "Index": 0, "Language": "eng", "Codec": "ac3",
 def jelly_items():
     return [{"Id": f"f{n}", "Name": name, "Type": "Movie",
              "ProductionYear": year, "RunTimeTicks": 6000 * 10**7,
+             "BackdropImageTags": ["b"],
              "ImageTags": {"Primary": "x"}, "MediaStreams": [
                  *SOUNDS, {"Type": "Subtitle", "Index": 2, "Codec": "subrip",
                            "Language": "fre"},
@@ -116,8 +117,58 @@ def plex(u, data):
         for n, (name, year) in enumerate(FILMS)]}}
 
 
+ARTE = ["Les secrets du Pacifique", "Une nuit à l'opéra", "Karambolage",
+        "Le dernier phare", "Villes invisibles", "28 minutes"]
+
+
+def arte(u):
+    """One of its rows failed, as it happens: the page is not JSON."""
+    if "/player/v2/config/" in u.path:
+        return {"data": {"attributes": {"streams": [
+            {"url": "https://arte-cmafhls.test/a/master.m3u8"}]}}}
+    videos = [{"programId": f"12345{n}-000-A", "title": name,
+               "subtitle": "Documentaire" if n % 2 else None,
+               "duration": 3000 + n * 60, "kind": {"isCollection": False},
+               "teaserText": "Un voyage de l'autre côté du monde, filmé "
+               "pendant deux ans par une équipe de passionnés.",
+               "mainImage": {"url": f"http://img.test/arte{n}-__SIZE__.jpg"}}
+              for n, name in enumerate(ARTE)]
+    page = {"zones": [
+        {"code": "teaser_TV", "title": "", "content": {"data": videos[:1]}},
+        {"code": "highlights_HOME", "title": "À la une",
+         "content": {"data": videos + [{"kind": {"isCollection": True}}]}},
+        {"code": "late", "title": "Plus tard", "content": "BROKEN"}]}
+    return json.dumps(page).replace(
+        '"BROKEN"', "\n429 - Too Many Requests\n")
+
+
+LAMPS = {"light.salon": "on", "light.cuisine": "off", "scene.cinema": "",
+         "scene.fin": "", "cover.volet_salon": "open", "sensor.pluie": "3"}
+
+
+def home_assistant(u, data):
+    if u.path.startswith("/api/services/"):
+        entity = json.loads(data)["entity_id"]
+        if entity.startswith("light."):
+            LAMPS[entity] = "off" if LAMPS[entity] == "on" else "on"
+        PRESSED.append(entity)
+        return []
+    if u.path == "/api/states":
+        return [{"entity_id": k, "state": v, "attributes": {
+            "friendly_name": k.split(".")[1].replace("_", " ").title()}}
+            for k, v in LAMPS.items()]
+    return {"message": "API running."}
+
+
+PRESSED = []
+
+
 def answer(url, data):
     u = urllib.parse.urlsplit(url)
+    if u.netloc == "api.arte.tv":
+        return arte(u)
+    if u.netloc == "ha.test:8123":
+        return home_assistant(u, data)
     if u.netloc in ("plex.tv", "plex.test:32400"):
         return plex(u, data)
     if u.netloc == "tv.test":

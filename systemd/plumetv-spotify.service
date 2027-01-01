@@ -1,0 +1,19 @@
+[Unit]
+Description=PlumeTV Spotify Connect (Spotify Soloist)
+After=network-online.target plumetv-shell.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/plumetv/bin/soloist
+
+[Service]
+User=plumetv
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+StateDirectory=plumetv-spotify
+StateDirectoryMode=0700
+CacheDirectory=plumetv-spotify
+# The volume of the phone and of the TV are one: system/spotify.py.
+ExecStart=/var/lib/plumetv/bin/soloist -n PlumeTV --integrator-name PlumeTV --data-dir /var/lib/plumetv-spotify --cache-dir /var/cache/plumetv-spotify --cache-size 200 --ws 127.0.0.1:8098 --volume-passthrough
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

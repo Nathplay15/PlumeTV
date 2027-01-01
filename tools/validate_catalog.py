@@ -72,6 +72,12 @@ def validate(path: Path) -> list[str]:
         errors.append(f"{path.name}: unknown install.launch")
     if install.get("input", "pointer") not in ("pointer", "keys"):
         errors.append(f"{path.name}: unknown install.input")
+    search = install.get("search", "https://{q}")
+    if not search.startswith("https://") or search.count("{q}") != 1:
+        errors.append(f"{path.name}: install.search needs https and one {{q}}")
+    source = install.get("source")
+    if source and not (ROOT / f"system/files/{source}.sources").is_file():
+        errors.append(f"{path.name}: unknown install.source {source}")
     for name, keys in (install.get("remote") or {}).items():
         if name not in REMOTE or not re.fullmatch(
                 r"((ctrl|alt|shift)\+)*[a-z0-9]+", keys):

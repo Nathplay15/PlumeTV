@@ -1,0 +1,9 @@
+# mode  file  place on the box. Read by the image build and, after an
+# update, by system/provision.py: the same system either way.
+644 gamecontrollerdb.txt /usr/share/plumetv/gamecontrollerdb.txt
+644 99-plumetv-input.rules /etc/udev/rules.d/99-plumetv-input.rules
+644 plumetv.tmpfiles /etc/tmpfiles.d/plumetv.conf
+644 dnsmasq-setup.conf /etc/NetworkManager/dnsmasq-shared.d/plumetv.conf
+644 00-plumetv.preset /usr/lib/systemd/system-preset/00-plumetv.preset
+644 chromium-policy.json /etc/chromium/policies/managed/plumetv.json
+755 plumetvctl /usr/local/bin/plumetvctl

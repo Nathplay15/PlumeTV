@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.crunchyroll.com"
+    "url": "https://www.crunchyroll.com",
+    "search": "https://www.crunchyroll.com/search?q={q}"
   },
   "permissions": [
     "network"

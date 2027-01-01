@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.netflix.com"
+    "url": "https://www.netflix.com",
+    "search": "https://www.netflix.com/search?q={q}"
   },
   "permissions": [
     "network"

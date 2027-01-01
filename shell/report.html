@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c16">
+<title>PlumeTV</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 900px; background: #0a0c16; color: #f4f6ff; font: 400 16px/1.45 system-ui, sans-serif; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+h1 { font-size: 21px; margin: 0 0 6px; } p { margin: 0 0 16px; color: #aaaebe; }
+div { display: flex; gap: 10px; margin-bottom: 14px; }
+button, a { flex: 1; border: 0; border-radius: 16px; padding: 16px 12px; font: 600 16px system-ui, sans-serif; background: #8ea2ff; color: #0a0c16; text-align: center; text-decoration: none; }
+a { background: #1b1f33; color: inherit; } button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid #fff; }
+textarea { width: 100%; height: 62dvh; border: 0; border-radius: 16px; padding: 14px; background: #141829; color: #cfd4ea; font: 12px/1.5 ui-monospace, monospace; resize: none; white-space: pre; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p id="help"></p>
+<div><button id="copy"></button><a id="save" download="plumetv-report.txt"></a></div>
+<textarea id="text" readonly spellcheck="false"></textarea>
+<script>
+const T = /*STRINGS*/{};
+const $ = (id) => document.getElementById(id);
+$("title").textContent = T.report; $("help").textContent = T.report_phone; $("text").value = T.text;
+$("copy").textContent = T.copy; $("save").textContent = T.download; $("text").setAttribute("aria-label", T.report);
+$("save").href = URL.createObjectURL(new Blob([T.text], { type: "text/plain" }));
+$("copy").onclick = () => { // the page is not https: the older way
+  $("text").focus(); $("text").setSelectionRange(0, T.text.length);
+  $("copy").textContent = document.execCommand("copy") ? "✓ " + T.copied : T.copy;
+};
+</script>
+</body>
+</html>

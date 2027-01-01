@@ -117,6 +117,9 @@ class Store:
             # Netflix & co need the Widevine module, shipped by the
             # Raspberry Pi archive and fetched only when asked for.
             packages.append("libwidevinecdm0")
+        source = app["install"].get("source")
+        if source:  # its own authors publish it, not Debian
+            self.add_source(source)
         if packages:
             ok, message = self.apt(packages)
             if not ok:
@@ -124,6 +127,13 @@ class Store:
         self.registry[app_id] = {"version": app.get("version", "1.0.0")}
         self._save()
         return True, ""
+
+    SOURCES = Path("/etc/apt/sources.list.d")
+
+    def add_source(self, name):
+        """Only those that PlumeTV ships, each with its own key."""
+        shutil.copyfile(self.root / f"system/files/{name}.sources",
+                        self.SOURCES / f"{name}.sources")
 
     def uninstall(self, app_id, web_dir=None):
         app = self.catalog.get(app_id)

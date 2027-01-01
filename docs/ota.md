@@ -13,7 +13,12 @@ after three days. A new kernel is used from the next restart. The
 A release contains `plumetv-bundle-<version>.tar.gz` (interface,
 catalog, core, services), `SHA256SUMS` and, with a key,
 `SHA256SUMS.sig`. The box looks once a day; Settings → Updates also
-does it on demand. Debian packages are not part of it.
+does it on demand.
+
+Debian packages and system settings follow: `system/files/packages` and
+`system/files/places` list what PlumeTV needs, for the image as for the
+boxes already installed. After an update the box installs what it lacks
+in the background, never during a film (`system/provision.py`).
 
 1. The checksum must match, and the signature too when the image has a
    public key.
@@ -32,7 +37,7 @@ Without a key, updates are protected by HTTPS and the checksum only.
 
 ```bash
 openssl genpkey -algorithm ed25519 -out plumetv-private.pem
-openssl pkey -in plumetv-private.pem -pubout -out image/files/update-pubkey.pem
+openssl pkey -in plumetv-private.pem -pubout -out image/update-pubkey.pem
 ```
 
 Commit the public file. Put the content of the private one in the

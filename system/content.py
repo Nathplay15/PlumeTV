@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import device, live
+from . import device, homeassistant, live, moonlight, retro, spotify
 from .player import Jellyfin, Plex, PlexAccount, speaks, track_id
 from .widgets import act, ask, go, item, row, screen
 
@@ -20,12 +20,6 @@ VIDEO = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".ts", ".m2ts", ".webm",
 AUDIO = {".mp3", ".flac", ".ogg", ".opus", ".m4a", ".aac", ".wav", ".wma"}
 IMAGE = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 KARAOKE = {".cdg", ".mp4", ".mkv", ".webm"}
-CORES = {".nes": "nestopia", ".gb": "gambatte", ".gbc": "gambatte",
-         ".gba": "mgba", ".sgb": "mgba", ".vb": "mednafen_vb",
-         ".ws": "mednafen_wswan", ".wsc": "mednafen_wswan",
-         ".pce": "mednafen_pce_fast", ".nds": "desmume",
-         ".cue": "mednafen_psx", ".chd": "mednafen_psx"}
-HEAVY_CORES = {"mednafen_psx", "desmume"}
 
 
 def played(core, app):
@@ -153,32 +147,6 @@ def photo_frame(core, path, query):
     random.shuffle(pics)
     return {"title": "", "layout": "slideshow", "rows": [], "start": 0,
             "auto": True, "images": [f"/photo?path={quote(p)}" for p in pics]}
-
-
-def retro(core, path, query):
-    t = core.state.t
-    if core.which("retroarch") is None:
-        return screen(core.app_name("retrogaming"), [row("", [item(
-            t("install"), act("apt_app", id="retrogaming"),
-            icon="download", subtitle="RetroArch · ~150 MB")], "wide")])
-    games = {}
-    for base in core.media_roots():
-        for folder in (Path(base) / "roms", Path(base) / "ROMs",
-                       Path(base) / "Roms"):
-            for p in sorted(folder.rglob("*"))[:3000] if folder.is_dir() \
-                    else []:
-                engine = CORES.get(p.suffix.lower())
-                if not engine or (engine in HEAVY_CORES and core.state.light):
-                    continue
-                games.setdefault(p.parent.name if p.parent != folder
-                                 else p.suffix[1:].upper(), []).append(
-                    item(p.stem, act("rom", path=str(p), engine=engine),
-                         icon="game", id=str(p)))
-        if games:
-            break
-    return screen(core.app_name("retrogaming"),
-                  [row(k, v, "wide") for k, v in games.items()],
-                  empty=t("put_roms"), refresh=6)
 
 
 # ---- live TV app = playlist management -----------------------------------
@@ -413,6 +381,30 @@ def jellyfin(core, path, query):
 
 
 # ---- Plex ----------------------------------------------------------------
+def plex_client(core):
+    saved = core.state.secrets.get("plex")
+    return Plex(saved["base"], saved["token"], core.opener) if saved \
+        else None
+
+
+def plex_item(core, client, m):
+    name = m.get("title", "")
+    if m.get("type") == "episode":
+        name = f"{m.get('grandparentTitle', '')} · {name}"
+    common = dict(id=str(m.get("ratingKey")), image=client.poster(m),
+                  icon="video", subtitle=str(m.get("year") or ""))
+    if m.get("type") in ("show", "season", "artist", "album"):
+        return item(name, go(f"app/plex/in/{quote(m['key'])}/"
+                             f"{quote(name)}"), **common)
+    pos, length = m.get("viewOffset", 0), m.get("duration", 0)
+    play = act("play", url=client.stream(
+        m, core.state.model, core.state.device_id), title=name, app="plex",
+               key=f"plex:{m.get('ratingKey')}", image=common["image"],
+               start=pos // 1000)
+    return item(name, play, progress=round(100 * pos / length)
+                if pos and length else None, **common)
+
+
 def plex(core, path, query):
     t, saved = core.state.t, core.state.secrets.get("plex")
     title = core.app_name("plex")
@@ -433,24 +425,10 @@ def plex(core, path, query):
                                      form="plex", field="token"),
                  icon="key", subtitle="●" * len(draft.get("token", ""))),
             item(t("sign_in"), act("plex_login"), icon="check")], "list")])
-    client = Plex(saved["base"], saved["token"], core.opener)
+    client = plex_client(core)
 
     def entry(m):
-        name = m.get("title", "")
-        if m.get("type") == "episode":
-            name = f"{m.get('grandparentTitle', '')} · {name}"
-        common = dict(id=str(m.get("ratingKey")), image=client.poster(m),
-                      icon="video", subtitle=str(m.get("year") or ""))
-        if m.get("type") in ("show", "season", "artist", "album"):
-            return item(name, go(f"app/plex/in/{quote(m['key'])}/"
-                                 f"{quote(name)}"), **common)
-        pos, length = m.get("viewOffset", 0), m.get("duration", 0)
-        play = act("play", url=client.stream(
-            m, core.state.model, core.state.device_id), title=name, app="plex",
-                   key=f"plex:{m.get('ratingKey')}", image=common["image"],
-                   start=pos // 1000)
-        return item(name, play, progress=round(100 * pos / length)
-                    if pos and length else None, **common)
+        return plex_item(core, client, m)
     if path[:1] == ["in"]:
         return screen(path[2] if len(path) > 2 else title,
                       [row("", [entry(m) for m in client.children(path[1])],
@@ -467,6 +445,15 @@ def plex(core, path, query):
 
 
 # ---- YouTube without a browser --------------------------------------------
+def video_item(v):
+    image = f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg"
+    return item(v["title"], act(
+        "play", url=f"https://www.youtube.com/watch?v={v['id']}",
+        title=v["title"], app="youtube-lite", key=f"yt:{v['id']}",
+        image=image, yt=True), image=image, id=v["id"],
+        subtitle=v.get("channel") or "", badge=v.get("length"))
+
+
 def youtube(core, path, query):
     t = core.state.t
     core.tube.warm()
@@ -474,14 +461,8 @@ def youtube(core, path, query):
     rows = [row("", [item(t("search"), act(
         "app_search", ask("YouTube"), app="youtube-lite"), icon="search")], "wide")]
     if path[:1] in (["q"], ["topic"]):
-        results = [item(v["title"], act(
-            "play", url=f"https://www.youtube.com/watch?v={v['id']}",
-            title=v["title"], app="youtube-lite", key=f"yt:{v['id']}",
-            image=f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg", yt=True),
-            image=f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg",
-            subtitle=v.get("channel") or "", id=v["id"],
-            badge=v.get("length")) for v in core.youtube_search(
-                path[1], path[0] == "q")]
+        results = [video_item(v) for v in core.youtube_search(
+            path[1], path[0] == "q")]
         rows.insert(0, row(path[1], results, "video"))
         if not results:
             return screen("YouTube", rows, empty=t("no_results"))
@@ -755,6 +736,8 @@ def repair(core, path, query):
              icon="power"),
         item(t("rollback"), act("ota_rollback", confirm=t("rollback") + " ?"),
              icon="restore", subtitle=t("hint_rollback")),
+        item(t("report"), go("report"), icon="qr",
+             subtitle=t("hint_report")),
         item(t("logs"), go("app/repair-mode/logs"), icon="file",
              subtitle=t("hint_logs")),
         item(t("factory_reset"), act("factory_reset", confirm=t(
@@ -939,7 +922,9 @@ APPS = {
     "usb-files": files_app(VIDEO | AUDIO | IMAGE, "usb-files"),
     "photos": files_app(IMAGE, "photos", "photo"),
     "karaoke": files_app(KARAOKE, "karaoke"),
-    "photo-frame": photo_frame, "meteo": weather, "retrogaming": retro,
+    "photo-frame": photo_frame, "meteo": weather, "retrogaming": retro.page,
+    "moonlight": moonlight.page, "spotify-connect": spotify.page,
+    "home-assistant": homeassistant.page,
     "kitchen-timer": timer, "home-cameras": cameras, "nas-discovery": nas,
     "offline-downloads": downloads, "repair-mode": repair,
     "ai-assistants": assistant, "family-games": games,

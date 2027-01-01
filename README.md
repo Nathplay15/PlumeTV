@@ -6,9 +6,9 @@ Plug a Pi into a TV, and nothing else: it starts on a full-screen
 interface made for a remote, with live TV, your films, radio, photos and
 an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 
-> ⚠️ **Not yet tried on a real Raspberry Pi.** The code is tested on
-> computers and the images are built by CI, but boot, video, HDMI-CEC
-> and sound still have to be proven on each model. Use a spare card.
+> ⚠️ **Young.** The code is tested on computers, the images are built by
+> CI, and its author tries them on a Pi 3. The other models still have to
+> be proven. Use a spare card, and send a [report](docs/help.md).
 
 ## Two interfaces, the same screens
 
@@ -17,6 +17,7 @@ an app store. The TV's remote, a phone or a Bluetooth remote drive it.
 | Image | `plumetv-lite` | `plumetv-full` |
 | Interface | native, no browser | web, full screen |
 | Live TV, Jellyfin, Plex, radio, YouTube, USB, photos | yes | yes |
+| Spotify Connect, games of a PC (Moonlight) | not on the first Zero | yes |
 | Netflix, Disney+ and other sites | **no** | yes, often SD |
 | TF1+, M6+, Arte, Apple TV+, Crunchyroll, Prime Video… inside Kodi | Pi 3 only | not needed |
 | Apps in the store | 27 to 47 | 233 |
@@ -42,6 +43,7 @@ search. The network is a pretend one, so nothing real plays.
 [Updates](docs/ota.md) ·
 [Languages](docs/i18n.md) ·
 [Architecture](docs/architecture.md) ·
+[Help](docs/help.md) ·
 [Roadmap](docs/roadmap.md) ·
 [Contributing](CONTRIBUTING.md)
 

@@ -93,6 +93,18 @@ async function main() {
       await p.keyboard.type("arte");
       await p.waitForFunction(() => /Arte/.test(document.body.innerText));
     }),
+    test("ideas are above the apps, which keep the focus", PORT, "", async (p) => {
+      await p.waitForSelector(".s-banner .over b");
+      const at = () => p.evaluate(() => document.querySelector(".it.focus").closest(".row").className);
+      assert.match(await at(), /s-app/);
+      await p.keyboard.press("ArrowUp");
+      assert.match(await at(), /s-banner/);
+    }),
+    test("the slower services join the results, the choice stays", PORT, "#search", async (p) => {
+      await p.keyboard.type("spring");
+      await p.waitForFunction(() => /Arte/.test([...document.querySelectorAll(".row h2")].map((h) => h.innerText).join()));
+      await p.keyboard.press("F3");
+    }),
     test("the wizard cannot be left by mistake", PORT + 1, "", async (p) => {
       const title = await p.locator("h1").first().innerText();
       await p.keyboard.press("Escape");

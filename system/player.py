@@ -306,6 +306,16 @@ class Jellyfin:
         return (f"{self.base}/Items/{item['Id']}/Images/Primary"
                 "?maxHeight=420&quality=80")
 
+    def backdrop(self, item):
+        """A wide picture of the film, "" when there is none."""
+        for key, tags in (("Id", "BackdropImageTags"),
+                          ("ParentBackdropItemId",
+                           "ParentBackdropImageTags")):
+            if item.get(key) and item.get(tags):
+                return (f"{self.base}/Items/{item[key]}/Images/Backdrop/0"
+                        "?maxWidth=900&quality=80")
+        return ""
+
     def file(self, item_id, source=""):
         """The film as it is on the server."""
         return f"{self.base}/Videos/{item_id}/stream?" + \
@@ -446,6 +456,14 @@ class Plex:
 
     def deck(self):
         return self.get("/library/onDeck").get("Metadata", [])
+
+    def latest(self):
+        return self.get("/library/recentlyAdded").get("Metadata", [])
+
+    def search(self, text):
+        return [m for m in self.get("/search?" + urllib.parse.urlencode(
+            {"query": text})).get("Metadata", []) if m.get("type") in (
+                "movie", "show", "episode", "artist", "album")][:20]
 
     def children(self, path):
         return self.get(path).get("Metadata", [])

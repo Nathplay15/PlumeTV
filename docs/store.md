@@ -2,7 +2,7 @@
 
 One JSON file per app in `catalog/apps/`, checked by
 `tools/validate_catalog.py`; `tools/build_catalog_index.py` makes the
-index the box reads. 244 apps, of which 190 are websites and 12 run in Kodi. The store
+index the box reads. 247 apps, of which 190 are websites and 12 run in Kodi. The store
 only shows what the current Pi can run, and puts the services of your
 country first without hiding the others.
 
@@ -24,6 +24,8 @@ version, size_kb, category, license, source`. Optional: `countries`,
 Useful in `install`:
 
 - `command`: how to start a Debian program, when it is not its name;
+- `search`: address of the search page of a website, with `{q}`;
+- `source`: packages of another publisher, `system/files/<name>.sources`;
 - `launch`: `gui` or `terminal`;
 - `input`: `pointer` when the arrows must move a mouse, or `keys`;
 - `remote`: keys this program expects, `{"back": "alt+left"}`;

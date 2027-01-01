@@ -19,6 +19,7 @@ run catalog python3 tools/validate_catalog.py
 run translations python3 tools/validate_i18n.py
 run catalog-tests python3 tests/test_validate_catalog.py
 run system-tests python3 tests/test_system.py
+run extras python3 tests/test_extras.py
 run native-interface python3 tests/test_native_ui.py
 run overlay python3 tests/test_overlay.py
 run python-syntax python3 -m compileall -q system tools tests
@@ -36,7 +37,7 @@ else
   echo "SKIP javascript (node not found)"
 fi
 if command -v shellcheck >/dev/null; then
-  run shellcheck shellcheck image/*.sh image/files/plumetvctl scripts/*.sh \
+  run shellcheck shellcheck image/*.sh system/files/plumetvctl scripts/*.sh \
     image/stage-plumetv/prerun.sh image/stage-plumetv/00-plumetv/01-run.sh
 else
   echo "SKIP shellcheck (not found)"

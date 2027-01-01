@@ -22,7 +22,7 @@ svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width:
 form { display: flex; gap: 10px; width: min(100%, 380px); }
 input { flex: 1; min-width: 0; height: 58px; border-radius: 18px; border: 0; padding: 0 18px; font: inherit; background: #1b1f33; color: inherit; }
 #ask { flex-direction: column; background: #262c4a; border-radius: 24px; padding: 18px; } #ask div { display: flex; gap: 10px; }
-form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
+#speak.on { background: #ff7d7d; } form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
 #pair input { text-align: center; font-size: 26px; letter-spacing: .3em; }
 #msg { min-height: 1.4em; color: #ffab7d; margin: 0; text-align: center; }
 </style>
@@ -52,7 +52,7 @@ form button { width: 64px; background: #8ea2ff; color: #0a0c16; }
 <button data-k="volup" data-r aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
 <button data-k="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM17 5v14M21 5v14"/></svg></button>
 </div>
-<form id="type"><input id="text" maxlength="500" autocomplete="off"><button><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button></form>
+<form id="type"><button type="button" id="speak"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="text" maxlength="500" autocomplete="off"><button><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button></form>
 </div>
 <script>
 const T = /*STRINGS*/{};
@@ -98,7 +98,25 @@ $("ask").onsubmit = async (e) => { e.preventDefault();
   if (answer?.ok) { $("ask").hidden = true; $("type").hidden = false; $("answer").blur(); } };
 $("pair").onsubmit = (e) => { e.preventDefault(); pair($("code").value.trim()); };
 $("type").onsubmit = async (e) => { e.preventDefault(); if (!$("text").value) return;
+  if (said) { order($("text").value); $("text").value = ""; said = false; $("speak").classList.remove("on"); $("text").blur(); return; }
   const answer = await send("/api/text", { text: $("text").value }); if (answer.ok) $("text").value = ""; else if (answer.status === 401) paired(false); };
+// A page of the home network is not https: most phones refuse it the
+// microphone. Their keyboard has one: the sentence arrives as text.
+let said = false;
+const Ear = window.isSecureContext && (window.SpeechRecognition || window.webkitSpeechRecognition);
+const order = (text) => send("/api/voice", { text }).then((a) => { $("msg").textContent = a.ok ? "✓ " + text : "…"; if (a.status === 401) paired(false); }).catch(() => { $("msg").textContent = "…"; });
+$("speak").setAttribute("aria-label", T.speak);
+$("speak").onclick = () => {
+  if (Ear) {
+    const ear = new Ear(); ear.lang = document.documentElement.lang || navigator.language;
+    ear.onstart = () => { $("speak").classList.add("on"); $("msg").textContent = T.listening; };
+    ear.onend = () => $("speak").classList.remove("on");
+    ear.onresult = (e) => order(e.results[0][0].transcript);
+    return ear.start();
+  }
+  said = !said; $("speak").classList.toggle("on", said);
+  $("msg").textContent = said ? T.speak_keyboard : ""; if (said) $("text").focus();
+};
 (async () => {
   const code = new URLSearchParams(location.search).get("c");
   history.replaceState(null, "", "/");

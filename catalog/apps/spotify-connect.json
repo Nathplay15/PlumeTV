@@ -1,0 +1,31 @@
+{
+  "id": "spotify-connect",
+  "name": "Spotify Connect",
+  "description": "Your music on the TV, chosen on the phone: the box appears among the devices of the Spotify app. Uses Spotify’s own program for the Raspberry Pi; Premium account needed.",
+  "icon": "🎧",
+  "type": "native",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-spotify-connect"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "1.0.0",
+  "size_kb": 14000,
+  "category": "music",
+  "license": "Proprietary",
+  "source": "https://developer.spotify.com/documentation/soloist",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

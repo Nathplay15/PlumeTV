@@ -28,6 +28,9 @@ actions. A new screen therefore works on every Pi at once.
 | `system/session.py` | unprivileged session: interface, player, apps |
 | `system/overlay.py` | keyboard and quick menu above any app |
 | `system/webnav/` | browser extension for web apps |
+| `system/extras.py` | `spotify.py`, `moonlight.py`, `retro.py`, `homeassistant.py`, `voice.py`, `ideas.py` joined to the core |
+| `system/provision.py` | packages and settings that an update needs |
+| `system/report.py` | the page to ask for help, without private data |
 | `system/ota.py` | updates and their watchdog (stands alone) |
 
 ## Services
@@ -38,7 +41,8 @@ actions. A new screen therefore works on every Pi at once.
 - `plumetv-shell` is a login session of the `plumetv` user on tty1.
   Browser, player and apps never run as root.
 - `plumetv-health` checks the interface after an update ([ota](ota.md)).
-- `plumetv-cast`, `plumetv-airplay`: off until switched on.
+- `plumetv-cast`, `plumetv-airplay`, `plumetv-spotify`: off until
+  switched on.
 
 ## Memory
 

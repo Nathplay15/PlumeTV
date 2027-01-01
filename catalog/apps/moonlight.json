@@ -1,0 +1,38 @@
+{
+  "id": "moonlight",
+  "name": "Moonlight",
+  "description": "The games of your PC on the TV, with a gamepad. The PC runs the free program Sunshine; the box only shows the picture, so even a Pi 3 can play recent games.",
+  "icon": "🌙",
+  "type": "native",
+  "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-moonlight",
+    "packages": [
+      "moonlight-qt",
+      "qt6-qpa-plugins",
+      "qt6-wayland"
+    ],
+    "source": "moonlight"
+  },
+  "permissions": [
+    "network",
+    "bluetooth"
+  ],
+  "version": "1.0.0",
+  "size_kb": 60000,
+  "category": "games",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/moonlight-stream/moonlight-qt",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

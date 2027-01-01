@@ -36,6 +36,11 @@ def as_user(cmd, **kw):
     return run(["runuser", "-u", USER, "--", "env", *env, *cmd], **kw)
 
 
+def valid_host(text):
+    """A name or an address: never an option of a command."""
+    return bool(re.fullmatch(r"[A-Za-z0-9][\w.-]{0,250}", text))
+
+
 # ---- network ----------------------------------------------------------
 def split_terse(line):
     """Split a `nmcli -t` line, honouring backslash escapes."""

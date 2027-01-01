@@ -1,0 +1,32 @@
+{
+  "id": "home-assistant",
+  "name": "Home Assistant",
+  "description": "Lights, scenes and shutters with the remote. Dims the room when a film starts, and shows who is at the door.",
+  "icon": "🏠",
+  "type": "native",
+  "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+  ],
+  "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-home-assistant"
+  },
+  "permissions": [
+    "network"
+  ],
+  "version": "1.0.0",
+  "size_kb": 800,
+  "category": "home",
+  "license": "MIT",
+  "source": "https://www.home-assistant.io",
+  "countries": [
+    "*"
+  ],
+  "languages": [
+    "en"
+  ]
+}

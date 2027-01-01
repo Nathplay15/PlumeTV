@@ -11,7 +11,7 @@
 
 ## Later, not started
 
-Voice search, Miracast, Waydroid (Pi 4/5), sandboxed Debian apps, two
+Miracast, Waydroid (Pi 4/5), sandboxed Debian apps, two
 system partitions, HDR on Pi 5.
 
 ## Never

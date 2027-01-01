@@ -1,13 +1,12 @@
 """Launcher screens: home, live TV, search, store, settings, profiles,
 first-boot wizard. Built-in apps are in content.py."""
 import time
-import unicodedata
 import urllib.parse
 from datetime import datetime
 
-from . import content, device
+from . import content, device, spotify
 from .state import CHOICES, RANGES
-from .widgets import act, ask, go, item, row, screen
+from .widgets import act, ask, fold, go, item, row, screen
 
 WALLPAPERS = ("aurora", "midnight", "ocean", "sunset", "forest", "ember",
               "plum", "mono")
@@ -19,12 +18,6 @@ CATEGORY_ICONS = {"media": "video", "music": "music", "games": "game",
                   "photos": "image", "reading": "file",
                   "communication": "profiles", "education": "star",
                   "system": "system"}
-
-
-def fold(text):
-    """Accent- and case-insensitive text."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text.lower())
-                   if not unicodedata.combining(c))
 
 
 def problem(core, text, help="", network=False):
@@ -92,6 +85,7 @@ def home(core, parts, query):
                  + t("left"),
         menu=[item(t("delete"), act("forget_position", key=c["key"]),
                    icon="trash")]) for c in p["continue"]]
+    big, ideas = core.ideas.rows()
     apps = [app_item(core, a) for a in core.ordered_apps()]
     if not p["kids"] or not core.state.locked:
         apps.append(item(t("store"), go("store"), icon="plus", id="add",
@@ -99,15 +93,18 @@ def home(core, parts, query):
     favs = [c for c in core.channels
             if f"tv:{c['id']}" in p["favorites"]]
     epg = core.guide.now_next() if favs else {}
-    rows += [row(t("apps"), apps, "app"),
+    music = spotify.player_row(core)
+    rows += [row(t("for_you"), big, "banner"),
+             row(t("apps"), apps, "app"), row("Spotify", music, "wide"),
              row(t("continue_watching"), cont, "video"),
              row(t("favorites"), [channel_item(core, c, epg)
-                                  for c in favs], "channel")]
+                                  for c in favs], "channel"), *ideas]
     country = core.state.settings["country"]
     if not p["kids"]:
         rows.append(row(t("popular_in_country", country=country or "—"), [
             app_item(core, a, menu=False) for a in popular(core)[:12]], "app"))
-    return screen("", rows, home=True)
+    # The applications stay under the finger, whatever is above them.
+    return screen("", rows, home=True, focus=apps[0]["id"] if apps else None)
 
 
 def popular(core):
@@ -198,6 +195,17 @@ def guide(core, parts, query):
                   empty=t("no_guide"))
 
 
+def programme_item(core, channel, p):
+    """A programme of the guide: watched now, or recorded later."""
+    start = datetime.fromtimestamp(p["start"])
+    now = p["start"] <= time.time()
+    return item(p["title"], act("channel", id=channel["id"]) if now else act(
+        "record", id=channel["id"], start=p["start"], stop=p["stop"],
+        title=p["title"]), icon="play" if now else "record",
+        id=f"{channel['id']}:{p['start']}", subtitle=channel["name"] + " · "
+        + (core.state.t("live") if now else start.strftime("%d/%m %H:%M")))
+
+
 # ---- search ---------------------------------------------------------------------
 def search(core, parts, query):
     t, text = core.state.t, query.get("q", "").strip()
@@ -217,19 +225,24 @@ def search(core, parts, query):
     rows = [row(t("apps"), [app_item(core, a) for a in apps[:20]], "app"),
             row(t("live_tv"), [channel_item(core, c, epg)
                                for c in chans[:20]], "channel")]
-    client = content.jelly_client(core)
-    if client and len(text) > 2:
-        try:
-            rows.append(row("Jellyfin", [content.jelly_item(core, client, i)
-                                         for i in client.search(text)],
-                            "poster"))
-        except (OSError, ValueError):
-            pass
+    more = False
+    if len(text) > 2:
+        by_guide = {c["tvg"]: c for c in core.channels if c["tvg"]}
+        rows.append(row(t("epg"), [programme_item(core, by_guide[p[
+            "channel"]], p) for p in core.guide.find(text)
+            if p["channel"] in by_guide], "wide"))
+        found, more = core.search_wide(text)
+        rows += found
     quoted = urllib.parse.quote(text, safe="")
     rows.append(row(t("search_in"), [item(
-        core.app_name(a), go(f"app/{a}/q/{quoted}"), icon=i)
+        core.app_name(a), go(f"app/{a}/q/{quoted}"), icon=i, id=f"in:{a}")
         for a, i in (("youtube-lite", "video"), ("radio", "mic"),
-                     ("music", "music")) if core.is_installed(a)], "wide"))
+                     ("music", "music")) if core.is_installed(a)] + [item(
+            core.app_name(a["id"]), act("open", id=a["id"], search=text),
+            icon="search", id=f"in:{a['id']}") for a in core.ordered_apps()
+            if a["install"].get("search")], "wide"))
+    if more:  # the interface asks again in a moment
+        out["more"] = True
     out["rows"] = [r for r in rows if r["items"]]
     return out
 
@@ -486,6 +499,7 @@ def settings(core, parts, query):
         rows = [control(core, "theme", t("theme"), "personalize", word),
                 item(t("wallpaper_gallery"), go("settings/wallpaper"),
                      icon="image"),
+                control(core, "homeIdeas", t("home_ideas"), "star"),
                 control(core, "showClock", t("show_clock"), "clock"),
                 control(core, "timeFormat", t("time_format"), "clock"),
                 control(core, "showWeather", t("show_weather"), "weather"),
@@ -528,6 +542,8 @@ def settings(core, parts, query):
                 item(t("import_settings"), act("restore", confirm=t(
                     "import_settings") + " ?"), icon="restore", value="USB"),
                 item(t("replay_tour"), act("tour"), icon="star"),
+                item(t("report"), go("report"), icon="qr",
+                     subtitle=t("hint_report")),
                 item(t("app_repair_mode"), go("app/repair-mode"),
                      icon="restore", subtitle=t("hint_repair")),
                 item(t("restart"), act("reboot", confirm=t("restart") + " ?"),
@@ -545,6 +561,10 @@ def settings(core, parts, query):
                              value=t("install")))
         rows += [item(t("check_updates"), act("ota_check"), icon="update",
                       value="…" if "update" in core.jobs else None),
+                 item(t("upgrade_now"), act("upgrade_now"), icon="download",
+                      id="upgrade", subtitle=core.provision_error or
+                      t("hint_upgrade"), value="…" if "upgrade" in core.jobs
+                      or "provision" in core.jobs else None),
                  control(core, "autoUpdates", t("auto_updates"), "update"),
                  control(core, "updateChannel", t("update_channel"), "list",
                          word)]
@@ -601,11 +621,32 @@ def checkup(core, parts, query):
         item(t("home"), go("home"), icon="home"),
         *([] if good else [
             item(t("check_again"), go("checkup"), icon="restart"),
-            item(t("logs"), go("app/repair-mode/logs"), icon="file",
-                 subtitle=t("hint_logs"))])], "wide")], hero={
+            item(t("report"), go("report"), icon="qr", id="report",
+                 subtitle=t("hint_report"))])], "wide")], hero={
             "title": t("check_done" if good else "check_failed"),
             "icon": "check" if good else "warning",
             "text": "" if good else t("check_failed_help")})
+
+
+def report(core, parts, query):
+    """The health of the box, read on a phone."""
+    t, made = core.state.t, core.report
+    usb = item(t("save_usb"), act("report_usb"), icon="storage", id="usb")
+    if core.state.locked:
+        return locked(core)
+    if not made.alive or not made.text:
+        core.spawn("report", made.make)
+        return screen("", [], hero={"title": t("report"), "icon": "clock",
+                                    "text": t("loading")}, refresh=1)
+    url, again = made.url, item(t("report_again"), act("report"),
+                                icon="restart", id="again")
+    if not url:
+        return screen("", [row("", [usb, again], "wide")], hero={
+            "title": t("report"), "icon": "wifi", "text": t("report_usb")})
+    return screen("", [row("", [again, usb], "wide")], hero={
+        "title": t("report"), "plain": True, "poster": True,
+        "image": f"/qr-page.png?name=report&v={made.token}",
+        "text": f"{t('report_text')}\n{url.replace('http://', '')}"})
 
 
 def network(core):
@@ -913,7 +954,7 @@ def app(core, parts, query):
 
 ROUTES = {"home": home, "live": live_tv, "guide": guide, "search": search,
           "store": store, "settings": settings, "profiles": profiles,
-          "remote": remote, "welcome": welcome, "checkup": checkup, "app": app,
+          "remote": remote, "report": report, "welcome": welcome, "checkup": checkup, "app": app,
           "wifi": wifi_hidden}
 
 
@@ -934,7 +975,7 @@ def time_over(core, why):
 def render(core, parts, query):
     why = core.state.time_over
     if why and parts[0] not in ("profiles", "settings", "remote", "welcome",
-                                    "checkup"):
+                                    "checkup", "report"):
         return time_over(core, why)
     result = ROUTES[parts[0]](core, parts, query)
     for r in result.get("rows", []):

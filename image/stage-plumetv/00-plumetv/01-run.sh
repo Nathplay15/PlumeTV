@@ -21,21 +21,10 @@ install -m 644 "${SRC}"/systemd/plumetv-*.service \
 # The rescue copy: an update can never touch it.
 install -D -m 644 "${SRC}/system/ota.py" \
   "${ROOTFS_DIR}/usr/lib/plumetv/ota.py"
-install -D -m 644 "${SRC}/image/gamecontrollerdb.txt" \
-  "${ROOTFS_DIR}/usr/share/plumetv/gamecontrollerdb.txt"
-install -m 644 "${SRC}/image/files/99-plumetv-input.rules" \
-  "${ROOTFS_DIR}/etc/udev/rules.d/99-plumetv-input.rules"
-install -m 644 "${SRC}/image/files/plumetv.tmpfiles" \
-  "${ROOTFS_DIR}/etc/tmpfiles.d/plumetv.conf"
-install -D -m 644 "${SRC}/image/files/dnsmasq-setup.conf" \
-  "${ROOTFS_DIR}/etc/NetworkManager/dnsmasq-shared.d/plumetv.conf"
-install -D -m 644 "${SRC}/image/files/00-plumetv.preset" \
-  "${ROOTFS_DIR}/usr/lib/systemd/system-preset/00-plumetv.preset"
-# No bubble of the browser above the TV: a remote cannot close them.
-install -D -m 644 "${SRC}/image/files/chromium-policy.json" \
-  "${ROOTFS_DIR}/etc/chromium/policies/managed/plumetv.json"
-install -m 755 "${SRC}/image/files/plumetvctl" \
-  "${ROOTFS_DIR}/usr/local/bin/plumetvctl"
+# Settings of the system, listed once for the image and the updates.
+grep -v '^#' "${SRC}/system/files/places" | while read -r mode name place; do
+  install -D -m "$mode" "${SRC}/system/files/${name}" "${ROOTFS_DIR}${place}"
+done
 # The screen does not wait for the network (system/device.py).
 install -D -m 644 /dev/null \
   "${ROOTFS_DIR}/etc/systemd/system/user@.service.d/10-login-barrier.conf"
@@ -43,8 +32,8 @@ install -D -m 644 /dev/null \
 install -D -m 644 -t "${ROOTFS_DIR}/usr/share/fonts/truetype/plumetv" \
   "${SRC}"/shell/fonts/Outfit-*.ttf
 install -d "${ROOTFS_DIR}/var/lib/plumetv/ota"
-if [ -f "${SRC}/image/files/update-pubkey.pem" ]; then
-  install -D -m 644 "${SRC}/image/files/update-pubkey.pem" \
+if [ -f "${SRC}/image/update-pubkey.pem" ]; then
+  install -D -m 644 "${SRC}/image/update-pubkey.pem" \
     "${ROOTFS_DIR}/etc/plumetv/update-pubkey.pem"
 fi
 
@@ -55,16 +44,15 @@ if ! grep -q vt.global_cursor_default "${BOOT}/cmdline.txt"; then
   printf '\n[all]\ndisable_splash=1\n' >> "${BOOT}/config.txt"
 fi
 
-if [ "$PROFILE" = "full" ]; then
-  on_chroot <<'CHROOT'
-apt-get install -y --no-install-recommends chromium
+# The player of the small boards, or the browser of the others.
+WANTED="light"
+[ "$PROFILE" = "full" ] && WANTED="full"
+sed -n "s/^${WANTED}: //p" "${SRC}/system/files/packages" \
+  > "${ROOTFS_DIR}/tmp/plumetv-packages"
+on_chroot <<'CHROOT'
+xargs -a /tmp/plumetv-packages apt-get install -y --no-install-recommends
+rm /tmp/plumetv-packages
 CHROOT
-else
-  # The video player of the small boards (system/vlc.py).
-  on_chroot <<'CHROOT'
-apt-get install -y --no-install-recommends vlc-bin vlc-plugin-base
-CHROOT
-fi
 
 on_chroot <<'CHROOT'
 set -e

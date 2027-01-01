@@ -1,3 +1,6 @@
+# Installed in the image, and by an update on the boxes that lack one
+# (system/provision.py). "light:" is for Pi Zero to Pi 3, "full:" for
+# the image of Pi 4 and 5.
 # Interface and player (both profiles).
 labwc
 wtype
@@ -48,3 +51,8 @@ yt-dlp
 quickjs
 ca-certificates
 openssl
+# Spotify Connect (system/spotify.py).
+libatomic1
+light: vlc-bin
+light: vlc-plugin-base
+full: chromium

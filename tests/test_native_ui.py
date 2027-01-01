@@ -350,6 +350,31 @@ class NativeTest(unittest.TestCase):
         self.ui.saver = {"x": .5, "y": .5}
         self.ui.frame()
 
+    def test_ideas_and_the_phone(self):
+        self.start("pi3")
+        self.core.ideas.refresh()
+        self.ui.on_event({"type": "refresh"})
+        self.until(lambda: any(s.style == "banner" for s in self.ui.spots))
+        self.assertEqual(self.ui.scroll, 0)
+        for theme_rtl in (False, True):
+            self.ui.boot["strings"]["_rtl"] = theme_rtl
+            self.ui.cards.wipe()
+            self.ui.frame()
+        self.ui.boot["strings"]["_rtl"] = False
+        self.ui.on_event({"type": "go", "path": "search?q=spring"})
+        self.until(lambda: self.ui.search and any(
+            r["title"] == "Arte" for r in self.ui.rows))
+        # The choice stays when slower services answer.
+        self.ui.search["active"] = False
+        self.ui.set_focus(2)
+        film = self.ui.current_focus()
+        self.ui.run_search(True)
+        self.until(lambda: not self.ui.search["due"])
+        time.sleep(.3)
+        self.ui.step()
+        self.assertEqual(self.ui.current_focus()["id"], film["id"])
+        self.assertFalse(self.ui.search["active"])
+
     def test_every_language_draws(self):
         self.start()
         for lang in self.core.languages():

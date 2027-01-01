@@ -62,7 +62,7 @@ body.app #glow, body.app #art { display: none; }
 .spot { height: 17rem; padding: 0 5rem; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.6rem; }
 .spot h1 { font-size: 4.6rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.08; max-width: 75rem;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spot p { color: var(--dim); font-size: 1.7rem; min-height: 2.4rem; }
+.spot p { color: var(--dim); font-size: 1.6rem; line-height: 1.4; min-height: 2.4rem; max-width: 76rem; max-height: 4.5rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 .hero { display: flex; gap: 4rem; align-items: center; padding: 1rem 5rem 2.5rem; }
 .hero .pic { flex: none; width: 27rem; height: 15.2rem; border-radius: 1.6rem; display: grid; place-items: center;
@@ -119,6 +119,11 @@ body.app #glow, body.app #art { display: none; }
 .tip.on { opacity: 1; }
 .word { font-weight: 600; font-size: 1.6rem; max-width: 100%; overflow-wrap: anywhere; text-align: center; padding: 0 1rem; line-height: 1.15; letter-spacing: -.01em; }
 .s-appgrid .track { row-gap: 1.6rem; }
+.s-banner .it { width: 33rem; } .s-banner .card { height: 15.6rem; border-radius: 1.5rem; }
+.s-banner .over { position: absolute; inset: auto 0 0; padding: 5rem 1.6rem 1.3rem; text-align: start; background: linear-gradient(transparent, #0a0c16e6); }
+.s-banner .over b, .s-banner .over small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.s-banner .over b { font-size: 1.9rem; font-weight: 600; } .s-banner .over small { font-size: 1.25rem; color: #d6dae8; margin-bottom: .2rem; }
+.s-banner .bar { z-index: 1; } .s-banner .it:has(.bar) .over { padding-bottom: 2.1rem; }
 .s-video .it { width: 25rem; } .s-video .card { height: 14rem; }
 .s-poster .it { width: 13.6rem; } .s-poster .card { height: 20.4rem; }
 .s-square .it { width: 14.5rem; } .s-square .card { height: 14.5rem; background: var(--c, #ffffff12); }

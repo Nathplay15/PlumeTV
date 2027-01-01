@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.dailymotion.com"
+    "url": "https://www.dailymotion.com",
+    "search": "https://www.dailymotion.com/search/{q}"
   },
   "permissions": [
     "network"

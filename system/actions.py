@@ -15,7 +15,7 @@ import urllib.parse
 import zipfile
 from pathlib import Path
 
-from . import content, device, kodi, live, player, screens, tube, vlc
+from . import content, device, kodi, live, moonlight, player, retro, screens, tube, vlc
 from .state import DEFAULT_SETTINGS, check_pin, coerce, hash_pin
 
 
@@ -37,11 +37,13 @@ class Actions:
                 "ota_apply", "ota_rollback", "backup", "restore",
                 "wifi_forget", "forget", "guest", "playlist_remove",
                 "playlist_add", "file_delete", "app_url", "ai_ask",
-                "camera_remove", "vpn", "vpn_import"}
+                "camera_remove", "vpn", "vpn_import", "upgrade_now", "report",
+                "report_usb",
+                "spotify_key", "spotify_off", "ha_login", "ha_moment"}
 
     # Refused once a child's time is over.
     TIMED = {"open", "play", "play_dir", "channel", "game", "rom",
-             "nas_open"}
+             "nas_open", "moonlight_play"}
 
     # -- settings ----------------------------------------------------------
     def do_set(self, key, value):
@@ -98,11 +100,14 @@ class Actions:
             s["volume"] = max(0, min(100, s["volume"] + int(delta)))
         self.state.save()
         device.set_volume(s["volume"], s["muted"])
+        if self.spotify.active:
+            self.spotify.send("set_volume", volume=0 if s["muted"]
+                              else s["volume"])
         self.emit("volume", volume=s["volume"], muted=s["muted"])
         return {}
 
     # -- apps ----------------------------------------------------------------
-    def do_open(self, id, settings=False):
+    def do_open(self, id, settings=False, search=""):
         app = self.store.catalog.get(id)
         if not app or not self.is_installed(id):
             return {"goto": f"store/app/{id}"}
@@ -118,6 +123,9 @@ class Actions:
             url = self.state.data.get("urls", {}).get(id, "")
             if not url:
                 return {"goto": f"store/app/{id}"}
+        if search and app["install"].get("search"):
+            url = app["install"]["search"].replace(
+                "{q}", urllib.parse.quote(search, safe=""))
         style = screens.remote_style(app)
         known = self.state.data.setdefault("guides", [])
         if style not in known:  # explain the remote once per kind of app
@@ -189,12 +197,8 @@ class Actions:
                 f"{app['name']} · {self.state.t('installing')}"}
 
     def do_apt_app(self, id):
-        packages = {"retrogaming": [
-            "retroarch", "libretro-core-info", "libretro-nestopia",
-            "libretro-gambatte", "libretro-mgba", "libretro-beetle-pce-fast",
-            "libretro-beetle-vb", "libretro-beetle-wswan"] + (
-                [] if self.state.light else ["libretro-beetle-psx",
-                                             "libretro-desmume"])}[id]
+        packages = {"retrogaming": lambda: retro.packages(
+            self.state.model)}[id]()
 
         def work():
             ok, message = self.store.apt(packages)
@@ -204,6 +208,11 @@ class Actions:
         return {"toast": self.state.t("installing")}
 
     def do_uninstall(self, id):
+        if id == "spotify-connect":
+            self.spotify.switch_off()
+        elif id == "home-assistant":
+            self.state.set_secret("homeassistant", None)
+            self.state.set_secret("notify", None)
         ok, message = self.store.uninstall(id, self.home / "web")
         for p in self.state.profiles:
             p["recents"] = [r for r in p["recents"] if r != id]
@@ -267,6 +276,10 @@ class Actions:
         again = {"url": url, "title": title, "app": app, "key": key,
                  "image": image, "live": live, "yt": yt, "audio": audio,
                  "playlist_start": playlist_start, "pages": pages}
+        if key.startswith("arte:") and app == "arte" and not \
+                url.endswith(".m3u8"):
+            page, url = url, self.arte_url(key)
+            again["url"] = page
         if not player.valid_url(url, [
                 *self.media_roots(), player.RUNTIME,
                 self.state.root / "shell/check.mp4"]):
@@ -318,7 +331,8 @@ class Actions:
                 playlist_start=playlist_start,
                 ytdl=self.youtube_tool() if pages else None, **options)
         entry = {"key": key, "title": title, "image": image or "",
-                 "app": app, "live": live, "url": url, "audio": audio,
+                 "app": app, "live": live, "url": again["url"],
+                 "audio": audio,
                  "series": series, "of": series or film,
                  "names": found.get("names"),
                  "yt": yt, "retry": retry, "engine": engine, "again": again,
@@ -451,6 +465,8 @@ class Actions:
                             playlist_start=index, pages=pages)
 
     def do_stop(self):
+        if not self.running and not self.now_playing and self.play_pause():
+            return {}
         self.stop_running()
         self.emit("refresh")
         return {"reload": True}
@@ -479,18 +495,6 @@ class Actions:
         p["continue"] = [i for i in p["continue"] if i["key"] != key]
         self.state.save()
         return {"reload": True}
-
-    def do_rom(self, path, engine):
-        rom = self.media_path(path)
-        if engine not in content.CORES.values():
-            raise ValueError("core")
-        found = next(iter(Path("/usr/lib").glob(
-            f"*/libretro/{engine}_libretro.so")), None)
-        if not found:
-            return {"error": True, "toast": self.state.t("cannot_start")}
-        self.state.push_recent("retrogaming")
-        return self.launch(["retroarch", "--fullscreen", "-L", str(found),
-                            str(rom)], "game", "retrogaming", rom.stem)
 
     # -- live TV ----------------------------------------------------------------
     def do_playlist_add(self, value):
@@ -556,6 +560,7 @@ class Actions:
         self.state.set_secret("jellyfin", client.login(
             d["user"], d.get("password", "")))
         self.drafts.pop("jellyfin")
+        self.ideas.forget()
         return {"reload": True, "toast": "✓ Jellyfin"}
 
     def do_app_link(self, app, value):
@@ -570,11 +575,13 @@ class Actions:
         self.state.set_secret("plex", {"base": client.base,
                                        "token": client.token})
         self.drafts.pop("plex")
+        self.ideas.forget()
         return {"reload": True, "toast": "✓ Plex"}
 
     def do_forget(self, key):
-        if key in ("jellyfin", "plex", "ai_key"):
+        if key in ("jellyfin", "plex", "ai_key", "homeassistant"):
             self.state.set_secret(key, None)
+            self.ideas.forget()
         return {"reload": True}
 
     def do_ai_key(self, value):
@@ -1002,9 +1009,11 @@ class Actions:
 
     def do_factory_reset(self):
         self.stop_running()
+        self.spotify.switch_off()
         for name in ("state.json", "secrets.json", "installed.json",
-                     "guide.db"):
+                     "guide.db", "ideas.json"):
             (self.state.dir / name).unlink(missing_ok=True)
+        (self.home / moonlight.CONF).unlink(missing_ok=True)
         shutil.rmtree(self.home / "web", ignore_errors=True)
         device.run(["systemctl", "reboot"])
         os.kill(os.getpid(), signal.SIGKILL)  # never save the old state

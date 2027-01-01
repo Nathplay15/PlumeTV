@@ -10,6 +10,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
+from .widgets import fold
+
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 
 
@@ -152,6 +154,18 @@ class Guide:
                     slot.append({"start": start, "stop": stop,
                                  "title": title})
         return out
+
+    def find(self, text, now=None, limit=20):
+        """Programmes of the next days with this text in their name."""
+        needle = fold(text)
+        now = int(now or time.time())
+        with self._db() as db:
+            db.create_function("same", 1, lambda s: needle in fold(s))
+            return [dict(zip(("channel", "start", "stop", "title"), r))
+                    for r in db.execute(
+                        "SELECT channel,start,stop,title FROM prog WHERE "
+                        "stop>? AND same(title) ORDER BY start LIMIT ?",
+                        (now, limit))]
 
     def day(self, channel, since, until):
         with self._db() as db:

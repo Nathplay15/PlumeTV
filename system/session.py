@@ -126,14 +126,14 @@ class Agent:
                 if now and now["seen"] and not seen:
                     seen = True
                     print(f"player: {engine} works, {now}", flush=True)
+                    if film:
+                        self.tell({"token": token, "picture": round(
+                            time.monotonic() - since, 2)})
                 if film and seen and time.monotonic() - beat > self.BEAT:
                     beat = time.monotonic()
-                    try:
-                        self.report({"token": token, "alive": True,
-                                     "position": position[0],
-                                     "duration": position[1]})
-                    except OSError:
-                        pass
+                    self.tell({"token": token, "alive": True,
+                               "position": position[0],
+                               "duration": position[1]})
                 if film and not seen and not self.stopping and \
                         time.monotonic() - since > self.PATIENCE:
                     print(f"player: {engine} shows nothing, {now}",
@@ -144,7 +144,7 @@ class Agent:
                         proc.wait(4)
                     except subprocess.TimeoutExpired:
                         self.kill_group(proc, signal.SIGKILL)
-            for _ in range(20):
+            for _ in range(20 if seen or not film else 4):
                 if proc.poll() is not None:
                     break
                 time.sleep(.1)
@@ -164,6 +164,12 @@ class Agent:
                          "shown": seen,
                          "stopped": stopped, "position": position[0],
                          "duration": position[1]})
+        except OSError:
+            pass
+
+    def tell(self, event):
+        try:
+            self.report(event)
         except OSError:
             pass
 

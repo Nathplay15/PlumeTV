@@ -25,8 +25,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from system import (content, device, live, ota, panel, player,  # noqa: E402
-                    screens, vlc)
+                    screens)
 from system.actions import Actions, compile_gently  # noqa: E402
+from system.extras import Extras  # noqa: E402
 from system.tube import Tube, is_page  # noqa: E402
 from system.state import MODELS, State  # noqa: E402
 from system.store import Store  # noqa: E402
@@ -34,7 +35,7 @@ from system.store import Store  # noqa: E402
 RUN = Path(player.RUNTIME)
 
 
-class Core(Actions):
+class Core(Actions, Extras):
     def __init__(self, data_dir="/var/lib/plumetv", root=None, model=None,
                  opener=None, home="/home/plumetv"):
         root = root or Path(__file__).resolve().parent.parent
@@ -86,6 +87,7 @@ class Core(Actions):
         self.event_id = 0
         self.wake = threading.Condition()
         self.pair_code = "".join(str(b % 10) for b in os.urandom(6))
+        self.start_extras()
 
     # -- events to the interface ------------------------------------
     def emit(self, kind, **data):
@@ -358,6 +360,7 @@ class Core(Actions):
                remote=None):
         """Start something full screen in the TV session."""
         self.stop_running()
+        self.spotify.pause()
         audio = kind == "audio"
         reply = self.session({"cmd": "launch", "argv": argv, "kind": kind})
         if not reply.get("ok"):
@@ -389,6 +392,14 @@ class Core(Actions):
 
     def session_event(self, event):
         """The session agent reports the end of a program."""
+        if event.get("picture"):
+            info = self.running
+            if info and info["token"] == event.get("token"):
+                entry = info["entry"]
+                self.mark("film until its first picture (" + " ".join(filter(
+                    None, (entry.get("app"), entry.get("engine")))) + ")",
+                          float(event["picture"]))
+            return
         if event.get("alive"):  # a plug can be pulled out at any time
             info = self.running
             if info and info["token"] == event.get("token"):
@@ -616,6 +627,7 @@ class Core(Actions):
         now, t = time.time(), self.state.t
         self.tube.tidy()
         self.full_speed(now)
+        self.watch_film(now)
         if not self.last_beat:  # count from the first image on screen
             self.contact_at = now + 25
         if not self.state.onboarded and now > self.contact_at and \
@@ -654,6 +666,7 @@ class Core(Actions):
             self.every_minute(now)
 
     def every_minute(self, now):
+        self.extras_minute()
         state = self.state
         busy = self.running or self.now_playing
         if state.profile["kids"] and (state.settings["kidsMinutes"]) and \
@@ -763,7 +776,7 @@ class Core(Actions):
         compile_gently(self.state.root / "system")
         self.spawn("settings", self.apply_settings)
         self.spawn("channels", self.first_channels)
-        last_channels = last_update = time.time()
+        last_channels = last_update = last_hour = time.time()
         tool = False
         while True:
             time.sleep(1)
@@ -772,11 +785,14 @@ class Core(Actions):
                 if not tool and time.time() - last_update > 45:
                     tool = True
                     self.spawn("tool", self.first_youtube_tool)
-                    self.spawn("player", self.first_player)
+                    self.spawn("provision", self.provision)
                     self.spawn("tidy", self.tidy_services)
                 if time.time() - last_channels > 6 * 3600:
                     last_channels = time.time()
                     self.spawn("channels", self.load_channels)
+                if time.time() - last_hour > 3600:
+                    last_hour = time.time()
+                    self.spawn("spotify-fresh", self.spotify.keep_fresh)
                 if time.time() - last_update > 86400 or \
                         last_update and time.time() - last_update > 300 and \
                         not self.state.data.get("checked"):
@@ -790,15 +806,6 @@ class Core(Actions):
     def needs_youtube_tool(self):
         return self.is_installed("youtube-lite") or any(
             is_page(c["url"]) for c in self.channels)
-
-    def first_player(self):
-        """Boxes updated from an image without VLC."""
-        while self.state.light and self.which("vlc") is None:
-            ok, message = self.store.apt(vlc.PACKAGES)
-            if ok:
-                break
-            print(f"vlc: {message}", file=sys.stderr)
-            time.sleep(600)
 
     def first_youtube_tool(self):
         """Right after the first start: the one of the image is old."""
@@ -868,6 +875,7 @@ class Core(Actions):
         path, _, query = path.partition("?")
         parts = [urllib.parse.unquote(p) for p in path.split("/") if p]
         query = dict(urllib.parse.parse_qsl(query))
+        began = time.monotonic()
         try:
             result = screens.render(self, parts or ["home"], query)
         except urllib.error.HTTPError as exc:
@@ -884,6 +892,9 @@ class Core(Actions):
             print(f"screen {parts}: {exc!r}", file=sys.stderr)
             result = screens.problem(self, self.state.t("server_error"))
         result["path"] = path
+        self.mark("page " + "/".join(parts[:2] if parts[:1] == ["app"]
+                                     else parts[:1] or ["home"]),
+                  time.monotonic() - began)
         return result
 
     def action(self, name, args):

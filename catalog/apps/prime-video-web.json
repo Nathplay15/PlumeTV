@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.primevideo.com"
+    "url": "https://www.primevideo.com",
+    "search": "https://www.primevideo.com/search/?phrase={q}"
   },
   "permissions": [
     "network"

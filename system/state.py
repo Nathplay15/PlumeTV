@@ -35,6 +35,7 @@ DEFAULT_SETTINGS = {
     "highContrast": False, "reduceMotion": False, "uiZoom": 100,
     # personalisation
     "theme": "midnight", "wallpaper": "aurora", "wallpaperUrl": "",
+    "homeIdeas": True,
     "showClock": True, "showWeather": True, "timeFormat": "24h",
     # system
     "screensaverMin": 10, "sleepTimerMin": 0, "remoteServer": True,

@@ -42,6 +42,7 @@ WHITE, INK, DARK = (255, 255, 255), (244, 246, 255), (10, 12, 22)
 DIM = (170, 174, 190)
 # Card width, height and space for the label, in 1/120 of the width.
 SIZE = {"app": (18.5, 10.4, 2.9), "appgrid": (18.5, 10.4, 2.9),
+        "banner": (33, 15.6, 0),
         "video": (25, 14, 4.6), "poster": (13.6, 20.4, 4.6),
         "square": (14.5, 14.5, 4.6), "photo": (18.2, 13, 0),
         "channel": (18.5, 10.4, 4.6), "grid": (18.5, 10.4, 4.6),
@@ -244,6 +245,7 @@ class UI:
         self.tab = None                 # index when the header has focus
         self.layers = []
         # Finished pictures of what is behind and in the open dialog.
+        self.slowest = 0  # seconds, since the last report to the core
         self.behind = self.under = None
         self.toast_text = self.volume_info = None
         self.toast_end = self.volume_end = 0
@@ -397,7 +399,10 @@ class UI:
         since = self.boot["event"]
         while True:
             try:
-                data = api(f"/api/events?since={since}", timeout=40)
+                drawn = f"&draw={1000 * self.slowest:.0f}" if self.slowest \
+                    else ""
+                self.slowest = 0
+                data = api(f"/api/events?since={since}{drawn}", timeout=40)
             except (OSError, ValueError):
                 time.sleep(1.5)
                 continue
@@ -433,6 +438,11 @@ class UI:
         elif kind == "display":
             if self.window:
                 self.load_boot(self.reopen)
+        elif kind == "go":  # asked from the phone
+            self.wake()
+            self.layers.clear()
+            self.stack = [{"path": "home"}]
+            self.push(event["path"])
         elif kind == "home":
             self.wake()
             self.layers.clear()
@@ -536,7 +546,9 @@ class UI:
                           "next": time.time() + 8}
         if data["layout"] == "search":
             self.search = {"text": data["query"], "active": True,
-                           "kb": Keyboard(self, inline=True), "due": 0}
+                           "kb": Keyboard(self, inline=True),
+                           "due": time.time() + .7 if data.get("more")
+                           else 0, "again": True}
         self.layout()
         self.focus = -1
         if old:
@@ -677,7 +689,9 @@ class UI:
             self.shift_target[spot.row] = min(limit, max(
                 0, spot.x - self.left - (room - spot.w) * .38))
         h = self.height
-        goal = 0 if spot.row == 0 and spot.y < h * .82 else \
+        low = spot.y + spot.h + spot.label
+        goal = 0 if spot.row == 0 and spot.y < h * .82 or \
+            self.view.get("home") and low < h else \
             max(0, row["y"] - h * .24 if row["slides"] else spot.y - h * .4)
         goal = min(goal, max(0, self.page_end - h))
         self.target = max(goal, spot.y + spot.h + spot.label + 2 * self.u - h)
@@ -936,10 +950,12 @@ class UI:
 
     def search_text(self, text):
         self.search["text"] = text
+        self.search["again"] = False
         self.search["due"] = time.time() + (.6 if self.model == "zero"
                                             else .3)
 
-    def run_search(self):
+    def run_search(self, again=False):
+        """again: the slower services have answered since."""
         self.search["due"] = 0
         text, search = self.search["text"], self.search
         path = "search?q=" + urllib.parse.quote(text)
@@ -948,11 +964,20 @@ class UI:
             if isinstance(data, dict) and self.search is search and \
                     search["text"] == text:
                 self.stack[-1]["path"] = path
+                old = self.current_focus() if again else None
                 self.view = data
                 self.focus = -1
                 self.shift, self.shift_target = {}, {}
-                self.scroll = self.target = 0
+                if not again:
+                    self.scroll = self.target = 0
                 self.layout()
+                if old:  # the rows may have moved, not the choice
+                    self.focus = next((i for i, s in enumerate(self.spots)
+                                       if s.item["id"] == old["id"]), 0)
+                    self.reveal(jump=True)
+                search["again"] = bool(data.get("more"))
+                if data.get("more"):
+                    search["due"] = time.time() + .7
                 self.dirty = True
         self.later(lambda: api("/api/screen?path=" + urllib.parse.quote(
             path, safe="")), done)
@@ -1220,6 +1245,8 @@ class UI:
                                  (h - pic.height) // 2))
             elif art is not False:
                 self.wordmark(face, item, spot.style, logo, color)
+            if spot.style == "banner":
+                self.draw_banner(face, item)
             if item.get("progress") is not None:
                 self.draw_progress(face, item["progress"])
             if item.get("badge"):
@@ -1230,7 +1257,7 @@ class UI:
         if not spot.key:
             spot.key = dump({k: item.get(k) for k in (
                 "title", "image", "icon", "color", "badge", "progress",
-                "kind")})
+                "kind", *(["subtitle"] if spot.style == "banner" else []))})
         key = ("card", spot.key, w, h, state if art is not False else "wait")
         if key not in self.cards and time.monotonic() > self.late:
             self.dirty = True  # the page first, this one next time
@@ -1277,6 +1304,27 @@ class UI:
             self.fonts.draw(face, ((w - wide) / 2, top + size * (
                 .95 + 1.2 * n)), line, size, DARK if light else INK, 600,
                 self.rtl)
+
+    def draw_banner(self, face, item):
+        """A large picture with its name on it."""
+        w, h = face.size
+        shade = Image.linear_gradient("L").resize((w, h)).point(
+            lambda v: max(0, int((v - 90) * 1.35)))
+        face.paste(DARK, (0, 0), shade)
+        pad, size = self.px(1.5), self.px(1.9)
+        y = h - pad - self.px(.2)
+        if item.get("progress") is not None:
+            y -= self.px(.8)
+        for text, big, weight, color in (
+                (item.get("subtitle"), self.px(1.25), 400, (214, 218, 232)),
+                (item["title"], size, 600, WHITE)):
+            if not text:
+                continue
+            text = self.fonts.fit(text, big, weight, w - 2 * pad)
+            x = w - pad - self.fonts.width(text, big, weight) \
+                if self.rtl else pad
+            self.fonts.draw(face, (x, y), text, big, color, weight, self.rtl)
+            y -= big * 1.45
 
     def draw_progress(self, face, part):
         w, h = face.size
@@ -1498,6 +1546,13 @@ class UI:
                 title, under = self.date().capitalize(), ""
             self.put(self.words(title, 4.4, INK, 600, 75 * u), self.margin,
                      y + 4 * u)
+            note = spot.item.get("note") if rich else ""
+            if note:  # two lines on what it is
+                under = ""
+                for n, line in enumerate(self.fonts.wrap(
+                        note[:400], self.px(1.5), 400, 74 * u)[:2]):
+                    self.put(self.words(line, 1.5, DIM), self.margin,
+                             y + (9.6 + 2.2 * n) * u)
             if under:
                 self.put(self.words(under, 1.7, DIM), self.margin,
                          y + 10 * u)
@@ -1820,7 +1875,7 @@ class UI:
                 due.append(self.refresh_at - now)
         if self.search and self.search["due"]:
             if now >= self.search["due"]:
-                self.run_search()
+                self.run_search(self.search.get("again", False))
             else:
                 due.append(self.search["due"] - now)
         if self.slide and self.slide["playing"] and self.view["images"]:
@@ -1867,8 +1922,11 @@ class UI:
     def frame(self):
         if not self.layers:
             self.behind = self.under = None
+        began = time.monotonic()
         self.draw()
         pygame.display.flip()
+        # For the report: how fast this very board draws.
+        self.slowest = max(self.slowest, time.monotonic() - began)
 
     def start(self):
         self.boot = api("/api/boot")

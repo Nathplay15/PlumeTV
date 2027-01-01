@@ -10,7 +10,8 @@
   ],
   "install": {
     "method": "web-app",
-    "url": "https://www.twitch.tv"
+    "url": "https://www.twitch.tv",
+    "search": "https://www.twitch.tv/search?term={q}"
   },
   "permissions": [
     "network"

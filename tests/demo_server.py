@@ -92,5 +92,7 @@ if __name__ == "__main__":
     parser.add_argument("--new", action="store_true")
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
-    make_server(demo_core(args.model, args.new), ("127.0.0.1", args.port),
-                TvHandler).serve_forever()
+    demo = demo_core(args.model, args.new)
+    if not args.new:
+        demo.ideas.refresh()
+    make_server(demo, ("127.0.0.1", args.port), TvHandler).serve_forever()

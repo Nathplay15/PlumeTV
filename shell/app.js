@@ -119,7 +119,8 @@ function drawItem(item, style) {
       card.append(el("div", "bar", fill));
     }
     node.append(card);
-    if (style !== "board") node.append(el("div", "label", el("b", "", item.title), item.subtitle ? el("small", "", item.subtitle) : null));
+    if (style === "banner") card.append(el("div", "over", item.subtitle ? el("small", "", item.subtitle) : null, el("b", "", item.title)));
+    else if (style !== "board") node.append(el("div", "label", el("b", "", item.title), item.subtitle ? el("small", "", item.subtitle) : null));
   }
   node.item = item;
   node.onmouseenter = () => mouse() && focus(node, true);
@@ -244,7 +245,7 @@ function reveal(node, row) {
     track.shift = rtl ? shift : -shift;
     track.style.transform = `translate3d(${track.shift}px,0,0)`;
   }
-  const h = room.clientHeight, spot = place(node), first = rowIndex(node) === 0 && spot.y < h * .82;
+  const h = room.clientHeight, spot = place(node), first = rowIndex(node) === 0 && spot.y < h * .82 || view.data.home && spot.y + spot.h + rem(4) < h;
   const title = row.querySelector("h2")?.offsetHeight || 0;
   const goal = first ? 0 : Math.max(0, spot.y - title - h * .30);
   const max = Math.max(0, view.scroll.offsetHeight - h);
@@ -283,7 +284,7 @@ function spotlight(item) {
   const [title, text] = view.scroll.querySelector(".spot").children, rich = item && !item.kind;
   const [hello, day] = greeting();
   title.textContent = rich ? item.title : hello;
-  text.textContent = rich ? item.subtitle || "" : day;
+  text.textContent = rich ? item.note || item.subtitle || "" : day;
   clearTimeout(spotTimer);
   spotTimer = setTimeout(() => {
     const art = $("art");
@@ -534,22 +535,26 @@ function drawSearch(data, old) {
     field.classList.toggle("void", !text);
     field.replaceChildren(icon("search"), text || t("search_hint"), text ? el("i", "caret") : "");
   };
-  const fill = (d) => {
+  const fill = (d, again) => {
+    const id = again && focused?.item?.id;
     focused = null;
-    view.y = 0;
-    scroll.style.transform = "";
+    if (!again) { view.y = 0; scroll.style.transform = ""; }
     scroll.replaceChildren(...drawRows(d.rows));
-    if (text && !d.rows.some((r) => r.items.length)) scroll.append(el("div", "empty", icon("search"), t("no_results")));
+    if (text && !d.rows.some((r) => r.items.length)) scroll.append(el("div", "empty", icon("search"), t(d.more ? "searching" : "no_results")));
+    const node = id && !api.active && (items().find((n) => n.item.id === id) || items()[0]);
+    if (node) focus(node, tabFocus);
+    if (d.more) timer = setTimeout(() => ask(true), 700);  // the slower services
+  };
+  const ask = async (again) => {
+    const id = ++wanted, path = `search?q=${encodeURIComponent(text)}`, mine = view;
+    const d = await call(`/api/screen?path=${encodeURIComponent(path)}`).catch(() => null);
+    if (d && id === wanted && view === mine) { stack[stack.length - 1].path = path; fill(d, again); }
   };
   const api = { inline: true, active: true, get: () => text, set(value) {
     text = value;
     draw();
     clearTimeout(timer);
-    timer = setTimeout(async () => {
-      const id = ++wanted, path = `search?q=${encodeURIComponent(text)}`;
-      const d = await call(`/api/screen?path=${encodeURIComponent(path)}`).catch(() => null);
-      if (d && id === wanted && view.search) { stack[stack.length - 1].path = path; fill(d); }
-    }, 250);
+    timer = setTimeout(ask, 250, false);
   }, done() {}, leave(dir) {
     if (dir === "up") { api.active = false; kb.paint(); focusTab(); }
     if (dir === (boot.rtl ? "left" : "right")) { const first = items()[0]; if (first) { api.active = false; kb.paint(); focus(first); } }
@@ -771,6 +776,7 @@ async function listen() {
         else if (e.type === "volume") volume(e);
         else if (e.type === "text") { wake(); text(e.text, true); if (e.enter) layers.at(-1)?.done?.(); }
         else if (e.type === "key") { if (!wake()) press({ volup: "", voldown: "" }[e.key] ?? e.key); }
+        else if (e.type === "go") { wake(); layers.forEach((l) => l.close(null)); stack = [{ path: "home" }]; push(e.path); }
         else if (e.type === "alarm") alarm(e.text);
         else if (e.type === "sleep") saver(true);
         else if (e.type === "home") { wake(); layers.forEach((l) => l.close(null)); await loadBoot(); if (!view?.data.wizard) openTab("home"); }

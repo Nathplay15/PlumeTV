@@ -273,6 +273,45 @@
    "logo": true
   },
   {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "type": "native",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "games",
+   "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-moonlight",
+    "packages": [
+     "moonlight-qt",
+     "qt6-qpa-plugins",
+     "qt6-wayland"
+    ],
+    "source": "moonlight"
+   },
+   "permissions": [
+    "network",
+    "bluetooth"
+   ],
+   "version": "1.0.0",
+   "size_kb": 60000,
+   "license": "GPL-3.0-or-later",
+   "description": "The games of your PC on the TV, with a gamepad. The PC runs the free program Sunshine; the box only shows the picture, so even a Pi 3 can play recent games.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ],
+   "drm": false,
+   "color": "#15171d",
+   "logo": true
+  },
+  {
    "id": "retrogaming",
    "name": "Retro",
    "type": "native",
@@ -385,6 +424,39 @@
    ],
    "drm": false,
    "color": "#f4f5f8",
+   "logo": true
+  },
+  {
+   "id": "home-assistant",
+   "name": "Home Assistant",
+   "type": "native",
+   "models": [
+    "zero",
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "home",
+   "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-home-assistant"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "1.0.0",
+   "size_kb": 800,
+   "license": "MIT",
+   "description": "Lights, scenes and shutters with the remote. Dims the room when a film starts, and shows who is at the door.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ],
+   "drm": false,
+   "color": "#0b232b",
    "logo": true
   },
   {
@@ -1579,7 +1651,8 @@
    "category": "media",
    "install": {
     "method": "web-app",
-    "url": "https://www.dailymotion.com"
+    "url": "https://www.dailymotion.com",
+    "search": "https://www.dailymotion.com/search/{q}"
    },
    "permissions": [
     "network"
@@ -7081,6 +7154,38 @@
    "rank": 4
   },
   {
+   "id": "spotify-connect",
+   "name": "Spotify Connect",
+   "type": "native",
+   "models": [
+    "zero2",
+    "pi3",
+    "pi4",
+    "pi5"
+   ],
+   "category": "music",
+   "install": {
+    "method": "plumetv-package",
+    "package": "plumetv-spotify-connect"
+   },
+   "permissions": [
+    "network"
+   ],
+   "version": "1.0.0",
+   "size_kb": 14000,
+   "license": "Proprietary",
+   "description": "Your music on the TV, chosen on the phone: the box appears among the devices of the Spotify app. Uses Spotify’s own program for the Raspberry Pi; Premium account needed.",
+   "countries": [
+    "*"
+   ],
+   "languages": [
+    "en"
+   ],
+   "drm": false,
+   "color": "#101312",
+   "logo": true
+  },
+  {
    "id": "strawberry",
    "name": "Strawberry",
    "type": "debian",
@@ -7837,7 +7942,8 @@
    "category": "web",
    "install": {
     "method": "web-app",
-    "url": "https://www.crunchyroll.com"
+    "url": "https://www.crunchyroll.com",
+    "search": "https://www.crunchyroll.com/search?q={q}"
    },
    "permissions": [
     "network"
@@ -7872,7 +7978,8 @@
    "category": "web",
    "install": {
     "method": "web-app",
-    "url": "https://www.netflix.com"
+    "url": "https://www.netflix.com",
+    "search": "https://www.netflix.com/search?q={q}"
    },
    "permissions": [
     "network"
@@ -7906,7 +8013,8 @@
    "category": "web",
    "install": {
     "method": "web-app",
-    "url": "https://www.primevideo.com"
+    "url": "https://www.primevideo.com",
+    "search": "https://www.primevideo.com/search/?phrase={q}"
    },
    "permissions": [
     "network"
@@ -7940,7 +8048,8 @@
    "category": "web",
    "install": {
     "method": "web-app",
-    "url": "https://www.twitch.tv"
+    "url": "https://www.twitch.tv",
+    "search": "https://www.twitch.tv/search?term={q}"
    },
    "permissions": [
     "network"

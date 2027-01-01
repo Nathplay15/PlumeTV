@@ -13,7 +13,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import content
+from . import content, device, spotify
 from .actions import is_lan
 
 mimetypes.add_type("font/woff2", ".woff2")
@@ -193,7 +193,14 @@ class TvHandler(Handler):
         if path == "/api/screen":
             return self.reply(200, core.screen(query.get("path", "home")))
         if path == "/api/events":
+            if not core.last_beat:
+                up = float(device.read_text("/proc/uptime").split()[0] or 0)
+                if up < 600:  # not when only the service restarts
+                    core.mark("start, from the power to the interface", up)
             core.last_beat = time.time()
+            if query.get("draw"):
+                core.mark("slowest picture of the interface",
+                          float(query["draw"]) / 1000)
             return self.reply(200, core.wait_events(
                 int(query.get("since", 0))))
         small = core.state.light
@@ -212,6 +219,9 @@ class TvHandler(Handler):
         if path == "/qr-wifi.png" and core.hotspot:
             return self.image(qr("WIFI:T:WPA;S:{ssid};P:{password};;".format(
                 **core.hotspot)))
+        if path == "/qr-page.png":  # v=: another one for another address
+            return self.image(qr({"spotify": spotify.KEY_PAGE, "report":
+                                  core.report.url}.get(query["name"])))
         return self.static(path)
 
     def post(self, path, query):
@@ -283,7 +293,30 @@ class RemoteHandler(Handler):
         saved = self.core.state.secrets.get("phones", [])
         return hashlib.sha256(token.encode()).hexdigest() in saved
 
+    def read_report(self, token):
+        """Only on the home network, with the address of the QR code,
+        during a quarter of an hour."""
+        text = self.core.report.read(token) if is_lan(
+            self.client_address[0]) else None
+        if text is None:
+            time.sleep(.5)
+            return self.reply(404, {"error": "not found"})
+        t = self.core.state.t
+        page = (self.core.state.root / "shell/report.html").read_text("utf-8")
+        words = {k: t(k) for k in ("report", "report_phone", "copy",
+                                   "copied", "download")}
+        return self.html(page, {**words, "text": text}, " blob:")
+
+    def html(self, page, words, more=""):
+        return self.reply(200, page.replace("/*STRINGS*/{}", json.dumps(
+            words).replace("<", "\\u003c")), "text/html; charset=utf-8",
+            Referrer_Policy="no-referrer", Content_Security_Policy=(
+                f"default-src 'self'{more}; style-src 'unsafe-inline'; "
+                "script-src 'unsafe-inline'; frame-ancestors 'none'"))
+
     def get(self, path, query):
+        if path.startswith("/report/"):
+            return self.read_report(path[8:])
         if not self.usable():
             return self.reply(403, {"error": "off"})
         if path == "/api/typing":
@@ -296,14 +329,24 @@ class RemoteHandler(Handler):
         page = (self.core.state.root / "shell/remote.html").read_text("utf-8")
         words = {k: t(k) for k in ("phone_remote", "code", "send_text",
                                    "next", "wrong_pin", "search",
-                                   "enter_code", "type_here")}
-        return self.reply(200, page.replace("/*STRINGS*/{}", json.dumps(
-            words).replace("<", "\\u003c")), "text/html; charset=utf-8",
-            Referrer_Policy="no-referrer", Content_Security_Policy=(
-                "default-src 'self'; style-src 'unsafe-inline'; "
-                "script-src 'unsafe-inline'; frame-ancestors 'none'"))
+                                   "enter_code", "type_here", "speak",
+                                   "speak_keyboard", "listening")}
+        return self.html(page, words)
+
+    def notify(self):
+        """Home Assistant: a message, the camera of the door."""
+        key = self.core.state.secrets.get("notify")
+        data = self.body()
+        if not key or not is_lan(self.client_address[0]) or \
+                not secrets.compare_digest(str(data.get("key") or "")
+                                           .encode(), key.encode()):
+            time.sleep(1)
+            return self.reply(403, {"error": "wrong key"})
+        return self.reply(200, {"ok": self.core.notice(data)})
 
     def post(self, path, query):
+        if path == "/api/notify":
+            return self.notify()
         if not self.usable():
             return self.reply(403, {"error": "off"})
         # JSON content type forces a CORS preflight: no cross-site post.
@@ -330,6 +373,10 @@ class RemoteHandler(Handler):
             else:
                 core.emit("text", text=text, enter=data.get("enter") is True)
             return self.reply(200, {"ok": True})
+        if path == "/api/voice" and isinstance(data.get("text"), str) and \
+                data["text"].strip():
+            return self.reply(200, {"ok": True, "did": core.hear(
+                data["text"][:200])})
         return self.reply(400, {"error": "bad request"})
 
     def pair(self, code):

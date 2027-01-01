@@ -24,3 +24,5 @@ Interface: Outfit font, SIL Open Font License 1.1. Material Design
 Icons, Apache-2.0. Wallpapers: original PlumeTV artwork, MIT. Weather:
 Open-Meteo.com, CC-BY-4.0. Radio stations: Radio Browser. Pictures
 from the online wallpaper search: Openverse, licence shown with each.
+Pads: SDL_GameControllerDB, zlib licence. Retro box pictures:
+thumbnails.libretro.com. Programmes: Arte.

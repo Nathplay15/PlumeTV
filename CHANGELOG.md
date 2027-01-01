@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.6
+
+- Updates now bring everything: new system packages and system settings
+  too. The card does not have to be written again, and accounts stay.
+  Settings > Updates also updates the whole system on demand.
+- A livelier home: large pictures "For you", next episodes, new films of
+  Jellyfin and Plex, free programmes of Arte, and videos close to those
+  you watched. Settings > Personalize turns it off.
+- One search for everything: apps, channels, TV guide, Jellyfin, Plex,
+  YouTube, Arte, radio and podcasts. What is at home comes first, the
+  slower services follow. On Pi 4 and 5, also inside Netflix, Prime
+  Video, Crunchyroll, Twitch and Dailymotion.
+- Speak to the TV from the phone remote: "open Netflix", "put on TF1",
+  "louder", or a title.
+- Spotify Connect, with the official program of Spotify: the box appears
+  in the app of the phone. Needs a Premium account and the free key that
+  Spotify gives. Not on the first Pi Zero.
+- Moonlight: the games of a PC on the TV, with a pad.
+- Retro games: Super Nintendo, pads known without a set-up, pictures of
+  the boxes, and a game that continues where it was left.
+- Home Assistant: lights, scenes and shutters with the remote, a scene
+  when a film starts and ends, messages and the doorbell on the TV.
+- "Report of the box": a code to scan, and the phone shows what is needed
+  to ask for help, without passwords or addresses. It includes the speed
+  measured on the box.
+
 ## 0.3.5
 
 - Streaming services without a browser on the Pi 3: TF1+, M6+, RMC BFM
